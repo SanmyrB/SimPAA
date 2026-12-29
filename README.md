@@ -62,6 +62,15 @@ Depois de mudar um cálculo, `npm run referencia` regrava esse arquivo com os re
 
 Toda mudança no sistema é registrada aqui, da mais nova para a mais antiga. O ponto de partida é a branch `v1.0`.
 
+### 28/12/2026: embebição em 250% da fibra
+
+**Resultados, ainda provisórios:** o cenário base passa de 13.716 para 16.184 sacas e de 758 para 895 m³ de etanol por dia. Esse ganho não existe em uma usina. Falta o modelo diluir o caldo, como explicado abaixo.
+
+- **Mudança:** `embebi_fibra` passa de 117,17% para 250%. No cenário base são 192 t/h de água, em vez de 90. Hugot (p. 272) mostra 150% e 292% em usinas de Java e do Havaí, e o exemplo de Rein (p. 154) usa 280%.
+- **Por que o açúcar sobe:** a água entra no balanço como caldo, com o Brix digitado. Com 250%, o caldo sai com 114,4 t/h de sólidos solúveis, e a cana traz cerca de 90.
+- **O que falta:** a água diluir o caldo e a moenda ter uma extração. No exemplo de Rein (p. 154 e 155), o caldo do primeiro terno tem 19,7 °Bx, e o caldo misto, 13,8 °Bx.
+- **Testes:** `tcc.test.js` continua com os 117,17% do TCC, para a comparação com o texto valer. Os outros usam os 250% das telas.
+
 ### 28/12/2026: embebição em % da fibra
 
 **Resultados:** o cenário base, com 15.000 t de cana por dia, não muda. Fora dele, açúcar, etanol e vapor passam a acompanhar a cana moída.

@@ -10,7 +10,8 @@ import {
 } from "../simulacao";
 import { CALDEIRAS, FORMULARIO } from "./cenarioBase";
 
-const entradas = lerFormulario(FORMULARIO);
+// 117,17% da fibra são os 90 t/h de água do TCC; as telas usam 250%
+const entradas = { ...lerFormulario(FORMULARIO), embebicaoFibra: 117.17 };
 const Extracao = simularExtracao(entradas);
 const fabrica = simularFabrica(entradas, Extracao);
 const destilaria = simularDestilaria(entradas, Extracao, fabrica);

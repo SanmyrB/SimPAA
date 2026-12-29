@@ -76,7 +76,7 @@ export function calcularMoenda({
   disponi_clim,
   disponi_indust,
   extra_terno = 0.7,
-  embebi_fibra = 117.17, // % da fibra (TCC, eq. 4); no cenário base, 90 t/h de água
+  embebi_fibra = 250, // % da fibra (TCC, eq. 4)
   umid_bag,
   brix_prim,
   pol_prim,

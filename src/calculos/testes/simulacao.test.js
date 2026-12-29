@@ -111,15 +111,16 @@ describe("oscilação de mix", () => {
 });
 
 describe("balanço de massa do caldo e do mel", () => {
+  const CALDO = 625 + 192.03 - 147.15; // cana + embebição − bagaço, em t/h
   const ext = Extracao.Extração;
   const mosto = destilaria.TanqueMistura["Tanque de Mistura"];
   const cozedores = fabrica.Cozedores.Cozedores;
 
   it("volume é a massa dividida pela massa específica", () => {
     const rho = 0.000028 * 17.08 ** 2 + 0.002951 * 17.08 + 1.01037; // TCC, eq. 16
-    expect(ext["Vazão de Caldo Primário (m³/h)"]).toBeCloseTo(567.85 / rho, 1);
+    expect(ext["Vazão de Caldo Primário (m³/h)"]).toBeCloseTo(CALDO / rho, 1);
     expect(ext["Vazão de Caldo para a Fábrica (m³/h)"]).toBeCloseTo(
-      (0.52 * 567.85) / rho,
+      (0.52 * CALDO) / rho,
       1,
     );
   });
@@ -129,7 +130,7 @@ describe("balanço de massa do caldo e do mel", () => {
       cal["Vazão Caldo Saída (kg/h)"] -
       cal["Vazão de Água (kg/h)"] -
       cal["Vazão de Cal (kg/h)"];
-    expect(entrada / 1000).toBeCloseTo(0.52 * 567.85, 1);
+    expect(entrada / 1000).toBeCloseTo(0.52 * CALDO, 1);
   });
   it("o balão flash recebe o caldo diluído pela caleação e só tira água", () => {
     const cal = fabrica.Caleacao.Caleacao;
@@ -148,7 +149,7 @@ describe("balanço de massa do caldo e do mel", () => {
       mosto["Vazão de Água Adicionada (ton/h)"] -
       cozedores["Vazão de Mel Final"] -
       filtrado["Vazão de Filtrado (ton/h)"];
-    expect(caldo).toBeCloseTo(0.48 * 567.85, 1);
+    expect(caldo).toBeCloseTo(0.48 * CALDO, 1);
   });
   it("os sólidos do xarope saem no açúcar e no mel", () => {
     const xarope =
@@ -177,13 +178,13 @@ describe("balanço de massa do caldo e do mel", () => {
     expect(sacarose).toBeLessThan(1.0005);
     expect(sacarose).toBeGreaterThan(0.965);
   });
-  it.each([600, -10])("fábrica com %i m³/h de caldo dá aviso", (vazao) => {
+  it.each([700, -10])("fábrica com %i m³/h de caldo dá aviso", (vazao) => {
     const e = lerFormulario({
       ...FORMULARIO,
       modoEntradaFabrica: "vazao",
       vazaoCaldoPrimario: vazao,
     });
-    expect(() => simularExtracao(e)).toThrow("entre 0 e 531");
+    expect(() => simularExtracao(e)).toThrow("entre 0 e 626");
   });
 });
 
@@ -223,15 +224,18 @@ describe("embebição", () => {
   };
   const base = simular(15000);
 
-  it("no cenário base, são os 90 t/h de água do TCC", () => {
-    expect(base.moenda["Vazão de Água de Embebição (ton/h)"]).toBeCloseTo(90, 1);
+  it("com 117,17% da fibra, são os 90 t/h de água do TCC", () => {
+    const e = { ...lerFormulario(FORMULARIO), embebicaoFibra: 117.17 };
+    expect(
+      simularExtracao(e).Extração["Vazão de Água de Embebição (ton/h)"],
+    ).toBeCloseTo(90, 1);
   });
   it.each([500, 5000, 30000])("em %i t por dia, a água, o açúcar e o etanol acompanham a cana", (cana) => {
     const { moenda, sacas, etanol } = simular(cana);
     const fibra = (cana / 24) * (FORMULARIO.fibraCana / 100);
-    expect(moenda["Embebição (%)"]).toBe(117.17);
+    expect(moenda["Embebição (%)"]).toBe(250);
     expect(moenda["Vazão de Água de Embebição (ton/h)"]).toBeCloseTo(
-      fibra * 1.1717,
+      fibra * 2.5,
       1,
     );
     expect(sacas / base.sacas / (cana / 15000)).toBeCloseTo(1, 2);

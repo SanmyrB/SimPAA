@@ -72,6 +72,7 @@ export function simularExtracao(e) {
     brix_prim: e.brixCaldo,
     pol_prim: e.polCaldo,
     fibra_cana: e.fibraCana,
+    embebi_fibra: e.embebicaoFibra, // sem valor, vale o padrão de calcularMoenda
     mix: e.mix,
     vazCaldoFab: e.vazCaldoFab,
   });
