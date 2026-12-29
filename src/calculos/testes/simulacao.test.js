@@ -3,6 +3,7 @@
 // diferença mostra o efeito dela.
 import { describe, expect, it } from "vitest";
 import { simularPontoMix } from "../oscilacaoMix";
+import { colunaB } from "../PrevDestLib";
 import { gerarSafra } from "../safra";
 import {
   lerFormulario,
@@ -201,7 +202,60 @@ describe("disponibilidade", () => {
       Cozedores["Vazão de Açúcar Final"] * 19.2 * 20,
       6,
     );
-    expect(coluna["Total Produzido (m³/dia)"]).toBeCloseTo(coluna.S1 * 19.2, 1);
+    expect(coluna["Total Produzido (m³/dia)"]).toBeCloseTo(
+      coluna["Vazão de AEHC (m³/h)"] * 19.2,
+      0,
+    );
+  });
+});
+
+// °INPM é % em massa e °GL é % em volume: 93,2 °INPM são 95,6 °GL
+describe("destilação", () => {
+  const RHO_ETANOL = 0.789; // t/m³
+  const vazoes = (coluna) =>
+    ["S1 (ton/h)", "S2 (ton/h)", "S3 (ton/h)"].map((s) => coluna[s]);
+
+  it("a coluna AA1 recebe o vinho em massa, com o teor em °INPM", () => {
+    const vinho = destilaria.Fermentacao.Fermentacao;
+    const massa =
+      (vinho["Vazão do Vinho Fermentado (m³/h)"] *
+        vinho["Densidade do Vinho (kg/m³)"]) /
+      1000;
+    const etanol = vinho["Vazão de Etanol Disponível (m³/h)"] * RHO_ETANOL;
+    expect(vinho["INPM do Vinho (% m/m)"]).toBeCloseTo((etanol / massa) * 100, 1);
+
+    const [S1, S2, S3] = vazoes(destilaria.ColunaAA1["Coluna AA1"]);
+    expect(S1 + S2 + S3).toBeCloseTo(massa, 1);
+    expect(S1 * 0.92 + S2 * 0.07 + S3 * 0.01).toBeCloseTo(etanol, 1);
+  });
+  it.each([0, 52, 100])("em %i%, o hidratado sai a 93,2 °INPM, que são 95,6 °GL", (mix) => {
+    const e = lerFormulario({ ...FORMULARIO, mixFabrica: mix });
+    const ext = simularExtracao(e);
+    const dest = simularDestilaria(e, ext, simularFabrica(e, ext));
+    const b = dest.ColunaB["Coluna B"];
+    const emMassa = b["S1 (ton/h)"] * 0.932;
+    const emVolume = b["Vazão de AEHC (m³/h)"] * 0.956 * RHO_ETANOL;
+    expect(emVolume / emMassa).toBeCloseTo(1, 2);
+  });
+  it("a corrente intermediária da coluna B é o óleo fúsel, de 10 a 15 kg por t de etanol", () => {
+    const [S1, S2] = vazoes(destilaria.ColunaB["Coluna B"]);
+    const kgPorTonelada = (S2 * 1000) / (S1 * 0.932);
+    expect(kgPorTonelada).toBeGreaterThan(10);
+    expect(kgPorTonelada).toBeLessThan(15);
+  });
+  it("na coluna B, a massa e o etanol que entram são os que saem", () => {
+    const [S1, S2, S3] = vazoes(
+      colunaB({
+        vazIn: 100,
+        fracEtIn: 0.15,
+        fracEtTopo: 0.932,
+        fracEtLiq: 0.058,
+        fracEtFundo: 0.01,
+        oleoFusel: 0.0125,
+      })["Coluna B"],
+    );
+    expect(S1 + S2 + S3).toBeCloseTo(100, 1);
+    expect(S1 * 0.932 + S2 * 0.058 + S3 * 0.01).toBeCloseTo(15, 1);
   });
 });
 

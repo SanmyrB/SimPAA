@@ -687,17 +687,21 @@ const PrevDest = () => {
                   <MetricCard
                     title="Vazão de Topo (S1)"
                     value={
-                      resultadosDestilacao?.ColunaAA1?.["Coluna AA1"]?.S1 || 0
+                      resultadosDestilacao?.ColunaAA1?.["Coluna AA1"]?.[
+                        "S1 (ton/h)"
+                      ] || 0
                     }
-                    unit="m³/h"
+                    unit="ton/h"
                     icon={Beaker}
                   />
                   <MetricCard
                     title="Vazão de Líquido (S2)"
                     value={
-                      resultadosDestilacao?.ColunaAA1?.["Coluna AA1"]?.S2 || 0
+                      resultadosDestilacao?.ColunaAA1?.["Coluna AA1"]?.[
+                        "S2 (ton/h)"
+                      ] || 0
                     }
-                    unit="m³/h"
+                    unit="ton/h"
                     icon={Beaker}
                   />
                   <MetricCard
@@ -723,7 +727,11 @@ const PrevDest = () => {
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
                   <MetricCard
                     title="Vazão de Topo — AEHC (S1)"
-                    value={resultadosDestilacao?.ColunaB?.["Coluna B"]?.S1 || 0}
+                    value={
+                      resultadosDestilacao?.ColunaB?.["Coluna B"]?.[
+                        "Vazão de AEHC (m³/h)"
+                      ] || 0
+                    }
                     unit="m³/h"
                     icon={Beaker}
                   />

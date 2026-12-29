@@ -62,6 +62,34 @@ Depois de mudar um cálculo, `npm run referencia` regrava esse arquivo com os re
 
 Toda mudança no sistema é registrada aqui, da mais nova para a mais antiga. O ponto de partida é a branch `v1.0`.
 
+### 28/12/2026: destilação, corrente intermediária da coluna B
+
+**Resultados:** o etanol muda. No cenário base, passa de 546 para 578 m³ por dia. O açúcar e o vapor não mudam. A destilação está sendo revista por partes, e ainda faltam a passagem entre as colunas e a perda no fundo de cada uma.
+
+- **Erro na corrente intermediária:** a média das soluções (TCC, p. 65) dava a ela 45% da vazão da coluna B, e por ali saíam 14,8% do etanol do vinho.
+- **Erro de unidade:** o balanço misturava °INPM, que é % em massa, com °GL, que é % em volume. O hidratado entrava com 0,932, em °INPM, mas o vinho entrava em m³/h e °GL.
+- **Correção:** as duas colunas trabalham em massa (ton/h e °INPM), como no texto do TCC (equações 76 a 82, p. 63 e 64). Na coluna B, a corrente intermediária é o óleo fúsel, com 12,5 kg por tonelada de etanol. Com ela definida, o balanço tem uma só solução, e a média não é mais usada ali (`colunaB`, em `PrevDestLib.js`). O volume do hidratado vem da massa específica dele, 809,3 kg/m³.
+- **Base:** Rein (p. 841) dá de 10 a 15 kg de óleo fúsel por tonelada de etanol. A Resolução ANP 36/2005 dá para o AEHC de 92,6 a 93,8 °INPM e de 807,6 a 811,0 kg/m³ a 20 °C. O meio das faixas é 93,2 °INPM e 809,3 kg/m³, que são 95,6 °GL. O TCC cita 96 °GL (p. 64).
+
+| Cenário base | Antes | Só com o balanço em massa | Com a intermediária definida |
+|---|---|---|---|
+| Etanol hidratado (m³/dia) | 546 | 460 | 578 |
+| Corrente intermediária da coluna B | 77,84 m³/h | 76,89 ton/h | 0,23 ton/h |
+| Etanol do vinho que sai por ela | 14,8% | 18,5% | 0,05% |
+| Etanol do vinho que vira hidratado | 69,5% | 60,0% | 75,4% |
+
+| Etanol em outros casos | Antes | Depois |
+|---|---|---|
+| Mix de 0% (m³/dia) | 840 | 900 |
+| Mix de 100% (m³/dia) | 216 | 255 |
+| Safra de 2 milhões de t, média de 20 sorteios (m³) | 91.667 | 96.614 |
+
+Usar 10 ou 15 kg de óleo fúsel por tonelada muda o etanol em 0,2 m³ por dia.
+
+Na tela de etanol, as vazões da coluna AA1 passam a ser em ton/h, e a do hidratado continua em m³/h. A janela da fermentação mostra também o teor do vinho em °INPM (7,60) ao lado do °GL (9,66).
+
+Seis testes novos conferem o balanço das colunas, o teor do hidratado e a corrente intermediária.
+
 ### 28/12/2026: nome do sistema
 
 O sistema passa a se chamar SimPAA - Simulador de Produção de Açúcar e Álcool, nome com que foi registrado. Os cálculos não mudam.
@@ -80,7 +108,7 @@ A imagem do logo (`public/img/Logo_Usina.png`) ainda traz o nome anterior.
 
 **Resultados:** mudam. No cenário base, a diferença vem dos itens 7 e 8. Os itens 1 a 6 afetam as telas de mix e de safra e os casos fora do cenário base.
 
-| Resultado | No TCC (p. 79 a 88) | Agora |
+| Resultado | No TCC (p. 79 a 88) | Depois destas correções |
 |---|---|---|
 | Açúcar (sacas/dia) | 15.084 | 13.716 |
 | Etanol (m³/dia) | 672 | 546 |

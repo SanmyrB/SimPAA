@@ -19,6 +19,7 @@ const EXTRACAO_PRIMEIRO_TERNO = 0.7;
 const TEMP_BALAO_FLASH = 99; // ºC
 const SOLIDOS_SUSPENSOS_LODO = 50; // kg/m³
 const FRACAO_SOLIDOS_TORTA = 0.3;
+const OLEO_FUSEL = 0.0125; // ton por ton de etanol; Rein (p. 841) dá de 10 a 15 kg/t
 
 // tiposVapor: o vapor de cada evaporador, na ordem de EVAPORADORES_NOMES.
 // V1 é o vapor do primeiro evaporador ativo, V2 o do segundo, e assim por diante;
@@ -221,34 +222,31 @@ export function simularDestilaria(e, Extracao, fabrica) {
   });
   const vinho = Fermentacao.Fermentacao;
 
-  const disponibilidade = {
-    disponiAgric: e.disponibilidadeAgricola,
-    disponiClima: e.disponibilidadeClimatica,
-    disponiIndust: e.disponibilidadeIndustrial,
-  };
-
+  // As colunas trabalham em massa: ton/h e ºINPM, e não m³/h e ºGL
+  const vazVinho = vinho["Vazão do Vinho Fermentado (ton/h)"];
   const ColunaAA1 = PrevDestLib.colunaMN({
     nome: "Coluna AA1",
-    vazIn: vinho["Vazão do Vinho Fermentado (m³/h)"],
-    fracEtIn: vinho["Concentração de Etanol no Vinho"],
+    vazIn: vazVinho,
+    fracEtIn: vinho["Vazão de Etanol Disponível (ton/h)"] / vazVinho,
     fracEtTopo: 0.92,
     fracEtLiq: 0.07,
     fracEtFundo: 0.01,
-    ...disponibilidade,
   });
 
-  const { S1, S2 } = ColunaAA1["Coluna AA1"];
+  const { "S1 (ton/h)": S1, "S2 (ton/h)": S2 } = ColunaAA1["Coluna AA1"];
   const vazFlegma = S1 + S2;
   const fracFlegma = vazFlegma > 0 ? (S1 * 0.94 + S2 * 0.05) / vazFlegma : 0;
 
-  const ColunaB = PrevDestLib.colunaMN({
-    nome: "Coluna B",
+  const ColunaB = PrevDestLib.colunaB({
     vazIn: vazFlegma,
     fracEtIn: fracFlegma,
-    fracEtTopo: 0.932,
+    fracEtTopo: 0.932, // 93,2 ºINPM, o etanol hidratado (AEHC)
     fracEtLiq: 0.058,
     fracEtFundo: 0.01,
-    ...disponibilidade,
+    oleoFusel: OLEO_FUSEL,
+    disponiAgric: e.disponibilidadeAgricola,
+    disponiClima: e.disponibilidadeClimatica,
+    disponiIndust: e.disponibilidadeIndustrial,
   });
 
   return { TanqueMistura, Fermentacao, ColunaAA1, ColunaB };

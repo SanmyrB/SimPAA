@@ -50,11 +50,17 @@ export function tanqMistura({
   };
 }
 
+// Massas específicas a 20 ºC (kg/m³)
+const RHO_ETANOL = 789;
+const RHO_AEHC = 809.3; // hidratado a 93,2 ºINPM (Resolução ANP 36/2005: 807,6 a 811,0)
+
+const etanolEmM3 = (ton) => (ton * 1000) / RHO_ETANOL;
+const arred = (valor, casas) => Math.round(valor * 10 ** casas) / 10 ** casas;
+
 export function calFermentacao({ mMosto, bMosto, purMosto, convert = 0.88 }) {
   // --------------------------------------------------------------------------
   // Densidades (kg/m³)
   // --------------------------------------------------------------------------
-  const rhoEtanol = 789;
   const rhoCO2 = 1.842;
   const rhoH2O = 1000;
   const rhoSac = 1590;
@@ -84,7 +90,7 @@ export function calFermentacao({ mMosto, bMosto, purMosto, convert = 0.88 }) {
   // Etanol produzido
   const vazEt_mol = vazSac_mol * 4 * convert;
   const vazEt_kg = vazEt_mol * MMEtanol; // kg/h
-  const vazEt_m3 = vazEt_kg / rhoEtanol; // m³/h
+  const vazEt_m3 = vazEt_kg / RHO_ETANOL; // m³/h
 
   // CO2 desprendido (sai da fase líquida — não compõe o vinho)
   const vazCO2_mol = vazSac_mol * 4 * convert;
@@ -124,16 +130,23 @@ export function calFermentacao({ mMosto, bMosto, purMosto, convert = 0.88 }) {
   return {
     Fermentacao: {
       "Vazão do Vinho Fermentado (m³/h)": r2(vazVinho_m3),
+      "Vazão do Vinho Fermentado (ton/h)": r2(mVinho_kg / 1000),
       "Densidade do Vinho (kg/m³)": r2(rhoVinho), // ⚡ NOVO
       "Vazão de CO2 Desprendido (m³/h)": r4(vazCO2_m3),
       "Vazão de Etanol Disponível (m³/h)": r4(vazEt_m3),
+      "Vazão de Etanol Disponível (ton/h)": r4(vazEt_kg / 1000),
       "GL do Vinho (% v/v)": r2((vazEt_m3 / vazVinho_m3) * 100),
+      "INPM do Vinho (% m/m)": r2((vazEt_kg / mVinho_kg) * 100),
       "Concentração de Etanol no Vinho": r4(vazEt_m3 / vazVinho_m3),
       "Rendimento Fermentativo (%)": r2(convert * 100), // ⚡ NOVO (rastreabilidade)
     },
   };
 }
 
+/**
+ * Coluna com três saídas: topo (S1), intermediária (S2) e fundo (S3).
+ * O balanço é em massa: vazões em ton/h e frações mássicas (ºINPM ÷ 100).
+ */
 export function colunaMN({
   nome,
   vazIn = 0,
@@ -141,17 +154,10 @@ export function colunaMN({
   fracEtTopo = 0,
   fracEtLiq = 0,
   fracEtFundo = 0,
-  disponiAgric = 100,
-  disponiClima = 100,
-  disponiIndust = 100,
 }) {
   // Função auxiliar para calcular média
   const calcMedia = (arr) =>
     arr.length > 0 ? arr.reduce((sum, val) => sum + val, 0) / arr.length : 0;
-
-  // Disponibilidade em horas
-  const disponibilidade =
-    Math.min(disponiAgric / 100, disponiClima / 100, disponiIndust / 100) * 24;
 
   // Validação das frações de etanol
   if (fracEtTopo <= 0 || fracEtLiq <= 0 || fracEtFundo <= 0) {
@@ -197,32 +203,68 @@ export function colunaMN({
   const medS2 = calcMedia(S2List);
   const medS3 = calcMedia(S3List);
 
-  // Calcular etanol retornado
-  const etanolRetornado =
-    nome === "Coluna AA1"
-      ? medS1 * fracEtTopo + medS2 * fracEtLiq
-      : medS1 * fracEtTopo;
-
-  // Calcular etanol perdido
-  const etanolPerdido =
-    nome === "Coluna AA1"
-      ? medS3 * fracEtFundo
-      : medS2 * fracEtLiq + medS3 * fracEtFundo;
-
-  // Calcular produção total
-  const totalProduzido = nome === "Coluna B" ? medS1 * disponibilidade : null;
+  // Calcular etanol retornado e perdido (ton/h)
+  const etanolRetornado = medS1 * fracEtTopo + medS2 * fracEtLiq;
+  const etanolPerdido = medS3 * fracEtFundo;
 
   return {
     [nome]: {
-      S1: Math.round(medS1 * 100) / 100,
-      S2: Math.round(medS2 * 100) / 100,
-      S3: Math.round(medS3 * 100) / 100,
-      "Retorno de etanol total (m³/h)": Math.round(etanolRetornado * 100) / 100,
-      "Etanol perdido (m³/h)": Math.round(etanolPerdido * 100) / 100,
-      "Balanço verificado (m³/h)":
-        Math.round((medS1 + medS2 + medS3 - vazIn) * 100) / 100,
-      "Total Produzido (m³/dia)":
-        totalProduzido !== null ? Math.round(totalProduzido * 100) / 100 : null,
+      "S1 (ton/h)": arred(medS1, 2),
+      "S2 (ton/h)": arred(medS2, 2),
+      "S3 (ton/h)": arred(medS3, 2),
+      "Retorno de etanol total (m³/h)": arred(etanolEmM3(etanolRetornado), 2),
+      "Etanol perdido (m³/h)": arred(etanolEmM3(etanolPerdido), 2),
+      "Balanço verificado (ton/h)": arred(medS1 + medS2 + medS3 - vazIn, 2),
+    },
+  };
+}
+
+/**
+ * Coluna B: leva a flegma até o etanol hidratado (AEHC), que sai no topo (S1).
+ * Também em massa. A corrente intermediária (S2) é o óleo fúsel, informado em
+ * ton por ton de etanol no topo. Com ela definida, restam duas equações (massa
+ * e etanol) para duas vazões, e a solução é uma só:
+ *   S1 + S2 + S3 = vazIn
+ *   S1·topo + S2·liq + S3·fundo = vazIn·fracEtIn
+ */
+export function colunaB({
+  vazIn = 0,
+  fracEtIn = 0,
+  fracEtTopo,
+  fracEtLiq,
+  fracEtFundo,
+  oleoFusel,
+  disponiAgric = 100,
+  disponiClima = 100,
+  disponiIndust = 100,
+}) {
+  // Disponibilidade em horas
+  const disponibilidade =
+    Math.min(disponiAgric / 100, disponiClima / 100, disponiIndust / 100) * 24;
+
+  const fuselPorTopo = oleoFusel * fracEtTopo; // ton de S2 por ton de S1
+  const S1 = Math.max(
+    (vazIn * (fracEtIn - fracEtFundo)) /
+      (fracEtTopo + fuselPorTopo * fracEtLiq - (1 + fuselPorTopo) * fracEtFundo),
+    0,
+  );
+  const S2 = fuselPorTopo * S1;
+  const S3 = vazIn - S1 - S2;
+
+  const vazAEHC = (S1 * 1000) / RHO_AEHC; // m³/h
+
+  return {
+    "Coluna B": {
+      "S1 (ton/h)": arred(S1, 4),
+      "S2 (ton/h)": arred(S2, 4),
+      "S3 (ton/h)": arred(S3, 4),
+      "Vazão de AEHC (m³/h)": arred(vazAEHC, 4),
+      "Retorno de etanol total (m³/h)": arred(etanolEmM3(S1 * fracEtTopo), 2),
+      "Etanol perdido (m³/h)": arred(
+        etanolEmM3(S2 * fracEtLiq + S3 * fracEtFundo),
+        2,
+      ),
+      "Total Produzido (m³/dia)": arred(vazAEHC * disponibilidade, 2),
     },
   };
 }

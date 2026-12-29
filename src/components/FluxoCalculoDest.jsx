@@ -184,8 +184,7 @@ const FluxoCalculoDest = ({ resultados, resultadosDestilacao, dados }) => {
   const aa1 = resultadosDestilacao?.ColunaAA1?.["Coluna AA1"];
   const colB = resultadosDestilacao?.ColunaB?.["Coluna B"];
 
-  const mEt_retornado =
-    aa1?.S1 != null && aa1?.S2 != null ? aa1.S1 + aa1.S2 : null;
+  const mEt_retornado = aa1 ? aa1["S1 (ton/h)"] + aa1["S2 (ton/h)"] : null;
 
   return (
     <div className="w-full overflow-x-auto py-4">
@@ -342,21 +341,21 @@ const FluxoCalculoDest = ({ resultados, resultadosDestilacao, dados }) => {
           entradas={[
             {
               label: "Vinho (vazIn)",
-              value: ferm?.["Vazão do Vinho Fermentado (m³/h)"],
-              unit: "m³/h",
+              value: ferm?.["Vazão do Vinho Fermentado (ton/h)"],
+              unit: "ton/h",
             },
             {
-              label: "Fração Et. Entrada",
-              value: ferm?.["Concentração de Etanol no Vinho"],
-              unit: "",
+              label: "Teor de Entrada",
+              value: ferm?.["INPM do Vinho (% m/m)"],
+              unit: "°INPM",
             },
             { label: "Fração Topo (92%)", value: 0.92, unit: "" },
             { label: "Fração Líq. (7%)", value: 0.07, unit: "" },
           ]}
           saidas={[
-            { label: "S1 — Vapor Topo", value: aa1?.S1, unit: "m³/h" },
-            { label: "S2 — Líquido Lateral", value: aa1?.S2, unit: "m³/h" },
-            { label: "S3 — Fundo (perda)", value: aa1?.S3, unit: "m³/h" },
+            { label: "S1 — Vapor Topo", value: aa1?.["S1 (ton/h)"], unit: "ton/h" },
+            { label: "S2 — Líquido Lateral", value: aa1?.["S2 (ton/h)"], unit: "ton/h" },
+            { label: "S3 — Fundo (perda)", value: aa1?.["S3 (ton/h)"], unit: "ton/h" },
             {
               label: "Etanol Retornado",
               value: aa1?.["Retorno de etanol total (m³/h)"],
@@ -372,7 +371,7 @@ const FluxoCalculoDest = ({ resultados, resultadosDestilacao, dados }) => {
       </div>
 
       <div className="flex justify-center">
-        <Seta label={`S1+S2 = ${fmt(mEt_retornado)} m³/h`} />
+        <Seta label={`S1+S2 = ${fmt(mEt_retornado)} ton/h`} />
       </div>
 
       {/* ── Linha 4: Coluna B ── */}
@@ -381,22 +380,22 @@ const FluxoCalculoDest = ({ resultados, resultadosDestilacao, dados }) => {
           titulo="Coluna B"
           cor="teal"
           entradas={[
-            { label: "Entrada (S1+S2)", value: mEt_retornado, unit: "m³/h" },
+            { label: "Entrada (S1+S2)", value: mEt_retornado, unit: "ton/h" },
             { label: "Fração Topo (93,2%)", value: 0.932, unit: "" },
             { label: "Fração Líq. (5,8%)", value: 0.058, unit: "" },
           ]}
           saidas={[
-            { label: "S1 — AEHC Topo", value: colB?.S1, unit: "m³/h" },
-            { label: "S2 — Líquido (perda)", value: colB?.S2, unit: "m³/h" },
-            { label: "S3 — Fundo (perda)", value: colB?.S3, unit: "m³/h" },
+            { label: "S1 — AEHC Topo", value: colB?.["S1 (ton/h)"], unit: "ton/h" },
+            { label: "S2 — Óleo fúsel", value: colB?.["S2 (ton/h)"], unit: "ton/h" },
+            { label: "S3 — Fundo (perda)", value: colB?.["S3 (ton/h)"], unit: "ton/h" },
             {
               label: "Etanol Perdido",
               value: colB?.["Etanol perdido (m³/h)"],
               unit: "m³/h",
             },
             {
-              label: "Balanço",
-              value: colB?.["Balanço verificado (m³/h)"],
+              label: "Vazão de AEHC",
+              value: colB?.["Vazão de AEHC (m³/h)"],
               unit: "m³/h",
             },
           ]}
