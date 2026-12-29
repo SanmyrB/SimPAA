@@ -87,6 +87,27 @@ A marca 📖 mostra, em cada mudança abaixo, o que veio destes dois livros:
 | Erros de cálculo: vapor dos evaporadores | vol. 2, p. 555 | p. 318 |
 | Erros de cálculo: massa e volume do caldo | vol. 1, p. 513 | |
 
+### 29/12/2026: Planejamento de Safra no visual novo, com sorteio que se repete
+
+**Resultado:** a tela mantém os cinco totais, os quatro gráficos e a tabela por mês, e ganha o número do sorteio, a comparação entre 13 safras e a exportação. As fórmulas de cada dia não mudam.
+
+| | Antes | Agora |
+|---|---|---|
+| Sorteio dos 210 dias | outro a cada clique, sem como repetir | tem um número: o mesmo número dá a mesma safra em qualquer computador |
+| Efeito de mudar uma entrada | misturado com o de um sorteio novo | aparece sozinho, porque o sorteio se repete |
+| Peso do sorteio no total | não aparecia | menor e maior total em 13 safras com as mesmas faixas (`gerarSafras`) |
+| Limite de faixa vazio | virava zero, sem aviso | a mensagem diz qual é, e o cursor vai para ele |
+| Mínimo maior que o máximo | a conta seguia | não calcula e avisa |
+| Nome das caldeiras | 1 e 2, com os dados das caldeiras 3 e 4 da tela de vapor | 3 e 4, como na Simulação da Usina |
+| Gráficos (`GraficoMensal.jsx`) | altura dependia da largura da tela | dois por linha, na mesma altura |
+| Exportar | não havia | Excel e JSON, com os meses, as 13 safras, as faixas e as entradas |
+
+- **Andamento:** um aviso no canto mostra a porcentagem. Dá para trocar de tela enquanto simula, e o resultado continua lá na volta.
+- **Tabela:** agora diz que o vapor das colunas de destilação não entra no balanço.
+- **Campos divididos** (`Campo.jsx`, `GruposDeCampos.jsx`): saíram do formulário da usina e servem às três telas.
+- **Início:** os dados sorteados ficam acima do fluxograma. Antes, ficavam no fim da página.
+- **Testes** (`telaSafra.test.js`): as 13 safras, a conferência dos campos e a exportação.
+
 ### 29/12/2026: Oscilação de Mix no visual novo, com receita e exportação
 
 **Resultado:** a tela mantém os cinco gráficos e a tabela com mapa de calor, e ganha a escolha de um mix, a receita e a exportação. As fórmulas não mudam: em cada mix, açúcar, etanol e vapor são os mesmos da Simulação da Usina.

@@ -68,6 +68,14 @@ export const SAFRA_FAIXAS = {
   vazBagCal2: { min: 30, max: 45 },
 };
 
+/** Os dados com que o Planejamento de Safra abre. */
+export const SAFRA_BASE = {
+  meta: 2000000, // t de cana
+  sorteio: 1,
+  fixos: SAFRA_FIXOS,
+  faixas: SAFRA_FAIXAS,
+};
+
 /** Um formulário só para a usina inteira: o do açúcar e do etanol, mais as caldeiras. */
 export const USINA_BASE = {
   ...FORMULARIO,

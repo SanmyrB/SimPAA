@@ -1,6 +1,6 @@
 import { Suspense, useEffect, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
-import { USINA_BASE } from "../calculos/cenarioBase";
+import { SAFRA_BASE, USINA_BASE } from "../calculos/cenarioBase";
 import Aside from "../components/Aside";
 import Esqueleto from "../components/Esqueleto";
 import "../simulador.css";
@@ -27,11 +27,21 @@ const Home = () => {
     precoSaca: "",
     precoEtanol: "",
   });
+  const [safra, setSafra] = useState({
+    rascunho: SAFRA_BASE,
+    dados: null,
+    resultado: null, // guardado, porque demora mais que os outros
+    aberto: true,
+    andamento: null, // de 0 a 100 enquanto simula
+    erro: null,
+  });
   const contexto = {
     usina,
     mudarUsina: (parte) => setUsina((antes) => ({ ...antes, ...parte })),
     mix,
     mudarMix: (parte) => setMix((antes) => ({ ...antes, ...parte })),
+    safra,
+    mudarSafra: (parte) => setSafra((antes) => ({ ...antes, ...parte })),
   };
 
   return (

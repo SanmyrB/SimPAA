@@ -1,32 +1,9 @@
 import { useId, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { USINA_BASE } from "../calculos/cenarioBase";
-import { EVAPORADORES_NOMES } from "../calculos/simulacao";
 import { caldoEquivalente } from "../calculos/usina";
-import { camposAtivos, FLUIDOS, GRUPOS, VAPORES } from "../usina/formulario";
-
-const Campo = ({ nome, unidade, ...props }) => (
-  <label className="campo">
-    <span>{nome}</span>
-    <span className="caixa">
-      <input type="number" step="any" min="0" {...props} />
-      <i>{unidade}</i>
-    </span>
-  </label>
-);
-
-const Escolha = ({ nome, opcoes, ...props }) => (
-  <label className="campo">
-    <span>{nome}</span>
-    <select {...props}>
-      {opcoes.map(([valor, texto]) => (
-        <option key={valor} value={valor}>
-          {texto}
-        </option>
-      ))}
-    </select>
-  </label>
-);
+import { GRUPOS } from "../usina/formulario";
+import GruposDeCampos from "./GruposDeCampos";
 
 /**
  * Dados de entrada da usina, ou só dos `grupos` pedidos. `aoCalcular` recebe os dados e lança um
@@ -46,11 +23,6 @@ export default function FormularioDaUsina({
   const id = useId();
   const [erro, setErro] = useState(null);
   const mudar = (parte) => aoMudar({ ...dados, ...parte });
-  const ligar = (campo) => ({
-    name: campo,
-    value: dados[campo],
-    onChange: (e) => mudar({ [campo]: e.target.value }),
-  });
 
   const enviar = (e) => {
     e.preventDefault();
@@ -79,9 +51,6 @@ export default function FormularioDaUsina({
         ))}
       </div>
     ),
-    aquecimento: (
-      <Escolha nome="Fluido quente" opcoes={FLUIDOS} {...ligar("fluidoRegeneradores")} />
-    ),
   };
 
   return (
@@ -98,38 +67,13 @@ export default function FormularioDaUsina({
       </button>
       {aberto && (
         <form id={id} className="formulario" noValidate onSubmit={enviar}>
-          {grupos.map((grupo) => (
-            <fieldset key={grupo.id} className={grupo.metade ? "metade" : ""}>
-              <legend>{grupo.nome}</legend>
-              <div className="campos" style={{ "--colunas": grupo.colunas }}>
-                {extras[grupo.id]}
-                {camposAtivos(grupo, dados).map(([campo, nome, unidade]) => (
-                  <Campo
-                    key={campo}
-                    nome={nome}
-                    unidade={unidade}
-                    aria-invalid={erro?.campo === campo}
-                    {...ligar(campo)}
-                  />
-                ))}
-              </div>
-              {grupo.id === "evaporadores" && (
-                <fieldset className="vapores">
-                  <legend>Vapor de cada evaporador</legend>
-                  <div className="campos">
-                    {EVAPORADORES_NOMES.map((nome, i) => (
-                      <Escolha
-                        key={nome}
-                        nome={nome}
-                        opcoes={VAPORES.map((v) => [v, v])}
-                        {...ligar(`seqEvaporador${i + 1}`)}
-                      />
-                    ))}
-                  </div>
-                </fieldset>
-              )}
-            </fieldset>
-          ))}
+          <GruposDeCampos
+            grupos={grupos}
+            dados={dados}
+            extras={extras}
+            invalido={erro?.campo}
+            aoMudar={mudar}
+          />
           {erro && (
             <p className="erro" role="alert">
               {erro.message}

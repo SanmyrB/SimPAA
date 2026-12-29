@@ -247,3 +247,49 @@ export async function gerarSafra(
 
   return { mensal, totais };
 }
+
+// ─── Várias safras com as mesmas faixas ───────────────────────────────────────
+/** Sorteio com semente (mulberry32): a mesma semente dá sempre a mesma safra. */
+export const sorteioFixo = (semente) => () => {
+  semente = (semente + 0x6d2b79f5) | 0;
+  let t = Math.imul(semente ^ (semente >>> 15), 1 | semente);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+
+export const SAFRAS = 13; // a mostrada e mais 12, para ver quanto o sorteio muda o total
+
+/**
+ * Gera a safra do sorteio pedido e mais 12 com as mesmas faixas.
+ * dados: { meta, sorteio, fixos, faixas }. `aoAvancar` recebe de 0 a 100.
+ * Devolve { mensal, totais, todas }, com os totais das 13 em `todas`.
+ */
+export async function gerarSafras({ meta, sorteio, fixos, faixas }, aoAvancar) {
+  const limites = Object.fromEntries(
+    Object.entries(faixas).map(([campo, { min, max }]) => [
+      campo,
+      { min: lerNumero(min), max: lerNumero(max) },
+    ]),
+  );
+  const safras = [];
+  for (let i = 0; i < SAFRAS; i++) {
+    safras.push(
+      await gerarSafra(
+        fixos,
+        limites,
+        meta,
+        (parte) => aoAvancar((i * 100 + parte) / SAFRAS),
+        // Cada número de sorteio tem as suas 13 sementes, sem repetir as de outro
+        sorteioFixo(lerNumero(sorteio) * SAFRAS + i),
+      ),
+    );
+  }
+  const todas = safras.map((s) => s.totais);
+  const certas = todas.every((t) =>
+    Object.values(t).every((v) => v >= 0 && v < Infinity),
+  );
+  if (!certas) {
+    throw new Error("A conta não fecha com essas faixas. Confira a disponibilidade, o caldo, o xarope e o mel final.");
+  }
+  return { ...safras[0], todas };
+}

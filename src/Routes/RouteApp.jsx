@@ -22,7 +22,7 @@ const PrevAcucar = lazy(() => import("../pages/PrevAcucar"));
 const PrevVap = lazy(() => import("../pages/prevVap"));
 const PrevDest = lazy(() => import("../pages/prevDest"));
 const OscilMix = lazy(() => import("../pages/Mix"));
-const PlanSafra = lazy(() => import("../pages/planSafra"));
+const Safra = lazy(() => import("../pages/Safra"));
 
 // Tudo que fica em /home: só abre com a sessão completa e o perfil lido.
 // A tela só organiza: quem decide o acesso é o banco (supabase/).
@@ -79,7 +79,7 @@ const RoutesApp = () => {
           <Route path="previsibilidade-vapor" element={<PrevVap />} />
           <Route path="previsibilidade-destilaria" element={<PrevDest />} />
           <Route path="oscilacao-mix" element={<OscilMix />} />
-          <Route path="planejamento-safra" element={<PlanSafra />} />
+          <Route path="planejamento-safra" element={<Safra />} />
           <Route path="*" element={<Navigate to="/home" replace />} />
         </Route>
 

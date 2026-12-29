@@ -1,4 +1,5 @@
 export { FORMULARIO, SAFRA_FAIXAS, SAFRA_FIXOS } from "../cenarioBase.js";
+export { sorteioFixo } from "../safra.js";
 
 export const CALDEIRAS = {
   caldeira1: {
@@ -23,12 +24,4 @@ export const CALDEIRAS = {
     purga_pct: 3,
     retorno_condensado_pct: 75,
   },
-};
-
-/** Sorteio com semente (mulberry32): a mesma semente dá sempre a mesma safra. */
-export const sorteioFixo = (semente) => () => {
-  semente = (semente + 0x6d2b79f5) | 0;
-  let t = Math.imul(semente ^ (semente >>> 15), 1 | semente);
-  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 };

@@ -1,6 +1,7 @@
 import { useMemo, useRef } from "react";
 import { useOutletContext } from "react-router-dom";
 import { calcularReceitas, simularOscilacao } from "../calculos/oscilacaoMix";
+import Campo from "../components/Campo";
 import Exportar from "../components/Exportar";
 import FormularioDaUsina from "../components/FormularioDaUsina";
 import {
@@ -126,20 +127,14 @@ const Mix = () => {
               </p>
               <div className="precos">
                 {PRECOS.map(([campo, nome, unidade]) => (
-                  <label key={campo} className="campo">
-                    <span>{nome}</span>
-                    <span className="caixa">
-                      <input
-                        type="number"
-                        step="any"
-                        min="0"
-                        name={campo}
-                        value={mix[campo]}
-                        onChange={(e) => mudarMix({ [campo]: e.target.value })}
-                      />
-                      <i>{unidade}</i>
-                    </span>
-                  </label>
+                  <Campo
+                    key={campo}
+                    nome={nome}
+                    unidade={unidade}
+                    name={campo}
+                    value={mix[campo]}
+                    onChange={(e) => mudarMix({ [campo]: e.target.value })}
+                  />
                 ))}
               </div>
               {receitas && (

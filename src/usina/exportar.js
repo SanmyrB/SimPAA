@@ -2,6 +2,7 @@
 import { EVAPORADORES_NOMES } from "../calculos/simulacao.js";
 import { EQUIPAMENTOS, INDICES, RESUMO } from "./equipamentos.js";
 import { GRUPOS_DO_MIX, listarEntradas } from "./formulario.js";
+import { FAIXAS, GRUPO_DA_META, GRUPOS_DA_SAFRA, TOTAIS } from "./safra.js";
 import { listarValores } from "./valores.js";
 
 const ler = (itens, r) =>
@@ -144,5 +145,72 @@ export function objetoDoMix(dados, pontos, receitas) {
     ...capa("Oscilação de Mix"),
     entradas: entradasEmObjeto(dados, GRUPOS_DO_MIX),
     pontos: linhas.map((l) => Object.fromEntries(titulos.map((t, i) => [t, l[i]]))),
+  };
+}
+
+// ---------- Planejamento de Safra ----------
+const entradasDaSafra = ({ fixos, ...dados }) => [
+  ...listarEntradas(dados, [GRUPO_DA_META]),
+  ...listarEntradas(fixos, GRUPOS_DA_SAFRA),
+];
+
+const tabelasDaSafra = ({ faixas }, { mensal, totais, todas }) => {
+  const nomes = TOTAIS.map(([, nome, unidade]) => `${nome} (${unidade})`);
+  const ler = (x) => TOTAIS.map(([campo]) => x[campo]);
+  return {
+    meses: [
+      ["Mês", ...nomes, "Balanço de vapor (t)", "Disponibilidade (%)"],
+      ...mensal.map((m) => [
+        m.mes,
+        ...ler(m),
+        m.vaporGerado - m.vaporVE,
+        m.disponMediaPct,
+      ]),
+    ],
+    total: ["Total", ...ler(totais), totais.vaporGerado - totais.vaporVE, null],
+    safras: [
+      ["Safra", ...nomes, "Moagem (t/h)"],
+      ...todas.map((t, i) => [i ? i + 1 : "1 (a mostrada)", ...ler(t), t.tch]),
+    ],
+    faixas: [
+      ["Parâmetro", "Mínimo", "Máximo", "Unidade"],
+      ...FAIXAS.map(([campo, nome, unidade]) => [
+        nome,
+        parseFloat(faixas[campo].min),
+        parseFloat(faixas[campo].max),
+        unidade,
+      ]),
+    ],
+  };
+};
+
+export function abasDaSafra(dados, resultado) {
+  const t = tabelasDaSafra(dados, resultado);
+  return [
+    ["Safra", [...t.meses, t.total]],
+    ["13 safras", t.safras],
+    ["Faixas", t.faixas],
+    [
+      "Entradas",
+      [
+        ["Grupo", "Dado", "Valor", "Unidade"],
+        ...entradasDaSafra(dados).flatMap(([grupo, l]) => l.map((x) => [grupo, ...x])),
+      ],
+    ],
+  ];
+}
+
+export function objetoDaSafra(dados, resultado) {
+  const t = tabelasDaSafra(dados, resultado);
+  const objetos = ([titulos, ...linhas]) =>
+    linhas.map((l) => Object.fromEntries(titulos.map((nome, i) => [nome, l[i]])));
+  return {
+    ...capa("Planejamento de Safra"),
+    entradas: Object.fromEntries(
+      entradasDaSafra(dados).map(([grupo, l]) => [grupo, emObjeto(l)]),
+    ),
+    faixas: objetos(t.faixas),
+    meses: objetos(t.meses),
+    safras: objetos(t.safras),
   };
 }

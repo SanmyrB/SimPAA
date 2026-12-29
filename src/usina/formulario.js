@@ -3,6 +3,7 @@
 //   campos:  [campo, nome, unidade]
 //   colunas: quantos campos por linha
 //   metade:  divide a linha com o grupo ao lado
+//   vapores: começo do nome dos seis campos de vapor dos evaporadores
 import { EVAPORADORES_NOMES } from "../calculos/simulacao.js";
 
 export const VAPORES = ["VE", "V1", "V2", "V3", "V4", "Parado"];
@@ -98,6 +99,7 @@ export const GRUPOS = [
     id: "evaporadores",
     nome: "Evaporadores",
     colunas: 3,
+    vapores: "seqEvaporador",
     campos: [
       ["pressaoVapor", "Pressão do vapor de escape", "kgf/cm²"],
       ["polXarope", "Pol do xarope", "°"],
@@ -145,8 +147,9 @@ export const camposAtivos = (grupo, dados) =>
     ? [grupo.campos[dados.modoEntradaFabrica === "mix" ? 0 : 1]]
     : grupo.campos;
 
-/** Para o primeiro campo vazio ou fora do limite. O erro leva o nome dele em `campo`. */
-export function conferir(dados, grupos = GRUPOS) {
+/** Para o primeiro campo vazio ou fora do limite. O erro leva o nome dele em `campo`,
+ * com `dentroDe` na frente quando os dados são parte de outros. */
+export function conferir(dados, grupos = GRUPOS, dentroDe = "") {
   for (const grupo of grupos) {
     for (const [campo, nome, unidade] of camposAtivos(grupo, dados)) {
       const valor = parseFloat(dados[campo]);
@@ -156,7 +159,7 @@ export function conferir(dados, grupos = GRUPOS) {
       else if (valor < 0) erro = `O campo ${rotulo} não pode ser negativo.`;
       else if (unidade === "%" && valor > 100)
         erro = `O campo ${rotulo} vai de 0% a 100%.`;
-      if (erro) throw Object.assign(new Error(erro), { campo });
+      if (erro) throw Object.assign(new Error(erro), { campo: dentroDe ? `${dentroDe}.${campo}` : campo });
     }
   }
 }
@@ -173,9 +176,9 @@ export const listarEntradas = (dados, grupos = GRUPOS) =>
       const fluido = FLUIDOS.find(([v]) => v === dados.fluidoRegeneradores);
       linhas.unshift(["Fluido quente dos regeneradores", fluido[1], ""]);
     }
-    if (grupo.id === "evaporadores") {
+    if (grupo.vapores) {
       EVAPORADORES_NOMES.forEach((nome, i) =>
-        linhas.push([`Vapor do ${nome}`, dados[`seqEvaporador${i + 1}`], ""]),
+        linhas.push([`Vapor do ${nome}`, dados[`${grupo.vapores}${i + 1}`], ""]),
       );
     }
     return [grupo.nome, linhas];

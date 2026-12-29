@@ -32,7 +32,7 @@ const Inicio = () => {
           <h1>Uma usina por dentro</h1>
           <p>
             O sistema sorteou uma usina e fez as contas. Clique num equipamento
-            para ver o que acontece nele.
+            para conhecer.
           </p>
         </div>
         <div className="acoes">
@@ -44,19 +44,6 @@ const Inicio = () => {
           </Link>
         </div>
       </header>
-
-      <section className="painel">
-        <Fluxograma resultado={resultado} escolhida={peca} aoEscolher={setPeca} />
-        <div aria-live="polite">
-          <Medidas itens={RESUMO} resultado={resultado} className="resumo" />
-        </div>
-      </section>
-
-      {/* A chave refaz o quadro a cada peça, com a entrada curta do CSS */}
-      <div key={peca} className="cartoes">
-        <h2>{PECAS[peca].nome}</h2>
-        <CartoesDeEquipamentos equipamentos={equipamentos} resultado={resultado} />
-      </div>
 
       <section className="folha sorteados">
         <div className="topo">
@@ -76,6 +63,19 @@ const Inicio = () => {
           ))}
         </dl>
       </section>
+
+      <section className="painel">
+        <Fluxograma resultado={resultado} escolhida={peca} aoEscolher={setPeca} />
+        <div aria-live="polite">
+          <Medidas itens={RESUMO} resultado={resultado} className="resumo" />
+        </div>
+      </section>
+
+      {/* A chave refaz o quadro a cada peça, com a entrada curta do CSS */}
+      <div key={peca} className="cartoes">
+        <h2>{PECAS[peca].nome}</h2>
+        <CartoesDeEquipamentos equipamentos={equipamentos} resultado={resultado} />
+      </div>
     </div>
   );
 };
