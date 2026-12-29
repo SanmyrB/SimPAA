@@ -243,15 +243,18 @@ export function simularDestilaria(e, Extracao, fabrica) {
   return { TanqueMistura, Fermentacao, ColunaAA1, ColunaB };
 }
 
+/** O campo da tela chega como texto, e em texto "65" + 1 dá "651". */
+export function lerNumero(campo) {
+  const valor = parseFloat(campo);
+  if (Number.isNaN(valor)) {
+    throw new Error("Há um campo vazio nos dados de entrada.");
+  }
+  return valor;
+}
+
 /** Converte os campos das telas de açúcar, etanol e mix nas entradas acima. */
 export function lerFormulario(dados) {
-  const n = (campo) => {
-    const valor = parseFloat(dados[campo]);
-    if (Number.isNaN(valor)) {
-      throw new Error("Há um campo vazio nos dados de entrada.");
-    }
-    return valor;
-  };
+  const n = (campo) => lerNumero(dados[campo]);
   return {
     toneladaCana: n("toneladaCana"),
     disponibilidadeAgricola: n("disponibilidadeAgricola"),

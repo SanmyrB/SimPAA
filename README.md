@@ -121,6 +121,18 @@ Com mix de 0%, a fábrica deixa de rodar também nas telas de açúcar e de etan
 
 Saíram dois `console.log` esquecidos em `PrevDestLib.js`, que enchiam o console do navegador a cada safra.
 
+#### 4. Campos editados na tela de safra
+
+- **Erro:** o campo editado chega como texto, e a conta `brixXarope + 1` juntava os dois: `"65" + 1` dá `"651"`. O mesmo acontecia com a pressão do vapor. Bastava digitar de novo o valor que já estava no campo.
+- **Correção:** `safra.js` converte os campos para número com `lerNumero` (`simulacao.js`), a mesma função que as outras telas usam. Campo vazio dá aviso.
+
+| Safra de 2 milhões de t, sorteio com semente 2026 | Antes | Depois |
+|---|---|---|
+| Digitar 65 no Brix do xarope: açúcar (sacas) | −4.834.492 | 1.236.024, igual a não editar |
+| Digitar 1,5 na pressão: vapor de escape (t) | 160.873 | 185.341, igual a não editar |
+
+Sem editar esses campos, os resultados são os mesmos de antes.
+
 ### 28/12/2026: testes e sequência de cálculo única
 
 **Resultados:** nenhuma mudança nas simulações válidas. O código novo foi comparado com o da `v1.0` em 2.000 casos das telas de açúcar e etanol, 4.000 da tela de mix e 22 safras de 210 dias.

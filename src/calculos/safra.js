@@ -1,5 +1,6 @@
 import { calVaporEletricidade } from "./PrevVapLib.js";
 import {
+  lerNumero,
   simularDestilaria,
   simularExtracao,
   simularFabrica,
@@ -86,12 +87,12 @@ function simularDia(fixos, p, tch) {
     brixCaldo: p.brixCaldoPrimario,
     polCaldo,
     mix: MIX_ACUCAR,
-    temperaturaCaldo: fixos.temperaturaCaldo,
+    temperaturaCaldo: lerNumero(fixos.temperaturaCaldo),
     retencaoDecantador: RETENCAO_DECANTADOR,
     brixLodo: p.brixLodo,
-    pressaoVapor: fixos.pressaoVapor,
+    pressaoVapor: lerNumero(fixos.pressaoVapor),
     tiposVapor: [1, 2, 3, 4, 5, 6].map((i) => fixos[`seqEvap${i}`]),
-    brixXarope: fixos.brixXarope,
+    brixXarope: lerNumero(fixos.brixXarope),
     polXarope: p.polXarope,
     brixMel: p.brixMelFinal,
     purezaMel: p.purezMelFinal,
@@ -116,8 +117,8 @@ function simularDia(fixos, p, tch) {
     calVaporEletricidade({
       umidade_pct: p.umidadeBagaco,
       vazBagaco,
-      efiCaldeira: fixos.efiCaldeira,
-      DELTA_H_MJ_KG: fixos.deltaH,
+      efiCaldeira: lerNumero(fixos.efiCaldeira),
+      DELTA_H_MJ_KG: lerNumero(fixos.deltaH),
     }).Caldeira.vazaoVapor_kg_s * 3.6; // kg/s → ton/h
 
   return {
@@ -155,7 +156,7 @@ export async function gerarSafra(
   const totalHoras = sumArr(
     diasParams.map((p) => (p.disponibilidadeGeral / 100) * 24),
   );
-  const tch = metaAnual / totalHoras;
+  const tch = lerNumero(metaAnual) / totalHoras;
 
   // Passagem 2: simula cada dia
   const diasResultados = [];

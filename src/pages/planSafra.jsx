@@ -127,7 +127,7 @@ const PlanSafra = () => {
       const res = await gerarSafra(
         fixos,
         vars,
-        parseFloat(metaAnual),
+        metaAnual,
         setProgresso,
       );
       setResultados(res);

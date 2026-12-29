@@ -145,8 +145,8 @@ describe("vapor dos evaporadores", () => {
 });
 
 describe("planejamento de safra", () => {
-  const rodar = (semente) =>
-    gerarSafra(SAFRA_FIXOS, SAFRA_FAIXAS, 2e6, () => {}, sorteioFixo(semente));
+  const rodar = (semente, fixos = SAFRA_FIXOS, meta = 2e6) =>
+    gerarSafra(fixos, SAFRA_FAIXAS, meta, () => {}, sorteioFixo(semente));
 
   it("210 dias com sorteio fixo", async () => {
     conferir(await rodar(2026), referencia.safra);
@@ -172,6 +172,22 @@ describe("planejamento de safra", () => {
     expect(totais.sacas / 210).toBeCloseTo(dia.sacas, 6);
     expect(totais.alcool / 210).toBeCloseTo(dia.alcool, 6);
     expect(totais.vaporVE / 210 / 24).toBeCloseTo(dia.vaporVE, 6);
+  });
+  it("campo digitado, que chega como texto, dá o mesmo resultado", async () => {
+    const texto = Object.fromEntries(
+      Object.entries(SAFRA_FIXOS).map(([campo, valor]) => [campo, `${valor}`]),
+    );
+    expect(await rodar(2026, texto, "2000000")).toEqual(await rodar(2026));
+  });
+  it.each(["brixXarope", "pressaoVapor", "temperaturaCaldo", "deltaH"])(
+    "%s vazio dá aviso",
+    async (campo) => {
+      const fixos = { ...SAFRA_FIXOS, [campo]: "" };
+      await expect(rodar(2026, fixos)).rejects.toThrow("campo vazio");
+    },
+  );
+  it("meta vazia dá aviso", async () => {
+    await expect(rodar(2026, SAFRA_FIXOS, "")).rejects.toThrow("campo vazio");
   });
   it("mói a meta anual, qualquer que seja o sorteio", async () => {
     expect((await rodar(1)).totais.toneladaCana).toBeCloseTo(2e6, 3);
