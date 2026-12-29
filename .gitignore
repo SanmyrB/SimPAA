@@ -7,3 +7,6 @@ dist/
 .DS_Store
 .vscode/
 .idea/
+
+# Livros de referência: têm direito autoral, ficam só no computador
+LIVROS/
