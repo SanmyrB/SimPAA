@@ -53,7 +53,7 @@ Para rodar como em produção: `npm run build` e depois `npm start` (<http://loc
 
 `npm test` confere os cálculos:
 
-- `tcc.test.js`: os resultados publicados no TCC para o cenário base, como 15.084 sacas e 672 m³ de etanol por dia.
+- `tcc.test.js`: os resultados do cenário base do TCC. Onde uma correção mudou o valor, o teste traz também o publicado.
 - `simulacao.test.js`: cada etapa do cenário base, os 21 pontos da oscilação de mix e uma safra de 210 dias com sorteio fixo, comparados com `referencia.json`. Confere também se as telas concordam entre si.
 
 Depois de mudar um cálculo, `npm run referencia` regrava esse arquivo com os resultados novos. A diferença no git mostra o que a mudança causou.
@@ -64,7 +64,9 @@ Toda mudança no sistema é registrada aqui, da mais nova para a mais antiga. O 
 
 ### 28/12/2026: correção dos erros de cálculo
 
-**Resultados:** mudam. Cada item traz o motivo, a correção e o antes e depois. As páginas do TCC são as impressas no texto.
+**Resultados:** mudam. No cenário base do TCC, o açúcar passa de 15.084 para 14.135 sacas por dia, e o etanol, de 672 para 552 m³ por dia (item 7). Os itens 1 a 6 afetam as telas de mix e de safra e os casos fora do cenário base.
+
+Cada item traz o motivo, a correção e o antes e depois daquela mudança. As páginas do TCC são as impressas no texto.
 
 #### 1. Retenção do decantador, nas telas de mix e de safra
 
@@ -156,6 +158,37 @@ Sem editar esses campos, os resultados são os mesmos de antes.
 | Etanol (m³/dia) | 690 | 672 |
 
 Com isso, as telas de açúcar, de etanol e de mix abrem com os mesmos dados.
+
+#### 7. Massa e volume do caldo e do mel
+
+- **Erro:** a passagem de t/h para m³/h multiplicava pela massa específica em vez de dividir. Os 567,85 t/h de caldo da moenda apareciam como 607 m³/h, e são 531. Esse volume entrava na fábrica como se fosse massa. O mel final também saía multiplicado pela massa específica.
+- **Correção:** em `PrevAcucarLib.js`, `calcularMoenda` divide e devolve também o caldo para a fábrica em t/h, que é o valor usado em `simularFabrica`; `calcularCozedores` devolve o mel em t/h.
+- **Base:** massa específica do caldo (TCC, equação 16, p. 48) e mel final em massa (equação 67, p. 60). Hugot (vol. 1, p. 513) faz a mesma passagem: 100.000 kg/h ÷ 1,05 = 95.240 l/h.
+- **Conferência:** antes, saía no açúcar e no mosto 15% mais sacarose do que entrava no caldo (92,56 contra 80,69 t/h). Agora saem 80,60 t/h.
+
+| Resultado | Antes | Depois |
+|---|---|---|
+| Caldo para a fábrica | 315,64 m³/h | 276,24 m³/h (295,28 t/h) |
+| Enxofre (kg/h) | 78,91 | 73,82 |
+| Xarope (t/h) | 78,72 | 73,77 |
+| Vapor de escape (t/h) | 56,58 | 52,96 |
+| Açúcar (sacas/dia) | 15.084 | 14.135 |
+| SJM | 74,90% | 74,90% |
+| Mel final (t/h) | 38,72 | 26,99 |
+| Mosto | 362,93 m³/h a 21,25 °Brix | 315,02 m³/h a 20,19 °Brix |
+| Vinho | 364,92 m³/h a 10,05 °GL | 316,65 m³/h a 9,69 °GL |
+| Etanol (m³/dia) | 672 | 552 |
+| Safra de 2 milhões de t, média de 20 sorteios: açúcar (sacas) | 1.246.790 | 1.166.551 |
+| Safra: etanol (m³) | 113.792 | 92.515 |
+| Safra: vapor de escape (t) | 183.066 | 171.452 |
+
+Bagaço, cal e caldeiras não mudam. As curvas de açúcar e de etanol continuam se cruzando perto de 60% de mix, como no TCC.
+
+Quem informa o caldo da fábrica em m³/h passa a ter 531,23 m³/h como limite no cenário base, e acima dele a tela avisa. Para repetir a Tabela 12 do TCC por vazão, use 276,24 no lugar de 315,64.
+
+#### Testes
+
+Passaram de 38 para 72. Os novos conferem se as telas de açúcar, etanol, mix e safra concordam entre si, se a massa de caldo e a sacarose que entram são as que saem, e se os avisos aparecem. O comando `npm run referencia` (`testes/gerarReferencia.js`) é novo.
 
 ### 28/12/2026: testes e sequência de cálculo única
 

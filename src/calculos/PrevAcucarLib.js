@@ -99,7 +99,7 @@ export function calcularMoenda({
   const purez_prim = (pol_prim / brix_prim) * 100;
   const dens_prim =
     0.000028 * Math.pow(brix_prim, 2) + (0.002951 * brix_prim + 1.01037);
-  const vaz_caldo_prim_m = vaz_caldo_prim * dens_prim;
+  const vaz_caldo_prim_m = vaz_caldo_prim / dens_prim; // t/h ÷ t/m³ = m³/h
 
   // Resolver vazão e mix com base no modo de entrada
   let vazCaldoFab_resolvido;
@@ -123,6 +123,10 @@ export function calcularMoenda({
       "Densidade do Caldo Primário": roundTo(dens_prim, 2),
       "Embebição (%)": roundTo(embebi_fibra, 2),
       "Vazão de Caldo para a Fábrica (m³/h)": roundTo(vazCaldoFab_resolvido, 2),
+      "Vazão de Caldo para a Fábrica (ton/h)": roundTo(
+        vazCaldoFab_resolvido * dens_prim,
+        2,
+      ),
       "Mix p/ Açúcar (%)": roundTo(mix_resolvido, 2),
     },
   };
@@ -1041,11 +1045,6 @@ export function calcularCozedores(
   const vazSolMelF = vazSacMelF + vazImpureza; // total de sólidos solúveis no mel (ton/h)
   const vazMelF = vazSolMelF / (brixMelFinal / 100); // vazão total do mel (ton/h)
 
-  const dens_melF =
-    0.000028 * Math.pow(brixMelFinal, 2) + (0.002951 * brixMelFinal + 1.01037);
-
-  const vazMelF_m = vazMelF * dens_melF;
-
   const vazSugar = vazSac_entrada - vazSacMelF;
 
   const sacas = (disponibilidade * vazSugar * 1000) / 50;
@@ -1056,7 +1055,7 @@ export function calcularCozedores(
     vazSugar,
     sacas,
     SJM,
-    vazMelF_m,
+    vazMelF,
   };
   console.log(resultados);
   */
@@ -1065,7 +1064,7 @@ export function calcularCozedores(
       "Vazão de Açúcar Final": vazSugar,
       "Total de Sacas": sacas,
       "SJM (%)": SJM.toFixed(2),
-      "Vazão de Mel Final": vazMelF_m,
+      "Vazão de Mel Final": vazMelF,
     },
   };
 }

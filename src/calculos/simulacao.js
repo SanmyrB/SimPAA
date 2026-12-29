@@ -54,7 +54,7 @@ const ultimo = (lista, padrao) =>
 
 /** Moenda. A parcela da fábrica vem de `mix` (%) ou de `vazCaldoFab` (m³/h). */
 export function simularExtracao(e) {
-  return PrevLib.calcularMoenda({
+  const Extracao = PrevLib.calcularMoenda({
     ton_cana_dia: e.toneladaCana,
     disponi_agric: e.disponibilidadeAgricola,
     disponi_clim: e.disponibilidadeClimatica,
@@ -67,6 +67,15 @@ export function simularExtracao(e) {
     mix: e.mix,
     vazCaldoFab: e.vazCaldoFab,
   });
+
+  const ext = Extracao.Extração;
+  if (ext["Mix p/ Açúcar (%)"] < 0 || ext["Mix p/ Açúcar (%)"] > 100) {
+    const maximo = ext["Vazão de Caldo Primário (m³/h)"].toLocaleString("pt-BR");
+    throw new Error(
+      `O caldo para a fábrica deve ficar entre 0 e ${maximo} m³/h (mix de 0% a 100%).`,
+    );
+  }
+  return Extracao;
 }
 
 /**
@@ -75,26 +84,26 @@ export function simularExtracao(e) {
  */
 export function simularFabrica(e, Extracao) {
   const ext = Extracao.Extração;
-  const vazCaldoFab = ext["Vazão de Caldo para a Fábrica (m³/h)"] || 0;
-  if (vazCaldoFab <= 0) return {};
+  const caldoFab = ext["Vazão de Caldo para a Fábrica (ton/h)"];
+  if (caldoFab <= 0) return {};
 
   const Regeneradores = PrevLib.calcularAquecimento({
     nome: "Aquecedor",
     temp_entrada: e.temperaturaCaldo,
     brix: e.brixCaldo,
-    vaz_entrada: vazCaldoFab,
+    vaz_entrada: caldoFab,
   });
   const tempRegeneradores = ultimo(
     Regeneradores?.Aquecedor?.["Lista de Temperaturas (ºC)"],
     e.temperaturaCaldo,
   );
 
-  const Sulfitacao = PrevLib.calcularSulfitacao(vazCaldoFab);
+  const Sulfitacao = PrevLib.calcularSulfitacao(caldoFab);
 
   const Caleacao = PrevLib.calcularBrixPosCaleacao(
-    vazCaldoFab,
+    caldoFab,
     e.brixCaldo,
-    ext["Tonelada de Cana por hora"] || 0,
+    ext["Tonelada de Cana por hora"],
   );
   const vazCaleado =
     (Caleacao?.Caleacao?.["Vazão Caldo Saída (kg/h)"] || 0) / 1000;
@@ -189,9 +198,10 @@ export function simularDestilaria(e, Extracao, fabrica) {
   const filtrado = fabrica.FiltroPrensa?.["Filtro Prensa"];
 
   const TanqueMistura = PrevDestLib.tanqMistura({
+    // em m³/h: o tanque de mistura converte para t/h
     mCaldo:
       ext["Vazão de Caldo Primário (m³/h)"] -
-      (ext["Vazão de Caldo para a Fábrica (m³/h)"] || 0),
+      ext["Vazão de Caldo para a Fábrica (m³/h)"],
     bCaldo: e.brixCaldo,
     polCaldo: e.polCaldo,
     mMel: fabrica.Cozedores?.Cozedores?.["Vazão de Mel Final"] || 0,

@@ -109,6 +109,69 @@ describe("oscilação de mix", () => {
   });
 });
 
+describe("balanço de massa do caldo e do mel", () => {
+  const ext = Extracao.Extração;
+  const mosto = destilaria.TanqueMistura["Tanque de Mistura"];
+  const cozedores = fabrica.Cozedores.Cozedores;
+
+  it("volume é a massa dividida pela massa específica", () => {
+    const rho = 0.000028 * 17.08 ** 2 + 0.002951 * 17.08 + 1.01037; // TCC, eq. 16
+    expect(ext["Vazão de Caldo Primário (m³/h)"]).toBeCloseTo(567.85 / rho, 1);
+    expect(ext["Vazão de Caldo para a Fábrica (m³/h)"]).toBeCloseTo(
+      (0.52 * 567.85) / rho,
+      1,
+    );
+  });
+  it("a caleação recebe 52% da massa de caldo da moenda", () => {
+    const cal = fabrica.Caleacao.Caleacao;
+    const entrada =
+      cal["Vazão Caldo Saída (kg/h)"] -
+      cal["Vazão de Água (kg/h)"] -
+      cal["Vazão de Cal (kg/h)"];
+    expect(entrada / 1000).toBeCloseTo(0.52 * 567.85, 1);
+  });
+  it("a destilaria recebe os outros 48%, mais o mel e o filtrado", () => {
+    const filtrado = fabrica.FiltroPrensa["Filtro Prensa"];
+    const caldo =
+      mosto["Vazão do Mosto (ton/h)"] -
+      mosto["Vazão de Água Adicionada (ton/h)"] -
+      cozedores["Vazão de Mel Final"] -
+      filtrado["Vazão de Filtrado (ton/h)"];
+    expect(caldo).toBeCloseTo(0.48 * 567.85, 1);
+  });
+  it("os sólidos do xarope saem no açúcar e no mel", () => {
+    const xarope =
+      fabrica.Evaporadores.Evaporadores["Vazão de Caldo em Cada Efeito (kg/h)"];
+    const saida =
+      cozedores["Vazão de Açúcar Final"] +
+      cozedores["Vazão de Mel Final"] * (FORMULARIO.brixMelF / 100);
+    expect(saida).toBeCloseTo(xarope.at(-1) * 0.65, 6);
+  });
+  it.each([0, 52, 100])("em %i%, a sacarose que entra no caldo é a que sai", (mix) => {
+    const e = lerFormulario({ ...FORMULARIO, mixFabrica: mix });
+    const moenda = simularExtracao(e);
+    const fab = simularFabrica(e, moenda);
+    const tanque = simularDestilaria(e, moenda, fab).TanqueMistura;
+    const m = tanque["Tanque de Mistura"];
+    const entra =
+      moenda.Extração["Vazão de Caldo Primário (ton/h)"] * (e.polCaldo / 100);
+    const noMosto =
+      m["Vazão do Mosto (ton/h)"] *
+      (m["ºBrix do Mosto"] / 100) *
+      (m["Pureza do Mosto (%)"] / 100);
+    const noAcucar = fab.Cozedores?.Cozedores["Vazão de Açúcar Final"] ?? 0;
+    expect(Math.abs((noAcucar + noMosto) / entra - 1)).toBeLessThan(0.02);
+  });
+  it.each([600, -10])("fábrica com %i m³/h de caldo dá aviso", (vazao) => {
+    const e = lerFormulario({
+      ...FORMULARIO,
+      modoEntradaFabrica: "vazao",
+      vazaoCaldoPrimario: vazao,
+    });
+    expect(() => simularExtracao(e)).toThrow("entre 0 e 531");
+  });
+});
+
 describe("disponibilidade", () => {
   it.each([
     "disponibilidadeAgricola",
