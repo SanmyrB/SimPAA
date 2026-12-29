@@ -26,7 +26,7 @@ export default function VerificarCodigo() {
         <Button type="submit" disabled={enviando}>
           {enviando ? "Conferindo..." : "Confirmar"}
         </Button>
-        <button type="button" onClick={sair} className="w-full text-sm text-blue-600">
+        <button type="button" onClick={sair}>
           Sair
         </button>
         <p className="text-sm text-gray-600">

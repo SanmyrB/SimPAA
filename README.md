@@ -86,6 +86,16 @@ A marca 📖 mostra, em cada mudança abaixo, o que veio destes dois livros:
 | Erros de cálculo: vapor dos evaporadores | vol. 2, p. 555 | p. 318 |
 | Erros de cálculo: massa e volume do caldo | vol. 1, p. 513 | |
 
+### 29/12/2026: visual novo nas telas de entrada
+
+**Resultado:** entrar, criar conta, link da turma, senha esquecida, senha nova e código de duas etapas ganham o visual novo. O funcionamento delas não muda. As telas de dentro ainda têm o visual anterior.
+
+- **Marca:** o colmo de cana que vira coluna de destilação (`public/img/marca.svg`), no lugar do logo com o nome antigo. O ícone da aba (`icone.svg`) substitui um arquivo que estava vazio.
+- **Paisagem** (`Cena.jsx`): a estrada do canavial com a usina, desenhada, no lugar da foto. As folhas balançam, o vapor sobe, o sol gira e as nuvens passam. Ela carrega depois do formulário e não recomeça quando a pessoa troca de tela.
+- **Pausa:** um ícone no canto para a animação. Ela já começa parada para quem pede menos movimento no computador ou no celular.
+- **Área de login maior** (`MolduraDeEntrada.jsx` e `entrada.css`), com campos e botões maiores. No celular, a paisagem fica em cima do formulário; antes, sumia.
+- **Cores e letra** (`index.css`): o azul-escuro e os cinzas de antes, mais o laranja como contraste. Os títulos usam a Sofia Sans Condensed (licença livre SIL OFL 1.1), guardada em `public/fontes`.
+
 ### 29/12/2026: poder calorífico do bagaço e eficiência das caldeiras
 
 📖 **Base nos livros:** Rein (p. 710 a 712): composição e poder calorífico do bagaço, eq. 27.1 e 27.2. Rein (p. 716 e 717): perdas da caldeira, Tabelas 27.4, 27.6 e 27.7. Conferência com Rein (p. 719) e com Hugot (vol. 2, p. 957 e 974).

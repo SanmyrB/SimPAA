@@ -1,0 +1,379 @@
+/* Telas antes do login: formulário à esquerda e a paisagem do canavial à
+   direita. Vale só dentro de .entrada. */
+.entrada {
+  display: grid;
+  grid-template-columns: minmax(480px, 45fr) 55fr;
+  min-height: 100vh;
+  background: #fff;
+  color: var(--color-tinta);
+}
+
+/* ---------- Formulário ---------- */
+.acesso {
+  display: grid;
+  align-content: center;
+  gap: 2.2rem;
+  padding: 2.5rem clamp(1.5rem, 5vw, 5.5rem);
+
+  > * {
+    width: 100%;
+    max-width: 480px;
+    margin-inline: auto;
+  }
+  > header {
+    display: flex;
+    align-items: center;
+    gap: 1.3rem;
+
+    img {
+      height: 150px;
+    }
+    strong {
+      display: block;
+      font: 800 4rem/1 var(--font-titulo);
+      color: var(--color-azul);
+    }
+    p {
+      margin-top: 0.4rem;
+      font-size: 1.05rem;
+      line-height: 1.35;
+      color: var(--color-apoio);
+    }
+  }
+
+  h1 {
+    font: 700 2rem/1.15 var(--font-titulo);
+    color: var(--color-azul);
+    text-wrap: balance;
+  }
+  label {
+    margin-bottom: 0.4rem;
+    font-size: 1rem;
+    font-weight: 600;
+    color: inherit;
+  }
+  label:has([type="checkbox"]) {
+    margin: 0.6rem 0 0;
+    font-size: 0.95rem;
+    font-weight: 400;
+  }
+  input:not([type="checkbox"], [type="radio"]) {
+    padding: 0.85rem 1rem;
+    border-color: var(--color-borda);
+    font-size: 1.06rem;
+  }
+  [type="checkbox"],
+  [type="radio"] {
+    width: 1.1rem;
+    height: 1.1rem;
+    accent-color: var(--color-azul);
+  }
+  ::placeholder {
+    color: #6b7280;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-laranja);
+    outline-offset: 1px;
+    box-shadow: none;
+  }
+
+  .botao {
+    padding: 0.95rem;
+    background: var(--color-azul);
+    color: #fff;
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      background-color 0.15s,
+      transform 0.12s cubic-bezier(0.22, 1, 0.36, 1);
+
+    &:hover {
+      background: var(--color-azul-fundo);
+    }
+    &:active {
+      transform: scale(0.98);
+    }
+    &:disabled {
+      background: var(--color-apoio);
+      cursor: default;
+      transform: none;
+    }
+  }
+  a,
+  button:not(.botao) {
+    color: var(--color-azul);
+    font-size: 1rem;
+    font-weight: 600;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  /* Você é: estudante ou professor */
+  .tipo {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.8rem;
+
+    label {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin: 0;
+      padding: 0.8rem 1rem;
+      border: 1px solid var(--color-borda);
+      border-radius: 6px;
+      cursor: pointer;
+      transition:
+        background-color 0.15s,
+        border-color 0.15s;
+    }
+    label:has(:checked) {
+      border-color: var(--color-azul);
+      box-shadow: inset 0 0 0 1px var(--color-azul);
+      background: var(--color-fundo);
+    }
+  }
+  .recado {
+    padding: 1rem 1.2rem;
+    border: 1px solid var(--color-linha);
+    border-radius: 8px;
+    background: var(--color-fundo);
+  }
+  /* Curso e semestre na mesma linha */
+  .cadastro {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 1.15rem 0.8rem;
+
+    > * {
+      grid-column: 1 / -1;
+      margin: 0;
+    }
+    > .curso:has(+ .semestre),
+    > .semestre {
+      grid-column: auto;
+    }
+  }
+}
+
+/* A troca de tela é curta, e quem navega pelo teclado não espera por ela */
+.tela-de-entrada {
+  animation: chegar 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.entrada:has(:focus-visible) .tela-de-entrada {
+  animation: none;
+}
+@keyframes chegar {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* ---------- Paisagem ---------- */
+.cena {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--color-fundo);
+  container-type: size;
+
+  &.carregando::before {
+    content: "";
+    position: absolute;
+    inset: 58% 0 0;
+    background: var(--color-cinza);
+  }
+  &.carregando .palco {
+    opacity: 0;
+  }
+  &.parada .palco *,
+  &.longe .palco * {
+    animation-play-state: paused !important;
+  }
+
+  .palco {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: max(100cqw, 100cqh);
+    max-width: none;
+    aspect-ratio: 1;
+    margin-left: calc(max(100cqw, 100cqh) / -2);
+    transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+
+    > :is(img, .vapor, .frente, .aves) {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    svg {
+      fill: none;
+      stroke: var(--color-azul);
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .f {
+      stroke-width: 0.9;
+    }
+    .sol {
+      position: absolute;
+      left: 57%;
+      top: 27%;
+      width: 26%;
+      animation: girar 90s linear infinite;
+    }
+    .nuvem {
+      position: absolute;
+      animation: passar linear infinite;
+    }
+    .rolo {
+      opacity: 0;
+      animation: subir linear infinite;
+    }
+    .vento {
+      animation: balancar 6s ease-in-out infinite;
+      will-change: transform;
+    }
+    .pe {
+      animation: balancar-pe 6s ease-in-out infinite;
+    }
+    .folha:nth-child(odd) {
+      animation: folha ease-in-out infinite alternate;
+    }
+  }
+}
+@keyframes girar {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@keyframes passar {
+  from {
+    transform: translateX(-20cqmax);
+  }
+  to {
+    transform: translateX(120cqmax);
+  }
+}
+@keyframes subir {
+  0% {
+    opacity: 0;
+    transform: translate(0, 4px) scale(0.3);
+  }
+  12% {
+    opacity: 1;
+  }
+  60% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(125px, -120px) scale(1.7) rotate(25deg);
+  }
+}
+@keyframes balancar {
+  0%,
+  100% {
+    transform: skewX(calc(var(--g) * 0.5));
+  }
+  45% {
+    transform: skewX(calc(var(--g) * -1.7));
+  }
+  70% {
+    transform: skewX(calc(var(--g) * -0.6));
+  }
+}
+@keyframes balancar-pe {
+  0%,
+  100% {
+    transform: rotate(-0.35deg);
+  }
+  45% {
+    transform: rotate(1.1deg);
+  }
+  70% {
+    transform: rotate(0.4deg);
+  }
+}
+@keyframes folha {
+  from {
+    transform: rotate(calc(var(--g) * -1));
+  }
+  to {
+    transform: rotate(var(--g));
+  }
+}
+.pausa {
+  position: absolute;
+  right: 1rem;
+  bottom: 1rem;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.75);
+  color: var(--color-azul);
+  cursor: pointer;
+  transition: background-color 0.15s;
+
+  &:hover {
+    background: #fff;
+  }
+  &:focus-visible {
+    outline: 3px solid var(--color-laranja);
+    outline-offset: 2px;
+  }
+}
+
+@media (max-width: 760px) {
+  .entrada {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 240px auto;
+  }
+  .cena {
+    order: -1;
+    position: relative;
+    height: auto;
+
+    .palco {
+      bottom: -45cqw;
+    }
+  }
+  .pausa {
+    top: 0.7rem;
+    right: 0.7rem;
+    bottom: auto;
+  }
+  .acesso {
+    align-content: start;
+    gap: 1.5rem;
+    padding: 1.6rem 1.4rem 2.5rem;
+
+    > header img {
+      height: 96px;
+    }
+    > header strong {
+      font-size: 2.8rem;
+    }
+    .cadastro {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tela-de-entrada {
+    animation: none;
+  }
+  .cena .palco * {
+    animation-play-state: paused !important;
+  }
+  .pausa {
+    display: none;
+  }
+}

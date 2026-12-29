@@ -75,13 +75,13 @@ const SignIn = () => {
         </Button>
       </form>
       <p className="mt-4 text-center">
-        <Link to="/redefinir-senha" className="text-blue-600 hover:text-blue-800">
+        <Link to="/redefinir-senha">
           Esqueceu a senha?
         </Link>
       </p>
       <p className="mt-2 text-center">
         Não tem uma conta?{" "}
-        <Link to="/signup" className="font-bold text-blue-600 hover:text-blue-800">
+        <Link to="/signup">
           Registre-se
         </Link>
       </p>

@@ -14,10 +14,10 @@ const SignUp = () => {
   return (
     <TelaDeEntrada titulo="Crie sua conta">
       <fieldset className="mt-4">
-        <legend className="mb-2 text-[12px] font-medium text-gray-700">Você é</legend>
-        <div className="flex gap-6">
+        <legend className="mb-2 font-semibold">Você é</legend>
+        <div className="tipo">
           {TIPOS.map(([id, nome]) => (
-            <label key={id} className="flex items-center gap-2">
+            <label key={id}>
               <input
                 type="radio"
                 name="tipo"
@@ -36,7 +36,7 @@ const SignUp = () => {
       <CadastroDeConta key={tipo} tipo={tipo} />
       <p className="mt-4 text-center">
         Já tem uma conta?{" "}
-        <Link to="/" className="font-bold text-blue-600 hover:text-blue-800">
+        <Link to="/">
           Entre aqui
         </Link>
       </p>

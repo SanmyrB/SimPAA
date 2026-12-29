@@ -40,7 +40,7 @@ const RedefinirSenha = () => {
         </Button>
       </form>
       <p className="mt-4 text-center">
-        <Link to="/" className="text-blue-600 hover:text-blue-800">
+        <Link to="/">
           Voltar para o login
         </Link>
       </p>

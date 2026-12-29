@@ -9,6 +9,7 @@ import MinhaConta from "../pages/MinhaConta";
 import MinhaTurma from "../pages/MinhaTurma";
 import Convite from "../pages/Convite";
 import Pedidos from "../pages/Pedidos";
+import MolduraDeEntrada from "../components/MolduraDeEntrada";
 import VerificarCodigo from "../components/VerificarCodigo";
 import { useAuth } from "../context/useAuth";
 import { sair } from "../services/conta";
@@ -30,7 +31,12 @@ const Private = ({ children }) => {
   if (carregando) return <p className="p-6">Carregando...</p>;
   if (!usuario) return <Navigate to="/" replace />;
   if (recuperando) return <Navigate to="/nova-senha" replace />;
-  if (precisaCodigo) return <VerificarCodigo />;
+  if (precisaCodigo)
+    return (
+      <MolduraDeEntrada>
+        <VerificarCodigo />
+      </MolduraDeEntrada>
+    );
   if (falhou)
     return (
       <div className="space-y-4 p-6">
@@ -74,11 +80,13 @@ const RoutesApp = () => {
         </Route>
 
         {/* Rotas públicas */}
-        <Route path="/" element={<SignIn />} />
-        <Route path="/signup" element={<SignUp />} />
-        <Route path="/convite" element={<Convite />} />
-        <Route path="/redefinir-senha" element={<RedefinirSenha />} />
-        <Route path="/nova-senha" element={<NovaSenha />} />
+        <Route element={<MolduraDeEntrada />}>
+          <Route path="/" element={<SignIn />} />
+          <Route path="/signup" element={<SignUp />} />
+          <Route path="/convite" element={<Convite />} />
+          <Route path="/redefinir-senha" element={<RedefinirSenha />} />
+          <Route path="/nova-senha" element={<NovaSenha />} />
+        </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>

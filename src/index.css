@@ -1,1 +1,23 @@
 @import "tailwindcss";
+
+@font-face {
+  font-family: "Sofia Sans Condensed";
+  src: url("/fontes/sofia-sans-condensed-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+/* Cores e letra do SimPAA. Viram classes do Tailwind: bg-azul, font-titulo... */
+@theme {
+  --color-azul: #1f3a56;
+  --color-azul-fundo: #182d43;
+  --color-laranja: #e8912d;
+  --color-laranja-texto: #8f4e00;
+  --color-tinta: #1f2937;
+  --color-apoio: #4b5563;
+  --color-linha: #d9dde3;
+  --color-borda: #b9c2cc;
+  --color-fundo: #f3f4f6;
+  --color-cinza: #e5e7eb;
+  --font-titulo: "Sofia Sans Condensed", "Arial Narrow", sans-serif;
+}

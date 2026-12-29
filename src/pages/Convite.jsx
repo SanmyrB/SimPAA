@@ -11,8 +11,6 @@ import { entrarNaTurma, verConvite } from "../services/turmas";
 import { codigoDoLink } from "../utils/convite";
 import { mensagemDoErro } from "../utils/erros";
 
-const estiloDoLink = "font-bold text-blue-600 hover:text-blue-800";
-
 // Quem já tem conta entra na turma com um clique
 function EntrarNaTurma({ codigo }) {
   const { reler } = useAuth();
@@ -37,7 +35,7 @@ function EntrarNaTurma({ codigo }) {
         {enviando ? "Entrando..." : "Entrar na turma"}
       </Button>
       <p className="text-center">
-        <Link to="/home" className={estiloDoLink}>
+        <Link to="/home">
           Voltar ao simulador
         </Link>
       </p>
@@ -65,7 +63,7 @@ const Convite = () => {
 
   const atual = resposta?.codigo === codigo ? resposta : null;
   if (carregando || (configurado && codigo && !atual))
-    return <p className="p-6">Carregando...</p>;
+    return <TelaDeEntrada titulo="Abrindo o convite..." />;
   if (recuperando) return <Navigate to="/nova-senha" replace />;
   if (precisaCodigo) return <VerificarCodigo />;
 
@@ -81,7 +79,7 @@ const Convite = () => {
           }}
         />
         <p className="mt-4 text-center">
-          <Link to={usuario ? "/home" : "/signup"} className={estiloDoLink}>
+          <Link to={usuario ? "/home" : "/signup"}>
             {usuario ? "Voltar ao simulador" : "Criar uma conta sem turma"}
           </Link>
         </p>
@@ -90,7 +88,7 @@ const Convite = () => {
 
   return (
     <TelaDeEntrada titulo={usuario ? "Entrar na turma" : "Cadastro de estudante"}>
-      <div className="mt-4 rounded-md bg-gray-200 p-4 text-sm">
+      <div className="recado mt-4">
         <p>
           Turma de <b>{professor.professor}</b>
         </p>
@@ -103,7 +101,7 @@ const Convite = () => {
           <CadastroDeConta tipo="estudante" convite={{ codigo, curso: professor.curso }} />
           <p className="mt-4 text-center">
             Já tem uma conta?{" "}
-            <Link to="/" className={estiloDoLink}>
+            <Link to="/">
               Entre
             </Link>{" "}
             e abra este link de novo.

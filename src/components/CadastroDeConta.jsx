@@ -98,9 +98,9 @@ export default function CadastroDeConta({ tipo, convite }) {
   });
 
   return (
-    <form onSubmit={formik.handleSubmit} noValidate className="mt-4 space-y-4">
+    <form onSubmit={formik.handleSubmit} noValidate className="cadastro mt-4">
       {campos.map(([nome, { Campo, ...props }]) => (
-        <div key={nome}>
+        <div key={nome} className={nome}>
           {createElement(Campo ?? Input, { ...props, ...formik.getFieldProps(nome) })}
           {formik.touched[nome] && formik.errors[nome] && (
             <Aviso aviso={{ erro: formik.errors[nome] }} />

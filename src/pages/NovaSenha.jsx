@@ -46,7 +46,7 @@ const NovaSenha = () => {
           <Button type="submit" disabled={enviando || !senhaForte(senha)}>
             {enviando ? "Salvando..." : "Salvar e entrar de novo"}
           </Button>
-          <button type="button" onClick={sair} className="w-full text-sm text-blue-600">
+          <button type="button" onClick={sair}>
             Desistir
           </button>
         </form>
@@ -58,7 +58,7 @@ const NovaSenha = () => {
             }}
           />
           <p className="mt-4">
-            <Link to="/redefinir-senha" className="text-blue-600 hover:text-blue-800">
+            <Link to="/redefinir-senha">
               Pedir outro link
             </Link>
           </p>
