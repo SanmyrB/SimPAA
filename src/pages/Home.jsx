@@ -1,12 +1,17 @@
-import Aside from "../components/Aside";
+import { Suspense } from "react";
 import { Outlet } from "react-router-dom";
+import Aside from "../components/Aside";
+import Esqueleto from "../components/Esqueleto";
+import "../simulador.css";
 
 const Home = () => {
   return (
-    <div className="flex min-h-screen">
+    <div className="casca">
       <Aside />
-      <main className="flex-1 overflow-y-auto bg-gray-100">
-        <Outlet />
+      <main className="min-w-0 bg-fundo">
+        <Suspense fallback={<Esqueleto />}>
+          <Outlet />
+        </Suspense>
       </main>
     </div>
   );

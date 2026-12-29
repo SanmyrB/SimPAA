@@ -1,29 +1,65 @@
-import Button from "../components/Button";
-import Input from "../components/Input";
-import { Link } from "react-router-dom";
-import * as Yup from "yup";
-import axios from "axios";
+import { useMemo, useState } from "react";
+import { simularUsina, sortearUsina } from "../calculos/usina";
+import CartoesDeEquipamentos from "../components/CartoesDeEquipamentos";
+import Fluxograma from "../components/Fluxograma";
+import Medidas from "../components/Medidas";
+import { PECAS } from "../usina/desenhos";
+import {
+  EQUIPAMENTOS,
+  PECAS_DA_USINA,
+  RESUMO,
+  SORTEADOS,
+} from "../usina/equipamentos";
 
 const Inicio = () => {
-  async function buscarDados() {
-    try {
-      // O await garante que o código espere a API responder antes de prosseguir
-      const response = await axios.get("/api/coletores");
-
-      // O axios joga o corpo da resposta dentro de .data
-      console.log("Dados dos coletores:", response.data);
-    } catch (error) {
-      console.error("Erro ao consumir a API:", error);
-    }
-  }
-
-  // Executa a função
-  buscarDados();
+  const [dados, setDados] = useState(() => sortearUsina());
+  const [peca, setPeca] = useState("moenda");
+  const resultado = useMemo(() => simularUsina(dados), [dados]);
+  const equipamentos = PECAS_DA_USINA[peca].abre.map((id) =>
+    EQUIPAMENTOS.find((q) => q.id === id),
+  );
 
   return (
-    <div className="p-6">
-      <h1 className="text-2xl font-bold mb-4">Página Inicial</h1>
-      <p>Bem-vindo ao SimPAA! Selecione uma opção no menu lateral.</p>
+    <div className="simulador">
+      <header className="topo">
+        <div>
+          <h1>Uma usina por dentro</h1>
+          <p>
+            O sistema sorteou uma usina e fez as contas. Clique num equipamento
+            para ver o que acontece nele.
+          </p>
+        </div>
+        <button type="button" className="acao" onClick={() => setDados(sortearUsina())}>
+          Sortear outra usina
+        </button>
+      </header>
+
+      <section className="painel">
+        <Fluxograma resultado={resultado} escolhida={peca} aoEscolher={setPeca} />
+        <div aria-live="polite">
+          <Medidas itens={RESUMO} resultado={resultado} className="resumo" />
+        </div>
+      </section>
+
+      {/* A chave refaz o quadro a cada peça, com a entrada curta do CSS */}
+      <div key={peca} className="cartoes">
+        <h2>{PECAS[peca].nome}</h2>
+        <CartoesDeEquipamentos equipamentos={equipamentos} resultado={resultado} />
+      </div>
+
+      <section className="folha sorteados">
+        <h2>Dados sorteados</h2>
+        <dl>
+          {SORTEADOS.map(([campo, nome, unidade]) => (
+            <div key={campo}>
+              <dt>{nome}</dt>
+              <dd>
+                {dados[campo].toLocaleString("pt-BR")} {unidade}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </section>
     </div>
   );
 };

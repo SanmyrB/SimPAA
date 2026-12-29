@@ -30,8 +30,9 @@ flowchart LR
 
 | Pasta | Conteúdo |
 |---|---|
-| `src/calculos` | modelos da usina, sem nada de tela: `Prev*Lib.js` têm as fórmulas de cada equipamento; `simulacao.js`, a ordem das etapas; `oscilacaoMix.js` e `safra.js`, as simulações dessas telas |
+| `src/calculos` | modelos da usina, sem nada de tela: `Prev*Lib.js` têm as fórmulas de cada equipamento; `simulacao.js`, a ordem das etapas; `usina.js`, a usina inteira com um formulário só; `oscilacaoMix.js` e `safra.js`, as simulações dessas telas; `cenarioBase.js`, os valores do cenário base do TCC |
 | `src/calculos/testes` | testes dos cálculos |
+| `src/usina` | `desenhos.js`, os desenhos dos equipamentos e o fluxograma; `equipamentos.js`, o que cada equipamento mostra |
 | `src/hooks` | ligam as telas de açúcar, etanol e vapor aos modelos |
 | `src/pages`, `src/components`, `src/Routes`, `src/context` | telas, peças de tela, rotas e sessão |
 | `src/services`, `src/utils` | conversa com o Supabase e regras do login |
@@ -86,9 +87,30 @@ A marca 📖 mostra, em cada mudança abaixo, o que veio destes dois livros:
 | Erros de cálculo: vapor dos evaporadores | vol. 2, p. 555 | p. 318 |
 | Erros de cálculo: massa e volume do caldo | vol. 1, p. 513 | |
 
+### 29/12/2026: menu lateral novo e Início com a usina por dentro
+
+**Resultado:** o Início deixa de ser uma frase de boas-vindas e mostra uma usina calculada, desenhada equipamento por equipamento. As fórmulas não mudam, e as telas de açúcar, vapor, álcool, mix e safra continuam no menu com o visual anterior.
+
+| | Antes | Agora |
+|---|---|---|
+| Início (`Inicio.jsx`) | frase de boas-vindas | fluxograma de uma usina sorteada, com os resultados de cada equipamento |
+| Chamada a `/api/coletores` no Início | feita a cada abertura; sem o servidor antigo, dava erro no console | removida: a tela não usava a resposta |
+| Dados do usuário no menu (`Aside.jsx`) | nome, papel, curso, IES e e-mail | nome, papel, curso e IES; o quadro abre a conta, onde está o resto |
+| Item "Minha Conta" (`Menu_Itens.jsx`) | no fim do menu | é o quadro com o nome, acima de Início |
+| Menu no celular | coluna com um quinto da tela, cortando os textos | em cima da tela, na largura toda |
+| Código das telas do simulador (`RouteApp.jsx`) | baixado inteiro já no login | cada tela é baixada ao ser aberta, com o lugar dela guardado enquanto chega (`Esqueleto.jsx`) |
+
+- **Usina inteira** (`src/calculos/usina.js`): `simularUsina` calcula extração, fábrica, destilaria e caldeiras com um formulário só, usando as mesmas funções das telas. No cenário base, os resultados são iguais aos das telas separadas.
+- **Usina sorteada** (`sortearUsina`): cana de 13 a 18 mil t por dia, mix de 40% a 65% e as faixas do Planejamento de Safra nos outros dados. A Pol sai do Brix e de uma pureza de 80% a 87%, para a cana fazer sentido. "Sortear outra usina" refaz as contas.
+- **Fluxograma** (`Fluxograma.jsx`): cada equipamento abre os próprios números e gráficos, com o mouse ou pelo teclado. A animação tem um ícone de pausa, para quando sai da tela e não aparece para quem pede menos movimento.
+- **Resultados que eram calculados e não apareciam:** filtro rotativo, peneira rotativa, lodo, taxa de evaporação, vinhaça, gás carbônico, para onde vai o calor do bagaço e a comparação do vapor gerado com o consumido.
+- **Unidade:** nos evaporadores, cinco listas têm "kg/h" no nome, mas os valores estão em t/h. O Início mostra t/h. A janela de detalhes da tela antiga ainda mostra kg/h.
+- **Valores do cenário base** (`src/calculos/cenarioBase.js`): saíram da pasta de testes, porque agora o Início também os usa.
+- **Testes** (`usina.test.js`): a usina inteira contra as telas separadas, 300 usinas sorteadas e um valor para cada número e gráfico da tela.
+
 ### 29/12/2026: visual novo nas telas de entrada
 
-**Resultado:** entrar, criar conta, link da turma, senha esquecida, senha nova e código de duas etapas ganham o visual novo. O funcionamento delas não muda. As telas de dentro ainda têm o visual anterior.
+**Resultado:** entrar, criar conta, link da turma, senha esquecida, senha nova e código de duas etapas ganham o visual novo. O funcionamento delas não muda.
 
 - **Marca:** o colmo de cana que vira coluna de destilação (`public/img/marca.svg`), no lugar do logo com o nome antigo. O ícone da aba (`icone.svg`) substitui um arquivo que estava vazio.
 - **Paisagem** (`Cena.jsx`): a estrada do canavial com a usina, desenhada, no lugar da foto. As folhas balançam, o vapor sobe, o sol gira e as nuvens passam. Ela carrega depois do formulário e não recomeça quando a pessoa troca de tela.

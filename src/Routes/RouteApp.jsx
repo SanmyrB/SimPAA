@@ -1,4 +1,5 @@
 // Routes/RouteApp.jsx
+import { lazy } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import Home from "../pages/Home";
 import SignIn from "../pages/SignIn";
@@ -14,13 +15,13 @@ import VerificarCodigo from "../components/VerificarCodigo";
 import { useAuth } from "../context/useAuth";
 import { sair } from "../services/conta";
 
-// Importando as páginas específicas
-import Inicio from "../pages/Inicio";
-import PrevAcucar from "../pages/PrevAcucar";
-import PrevVap from "../pages/prevVap";
-import PrevDest from "../pages/prevDest";
-import OscilMix from "../pages/oscilMix";
-import PlanSafra from "../pages/planSafra";
+// As telas do simulador chegam só quando são abertas (o Esqueleto fica no lugar, em Home.jsx)
+const Inicio = lazy(() => import("../pages/Inicio"));
+const PrevAcucar = lazy(() => import("../pages/PrevAcucar"));
+const PrevVap = lazy(() => import("../pages/prevVap"));
+const PrevDest = lazy(() => import("../pages/prevDest"));
+const OscilMix = lazy(() => import("../pages/oscilMix"));
+const PlanSafra = lazy(() => import("../pages/planSafra"));
 
 // Tudo que fica em /home: só abre com a sessão completa e o perfil lido.
 // A tela só organiza: quem decide o acesso é o banco (supabase/).
@@ -65,7 +66,7 @@ const RoutesApp = () => {
       <Routes>
         {/* Rota principal Home com layout e sub-rotas */}
         <Route path="/home" element={<Private><Home /></Private>}>
-          <Route index element={<Inicio />} />
+          <Route index element={<Navigate to="/home/inicio" replace />} />
           <Route path="inicio" element={<Inicio />} />
           <Route path="conta" element={<MinhaConta />} />
           <Route path="turma" element={<SoProfessor><MinhaTurma /></SoProfessor>} />

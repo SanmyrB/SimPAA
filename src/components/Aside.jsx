@@ -1,11 +1,17 @@
-import Menu_Itens from "../Routes/Menu_Itens";
-import Button from "./Button";
+import { Link } from "react-router-dom";
 import { LogOut } from "lucide-react";
+import Menu_Itens from "../Routes/Menu_Itens";
 import { useAuth } from "../context/useAuth";
 import { sair } from "../services/conta";
 
+const iniciais = (nome = "") => {
+  const partes = nome.trim().split(/\s+/);
+  const ultimo = partes.length > 1 ? partes.at(-1) : "";
+  return ((partes[0]?.[0] ?? "") + (ultimo[0] ?? "")).toUpperCase();
+};
+
 export default function Sidebar() {
-  const { perfil, vinculo, professor, admin, usuario } = useAuth();
+  const { perfil, vinculo, professor, admin } = useAuth();
   const papel = admin
     ? "Administrador"
     : professor
@@ -16,38 +22,31 @@ export default function Sidebar() {
   const curso = [perfil.curso, perfil.ies].filter(Boolean).join(", ");
 
   return (
-    <aside className="flex flex-col bg-white h-screen w-[20%] p-6 shadow-md sticky top-0">
-      {/* Header - fixo no topo */}
-      <div className="shrink-0">
-        <img
-          src="/img/Logo_Usina.png"
-          alt="SimPAA"
-          className="mb-4"
-        />
-        <div className="linha-horizontal w-full h-px bg-gray-300 my-4"></div>
-      </div>
+    <aside className="menu">
+      <Link to="/home/inicio" className="assina">
+        <img src="/img/marca.svg" alt="" />
+        <span>
+          <b>SimPAA</b>
+          <small>Simulador de Produção de Açúcar e Álcool</small>
+        </span>
+      </Link>
 
-      {/* Informações do usuário */}
-      <div className="shrink-0 mb-6">
-        <div className="info-login text-sm text-gray-700 w-full bg-gray-200 rounded-2xl shadow p-4 font-bold">
-          <div className="break-words">{perfil.nome}</div>
-          <div className="font-normal">{papel}</div>
-          {curso && <div className="font-normal break-words">{curso}</div>}
-          <div className="break-all font-normal">{usuario.email}</div>
-        </div>
-      </div>
+      <Link to="/home/conta" className="quem">
+        <i aria-hidden="true">{iniciais(perfil.nome)}</i>
+        <span>
+          <b>{perfil.nome}</b>
+          <span>{papel}</span>
+          {curso && <span>{curso}</span>}
+          <span className="ver">Ver e editar perfil</span>
+        </span>
+      </Link>
 
-      {/* Área do menu com altura flexível e scroll se necessário */}
-      <div className="flex-1 overflow-y-auto">
-        <Menu_Itens />
-      </div>
+      <Menu_Itens />
 
-      {/* Logout - sempre fixo no final */}
-      <div className="shrink-0 mt-auto pt-4 text-[14px]">
-        <Button icon={<LogOut size={20} />} onClick={() => sair()}>
-          Sair
-        </Button>
-      </div>
+      <button type="button" className="sair" onClick={() => sair()}>
+        <LogOut size={20} aria-hidden="true" />
+        Sair
+      </button>
     </aside>
   );
 }
