@@ -57,7 +57,11 @@ describe("cenário base, etapa por etapa", () => {
       modoEntradaFabrica: "vazao",
       vazaoCaldoPrimario: vazao,
     });
-    expect(simularExtracao(porVazao)).toEqual(Extracao);
+    const moenda = simularExtracao(porVazao).Extração;
+    // a vazão digitada tem 2 casas, e a massa pode mudar 0,01 t/h
+    for (const [campo, valor] of Object.entries(Extracao.Extração)) {
+      expect(moenda[campo], campo).toBeCloseTo(valor, 1);
+    }
   });
 });
 
@@ -114,7 +118,7 @@ describe("oscilação de mix", () => {
 });
 
 describe("balanço de massa do caldo e do mel", () => {
-  const CALDO = 625 + 192.03 - 147.15; // cana + embebição − bagaço, em t/h
+  const CALDO = 625 + 192.03 - 168.26; // cana + embebição − bagaço, em t/h
   const ext = Extracao.Extração;
   const mosto = destilaria.TanqueMistura["Tanque de Mistura"];
   const cozedores = fabrica.Cozedores.Cozedores;
@@ -190,7 +194,7 @@ describe("balanço de massa do caldo e do mel", () => {
       modoEntradaFabrica: "vazao",
       vazaoCaldoPrimario: vazao,
     });
-    expect(() => simularExtracao(e)).toThrow("entre 0 e 636");
+    expect(() => simularExtracao(e)).toThrow("entre 0 e 615");
   });
 });
 
@@ -252,29 +256,75 @@ describe("embebição", () => {
   });
 });
 
+const moer = (dados) => simularExtracao({ ...entradas, ...dados }).Extração;
+const solidos = (moenda) =>
+  (moenda["Vazão de Caldo Misto (ton/h)"] * moenda["Brix do Caldo Misto (º)"]) /
+  100;
+
+describe("bagaço", () => {
+  const BAGACO = "Vazão de Bagaço (ton/h)";
+
+  it("é a fibra, os sólidos que a moenda deixou e a água da umidade", () => {
+    const moenda = moer();
+    const fibra = 625 * 0.1229;
+    const solidosDaCana = (625 - 1.25 * fibra) * 0.1708;
+    const agua = moenda[BAGACO] * 0.522;
+    expect(fibra + solidosDaCana - solidos(moenda) + agua).toBeCloseTo(
+      moenda[BAGACO],
+      1,
+    );
+  });
+  it("fica na faixa de Hugot (p. 948 e 950)", () => {
+    const moenda = moer();
+    const porCana = moenda[BAGACO] / 625;
+    expect(porCana).toBeGreaterThan(0.24);
+    expect(porCana).toBeLessThan(0.3);
+    const dissolvidos = 1 - 0.522 - (625 * 0.1229) / moenda[BAGACO];
+    expect(dissolvidos).toBeGreaterThan(0.02);
+    expect(dissolvidos).toBeLessThan(0.04);
+  });
+  it("mais úmido, pesa mais e deixa menos caldo", () => {
+    const [seco, umido] = [48, 54].map((umidadeBagaco) => moer({ umidadeBagaco }));
+    const caldo = "Vazão de Caldo Misto (ton/h)";
+    expect(umido[BAGACO]).toBeGreaterThan(seco[BAGACO] + 15);
+    expect(umido[BAGACO] - seco[BAGACO]).toBeCloseTo(seco[caldo] - umido[caldo], 1);
+  });
+  it.each([
+    ["umidadeBagaco", -5],
+    ["umidadeBagaco", 80],
+    ["umidadeBagaco", 100],
+    ["umidadeBagaco", 120],
+    ["brixCaldo", 0],
+  ])("%s de %i, que não fecha a conta, dá aviso", (campo, valor) => {
+    expect(() => moer({ [campo]: valor })).toThrow("umidade do bagaço");
+  });
+});
+
 // O Brix e a Pol digitados são do caldo primário; a água dilui o caldo misto
 describe("extração da moenda e diluição do caldo", () => {
-  const moer = (dados) => simularExtracao({ ...entradas, ...dados }).Extração;
-  const solidos = (moenda) =>
-    (moenda["Vazão de Caldo Misto (ton/h)"] *
-      moenda["Brix do Caldo Misto (º)"]) /
-    100;
-
   it("repete a composição da cana de Rein (p. 45): 15 t de sólidos em 100 t", () => {
     const cana = { toneladaCana: 2400, fibraCana: 14, extracaoMoenda: 100 };
     expect(solidos(moer({ ...cana, brixCaldo: 1500 / 82.5 }))).toBeCloseTo(15, 2);
   });
-  it("repete a moenda de Rein (p. 154): 19,7 °Bx no primário e 13,8 no misto", () => {
+  it("repete a moenda de Rein (p. 154), com até 2% de diferença", () => {
     const moenda = moer({
       toneladaCana: 2400,
       fibraCana: 15,
-      umidadeBagaco: (15 / 30.79) * 100, // o que dá as 30,79 t/h de bagaço do livro
+      umidadeBagaco: 50,
       embebicaoFibra: 280,
       brixCaldo: 19.7,
       extracaoMoenda: 95.8,
     });
-    expect(moenda["Vazão de Caldo Misto (ton/h)"]).toBe(111.21);
-    expect(moenda["Brix do Caldo Misto (º)"]).toBeCloseTo(13.8, 1);
+    // a diferença: no livro, 0,28 t/h de fibra fina sai com o caldo
+    const livro = {
+      "Vazão de Bagaço (ton/h)": 30.79,
+      "Vazão de Caldo Misto (ton/h)": 111.21,
+      "Brix do Caldo Misto (º)": 13.8,
+    };
+    for (const [campo, valor] of Object.entries(livro)) {
+      expect(moenda[campo] / valor, campo).toBeGreaterThan(0.98);
+      expect(moenda[campo] / valor, campo).toBeLessThan(1.02);
+    }
   });
   it("mais água dá mais caldo, mas os sólidos são os mesmos", () => {
     const [pouca, muita] = [117.17, 250].map((embebicaoFibra) =>
@@ -288,7 +338,7 @@ describe("extração da moenda e diluição do caldo", () => {
     const [toda, parte] = [100, 96].map((extracaoMoenda) =>
       moer({ extracaoMoenda }),
     );
-    expect(solidos(parte) / solidos(toda)).toBeCloseTo(0.96, 6);
+    expect(solidos(parte) / solidos(toda)).toBeCloseTo(0.96, 4);
     expect(
       parte["Pol do Caldo Misto (º)"] / parte["Brix do Caldo Misto (º)"],
     ).toBeCloseTo(entradas.polCaldo / entradas.brixCaldo, 6);

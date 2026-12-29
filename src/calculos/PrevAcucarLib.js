@@ -93,7 +93,13 @@ export function calcularMoenda({
 
   const vaz_fibra = tch * (fibra_cana / 100);
   const vaz_embebi = vaz_fibra * (embebi_fibra / 100);
-  const vaz_bagac = vaz_fibra / (umid_bag / 100);
+
+  // O caldo da cana é o que não é fibra nem água presa a ela. Os sólidos que a
+  // moenda não extrai ficam no bagaço, com a fibra e a água (Hugot, p. 948 e 950).
+  const vaz_caldo_cana = tch - vaz_fibra * (1 + agua_fibra / 100);
+  const solidos_bagac =
+    vaz_caldo_cana * (brix_prim / 100) * (1 - extracao / 100);
+  const vaz_bagac = (vaz_fibra + solidos_bagac) / (1 - umid_bag / 100);
 
   const vaz_caldo_1 = tch * extra_terno;
   const vaz_caldo_26 = tch + vaz_embebi - vaz_caldo_1 - vaz_bagac;
@@ -103,7 +109,6 @@ export function calcularMoenda({
 
   // O Brix e a Pol digitados são do caldo primário, ainda sem água. A moenda
   // extrai parte dos sólidos da cana, e a embebição só dilui o caldo misto.
-  const vaz_caldo_cana = tch - vaz_fibra * (1 + agua_fibra / 100);
   const diluicao = (vaz_caldo_cana * (extracao / 100)) / vaz_caldo_misto;
   const brix_misto = brix_prim * diluicao;
   const pol_misto = pol_prim * diluicao;

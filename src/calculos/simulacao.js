@@ -82,6 +82,17 @@ export function simularExtracao(e) {
   });
 
   const ext = Extracao.Extração;
+  const brixMisto = ext["Brix do Caldo Misto (º)"];
+  // A embebição só dilui: o caldo misto não pode sair com mais Brix que o primário
+  if (
+    !(e.umidadeBagaco >= 0) ||
+    !(ext["Vazão de Bagaço (ton/h)"] > 0) ||
+    !(brixMisto > 0 && brixMisto <= e.brixCaldo)
+  ) {
+    throw new Error(
+      "O bagaço e o caldo não fecham com esses dados. Confira a umidade do bagaço, a fibra da cana e o Brix do caldo.",
+    );
+  }
   if (ext["Mix p/ Açúcar (%)"] < 0 || ext["Mix p/ Açúcar (%)"] > 100) {
     const maximo = ext["Vazão de Caldo Misto (m³/h)"].toLocaleString("pt-BR");
     throw new Error(

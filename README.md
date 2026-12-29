@@ -62,6 +62,40 @@ Depois de mudar um cálculo, `npm run referencia` regrava esse arquivo com os re
 
 Toda mudança no sistema é registrada aqui, da mais nova para a mais antiga. O ponto de partida é a branch `v1.0`.
 
+### 29/12/2026: massa do bagaço
+
+**Resultados:** no cenário base, o bagaço passa de 147,15 para 168,26 t/h, e a sobra depois das duas caldeiras, de 25,10 para 46,21 t/h. O vapor de escape cai de 85,4 para 80,3 t/h, porque sai mais água no bagaço e menos no caldo. Açúcar e etanol quase não mudam.
+
+- **Antes:** bagaço = fibra ÷ umidade. A umidade é a parte de água do bagaço, e a fibra fica na outra parte. A conta andava ao contrário: quanto mais úmido, menos bagaço saía. Ela também não contava os sólidos que a moenda deixa nele. No TCC, a equação 3 (p. 44) dá só a fibra, sem a umidade.
+- **Agora:** bagaço = (fibra + sólidos não extraídos) ÷ (1 − umidade), em `calcularMoenda` (`PrevAcucarLib.js`). É a conta de Hugot (p. 948 e 950, eq. 42.9 e 42.11). No cenário base são 76,8 t/h de fibra, 3,6 de sólidos e 87,8 de água.
+- **Prova com os livros:** o bagaço fica em 26,9% da cana, dentro dos 24% a 30% de Hugot (antes, 23,5%), com 2,1% de sólidos (Hugot: 2% a 4%). No exemplo de Rein (p. 154), a conta dá 31,34 t/h de bagaço e 110,66 t/h de caldo a 13,86 °Bx. No livro são 30,79 e 111,21 a 13,8, porque nele 0,28 t/h de fibra fina sai com o caldo.
+- **Tela de vapor:** passa a usar a mesma moenda das outras telas (`simularExtracao`, em `useCalculationCald.js`). Como ela não pede o caldo, a extração nem o mix, usa os do cenário base: 17,08 °Bx, 14,21 de Pol, 96% e 52%. Antes eram 17 °Bx, 16 de Pol e 211 m³/h.
+- **Aviso novo:** se a umidade for negativa, ou tão alta que o caldo sairia mais concentrado que o primário, as telas pedem para conferir os dados.
+
+| Com 250% de embebição | Antes | Depois |
+|---|---|---|
+| Bagaço (t/h) | 147,15 | 168,26 |
+| Sobra de bagaço (t/h) | 25,10 | 46,21 |
+| Caldo misto | 669,88 t/h a 12,95 °Bx | 648,77 t/h a 13,37 °Bx |
+| Açúcar (sacas/dia) | 11.934 | 11.974 |
+| Etanol (m³/dia) | 686 | 685 |
+| Vapor de escape (t/h) | 85,4 | 80,3 |
+| Vinho | 7,43 °GL | 7,66 °GL |
+| Mix de 50%: etanol (m³/dia) | 701 | 700 |
+| Mix de 60%: etanol (m³/dia) | 626 | 625 |
+| Safra de 2 milhões de t, média de 20 sorteios: açúcar (sacas) | 921.595 | 925.635 |
+| Safra: etanol (m³) | 105.028 | 104.987 |
+| Safra: vapor VE consumido (t) | 270.988 | 252.636 |
+
+| Umidade do bagaço | 48% | 50% | 52,2% | 54% |
+|---|---|---|---|---|
+| Bagaço antes (t/h) | 160,03 | 153,63 | 147,15 | 142,25 |
+| Bagaço depois (t/h) | 154,67 | 160,85 | 168,26 | 174,84 |
+
+**Limite conhecido:** com outro Brix ou outra extração na tela de açúcar, a tela de vapor mostra um bagaço um pouco diferente, porque não tem esses campos. Com 94% de extração, a diferença é de 3,8 t/h.
+
+Nove testes novos conferem a massa do bagaço, a faixa de Hugot, a sobra das caldeiras e os avisos. Em 1.600 casos sorteados, com a mesma massa de bagaço, todos os resultados saem iguais aos de antes.
+
 ### 28/12/2026: extração da moenda e caldo diluído pela embebição
 
 **Resultados:** no cenário base, o açúcar passa de 16.184 para 11.934 sacas por dia, e o etanol, de 895 para 686 m³. A diferença era produção que a cana não tinha. O vapor de escape sobe de 64,1 para 85,4 t/h, porque há mais água para evaporar.

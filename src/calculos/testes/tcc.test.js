@@ -19,42 +19,42 @@ const destilaria = simularDestilaria(entradas, Extracao, fabrica);
 describe("açúcar", () => {
   const evap = fabrica.Evaporadores.Evaporadores;
 
-  it("bagaço: 147,15 t/h", () => {
-    expect(Extracao.Extração["Vazão de Bagaço (ton/h)"]).toBe(147.15);
+  it("bagaço: 168,26 t/h (TCC: 147,15)", () => {
+    expect(Extracao.Extração["Vazão de Bagaço (ton/h)"]).toBe(168.26);
   });
-  it("xarope: 63,35 t/h (TCC: 78,72) a 65 °Brix", () => {
-    expect(evap["Vazão de Caldo em Cada Efeito (kg/h)"].at(-1)).toBe(63.35);
+  it("xarope: 63,59 t/h (TCC: 78,72) a 65 °Brix", () => {
+    expect(evap["Vazão de Caldo em Cada Efeito (kg/h)"].at(-1)).toBe(63.59);
     expect(evap["Brix Final (º)"]).toBe(65);
   });
-  it("vapor de escape: 61,58 t/h (TCC: 56,58 na figura, 59,58 no texto)", () => {
-    expect(evap["Injeção de Vapor VE (ton/h)"]).toBe(61.58);
+  it("vapor de escape: 57,04 t/h (TCC: 56,58 na figura, 59,58 no texto)", () => {
+    expect(evap["Injeção de Vapor VE (ton/h)"]).toBe(57.04);
   });
-  it("12.139 sacas por dia (TCC: 15.084), com SJM de 74,90%", () => {
+  it("12.185 sacas por dia (TCC: 15.084), com SJM de 74,90%", () => {
     const cozedores = fabrica.Cozedores.Cozedores;
-    expect(cozedores["Total de Sacas"]).toBeCloseTo(12138.76, 2);
+    expect(cozedores["Total de Sacas"]).toBeCloseTo(12184.74, 2);
     expect(cozedores["SJM (%)"]).toBe("74.90");
   });
-  it("mel final: 23,18 t/h (TCC: 39)", () => {
+  it("mel final: 23,27 t/h (TCC: 39)", () => {
     const cozedores = fabrica.Cozedores.Cozedores;
-    expect(cozedores["Vazão de Mel Final"]).toBeCloseTo(23.18, 2);
+    expect(cozedores["Vazão de Mel Final"]).toBeCloseTo(23.27, 2);
   });
 });
 
 describe("etanol", () => {
-  it("mosto: 18,18 °Brix e 313,84 m³/h (TCC: 21,25 e 362,93)", () => {
+  it("mosto: 18,81 °Brix e 302,39 m³/h (TCC: 21,25 e 362,93)", () => {
     const mosto = destilaria.TanqueMistura["Tanque de Mistura"];
-    expect(mosto["ºBrix do Mosto"]).toBeCloseTo(18.18, 2);
-    expect(mosto["Vazão do Mosto (m³/h)"]).toBeCloseTo(313.84, 2);
+    expect(mosto["ºBrix do Mosto"]).toBeCloseTo(18.81, 2);
+    expect(mosto["Vazão do Mosto (m³/h)"]).toBeCloseTo(302.39, 2);
   });
-  it("vinho: 315,46 m³/h a 8,69 °GL (TCC: 364,92 a 10,05)", () => {
+  it("vinho: 303,95 m³/h a 9,00 °GL (TCC: 364,92 a 10,05)", () => {
     const vinho = destilaria.Fermentacao.Fermentacao;
-    expect(vinho["Vazão do Vinho Fermentado (m³/h)"]).toBe(315.46);
-    expect(vinho["GL do Vinho (% v/v)"]).toBe(8.69);
+    expect(vinho["Vazão do Vinho Fermentado (m³/h)"]).toBe(303.95);
+    expect(vinho["GL do Vinho (% v/v)"]).toBe(9);
   });
-  it("682 m³ por dia (TCC: 672), com 99,1% de eficiência na destilaria", () => {
+  it("681 m³ por dia (TCC: 672), com 99,2% de eficiência na destilaria", () => {
     const colunaB = destilaria.ColunaB["Coluna B"];
-    expect(colunaB["Total Produzido (m³/dia)"]).toBeCloseTo(681.98, 2);
-    expect(destilaria.Destilaria["Eficiência da Destilaria (%)"]).toBeCloseTo(99.14, 2);
+    expect(colunaB["Total Produzido (m³/dia)"]).toBeCloseTo(681.29, 2);
+    expect(destilaria.Destilaria["Eficiência da Destilaria (%)"]).toBeCloseTo(99.17, 2);
   });
 });
 
@@ -63,6 +63,12 @@ describe("caldeiras", () => {
   const c2 = simularCaldeira(CALDEIRAS.caldeira2);
   const soma = (campo) => c1.Caldeira[campo] + c2.Caldeira[campo];
 
+  it("sobra de bagaço: 46,21 t/h (TCC: 25,10)", () => {
+    const queimado =
+      CALDEIRAS.caldeira1.vazBagaco + CALDEIRAS.caldeira2.vazBagaco;
+    const bagaco = Extracao.Extração["Vazão de Bagaço (ton/h)"];
+    expect(bagaco - queimado).toBeCloseTo(46.21, 2);
+  });
   it("eficiências: 87,3% e 91,0%", () => {
     expect(c1.Siegert.efiCaldeira_pct).toBeCloseTo(87.3, 1);
     expect(c2.Siegert.efiCaldeira_pct).toBeCloseTo(91, 1);

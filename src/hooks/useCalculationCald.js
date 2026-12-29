@@ -1,6 +1,6 @@
 import { useState } from "react";
 import * as PrevLibVap from "../calculos/PrevVapLib";
-import * as PrevLib from "../calculos/PrevAcucarLib";
+import { simularExtracao } from "../calculos/simulacao";
 
 export const usePrevVapCalculation = (dados) => {
   const [calculando, setCalculando] = useState(false);
@@ -49,17 +49,19 @@ export const usePrevVapCalculation = (dados) => {
       validarDados();
 
       // =============== CÁLCULO DA EXTRAÇÃO ===============
-      // Usar a mesma lógica de extração do PrevAcucarLib
-      const Extracao = PrevLib.calcularMoenda({
-        ton_cana_dia: parseFloat(dados.toneladaCana),
-        disponi_agric: parseFloat(dados.disponibilidadeAgricola),
-        disponi_clim: parseFloat(dados.disponibilidadeClimatica),
-        disponi_indust: parseFloat(dados.disponibilidadeIndustrial),
-        umid_bag: parseFloat(dados.umidadeBagaço),
-        brix_prim: 17,
-        pol_prim: 16,
-        fibra_cana: parseFloat(dados.fibraCana),
-        vazCaldoFab: 211,
+      // A mesma moenda das outras telas
+      const Extracao = simularExtracao({
+        toneladaCana: parseFloat(dados.toneladaCana),
+        disponibilidadeAgricola: parseFloat(dados.disponibilidadeAgricola),
+        disponibilidadeClimatica: parseFloat(dados.disponibilidadeClimatica),
+        disponibilidadeIndustrial: parseFloat(dados.disponibilidadeIndustrial),
+        umidadeBagaco: parseFloat(dados.umidadeBagaço),
+        fibraCana: parseFloat(dados.fibraCana),
+        // Esta tela não pede o caldo, a extração nem o mix: usa os do cenário base
+        extracaoMoenda: 96,
+        brixCaldo: 17.08,
+        polCaldo: 14.21,
+        mix: 52,
       });
 
       // =============== CÁLCULO DOS PODERES CALORÍFICOS ===============
