@@ -19,7 +19,7 @@ const Linha = ({ nome, valores, className }) => {
 
 export default function TabelaDaSafra({ mensal, totais }) {
   return (
-    <section className="folha tabela">
+    <section className="folha tabela presa">
       <table>
         <thead>
           <tr>

@@ -155,8 +155,8 @@ const MinhaTurma = () => {
                   {turma.alunos.map((a) => (
                     <tr key={a.aluno_id}>
                       <th scope="row">{a.nome}</th>
-                      <td>{a.semestre ? `${a.semestre}º` : "não informado"}</td>
-                      <td>{new Date(a.entrou_em).toLocaleDateString("pt-BR")}</td>
+                      <td data-nome="Semestre">{a.semestre ? `${a.semestre}º` : "não informado"}</td>
+                      <td data-nome="Entrou em">{new Date(a.entrou_em).toLocaleDateString("pt-BR")}</td>
                       <td>
                         <button
                           type="button"

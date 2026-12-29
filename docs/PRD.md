@@ -124,7 +124,6 @@ Os principais aparecem junto dos resultados e vão nos arquivos exportados.
 | Limite | Efeito |
 |---|---|
 | A extração da moenda é digitada e não responde à embebição | mais água só dilui o caldo e gasta mais vapor; na usina, ela também extrai mais |
-| A embebição é fixa em 250% da fibra e não tem campo | o aluno não consegue variar |
 | O consumo de vapor não inclui as colunas de destilação nem os cozedores | o vapor que resta precisa cobrir esses dois consumos |
 | O caldo da destilaria não é tratado nem concentrado | vinho perto de 7,7 °GL; o usual é cerca de 9 (Rein, p. 838) |
 | A cinza do bagaço é digitada | muda o vapor gerado |
@@ -146,7 +145,7 @@ Os principais aparecem junto dos resultados e vão nos arquivos exportados.
 
 - Uma frase de ajuda e a faixa normal em cada campo.
 - Início aberto sem conta. Os cálculos já rodam no navegador; seria uma mudança de rota.
-- Campo de embebição, com a extração respondendo a ela.
+- Extração respondendo à embebição, que já tem campo.
 - Vapor das colunas e dos cozedores no balanço.
 - Caldo da destilaria tratado e concentrado.
 

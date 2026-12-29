@@ -13,8 +13,9 @@ import Limites from "../components/Limites";
 import Medidas from "../components/Medidas";
 import TabelaDoMix from "../components/TabelaDoMix";
 import { abasDoMix, objetoDoMix } from "../usina/exportar";
+import { useCelular } from "../hooks/useCelular";
 import { conferir, GRUPOS_DO_MIX } from "../usina/formulario";
-import { reais } from "../utils/numero";
+import { numero, reais } from "../utils/numero";
 
 const PONTO = [
   ["Mix", "% para o açúcar", (p) => p.mix, 0],
@@ -40,6 +41,7 @@ const Mix = () => {
   const { usina, mix, mudarMix } = useOutletContext();
   const { rascunho, dados, aberto, visto, precoSaca, precoEtanol } = mix;
   const resultados = useRef(null);
+  const celular = useCelular();
 
   const pontos = useMemo(() => dados && simularOscilacao(dados), [dados]);
   const receitas = useMemo(
@@ -47,6 +49,20 @@ const Mix = () => {
     [pontos, precoSaca, precoEtanol],
   );
   const melhor = receitas && receitas.indexOf(Math.max(...receitas));
+
+  const ponto = pontos?.find((p) => p.mix === visto);
+  const regua = (
+    <input
+      type="range"
+      min="0"
+      max="100"
+      step="5"
+      value={visto}
+      aria-label="Mix para o açúcar"
+      aria-valuetext={`${visto}%`}
+      onChange={(e) => mudarMix({ visto: Number(e.target.value) })}
+    />
+  );
 
   const calcular = (novos) => {
     conferir(novos, GRUPOS_DO_MIX);
@@ -95,20 +111,25 @@ const Mix = () => {
 
       {pontos && (
         <section ref={resultados} className="resultados">
-          <div className="cartoes">
-            <section className="folha regua">
-              <h2>Escolha um mix</h2>
-              <input
-                type="range"
-                min="0"
-                max="100"
-                step="5"
-                value={visto}
-                aria-label="Mix para o açúcar"
-                aria-valuetext={`${visto}%`}
-                onChange={(e) => mudarMix({ visto: Number(e.target.value) })}
-              />
-              <Medidas itens={PONTO} resultado={pontos.find((p) => p.mix === visto)} />
+          <div className="cartoes do-mix">
+            {/* No celular, a régua acompanha os gráficos e a tabela */}
+            {celular && (
+              <section className="regua presa">
+                <h2 className="sr-only">Escolha um mix</h2>
+                <p>
+                  {PONTO.slice(0, 3).map(([nome, , valor, casas], i) => (
+                    <span key={nome}>
+                      {nome} <b>{numero(valor(ponto), casas)}{i === 0 && "%"}</b>
+                    </span>
+                  ))}
+                </p>
+                {regua}
+              </section>
+            )}
+            <section className={celular ? "folha" : "folha regua"}>
+              <h2>{celular ? `Com ${visto}% do caldo para o açúcar` : "Escolha um mix"}</h2>
+              {!celular && regua}
+              <Medidas itens={celular ? PONTO.slice(1) : PONTO} resultado={ponto} />
             </section>
 
             <div className="graficos soltos">

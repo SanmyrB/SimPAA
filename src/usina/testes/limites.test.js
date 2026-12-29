@@ -26,7 +26,11 @@ it("a versão e os limites vão nos arquivos exportados", () => {
 });
 
 // O que a tela afirma precisa ser o que a conta faz
-it("a embebição é a que o texto dos limites diz", () => {
-  expect(LIMITES.usina[0]).toContain(`${base.extracao["Embebição (%)"]}% da fibra`);
+it("a embebição só dilui o caldo, como os textos dizem", () => {
+  const mais = simularUsina({ ...USINA_BASE, embebicaoFibra: 300 }).extracao;
+  const solidos = (x) => x["Vazão de Caldo Misto (ton/h)"] * x["Brix do Caldo Misto (º)"];
+  expect(mais["Brix do Caldo Misto (º)"]).toBeLessThan(base.extracao["Brix do Caldo Misto (º)"]);
+  expect(solidos(mais) / solidos(base.extracao)).toBeCloseTo(1, 3);
+  expect(LIMITES.usina[0]).toContain("só dilui");
   expect(EQUIPAMENTOS.find((q) => q.id === "extracao").faz).toContain("só dilui");
 });

@@ -8,6 +8,7 @@ export const FORMULARIO = {
   umidadeBagaço: 52.2,
   fibraCana: 12.29,
   extracaoMoenda: 96,
+  embebicaoFibra: 250, // % da fibra
   disponibilidadeIndustrial: 100,
   disponibilidadeAgricola: 100,
   disponibilidadeClimatica: 100,
@@ -39,6 +40,7 @@ export const FORMULARIO = {
 export const SAFRA_FIXOS = {
   ...AQUECIMENTO_PADRAO,
   extracaoMoenda: 96,
+  embebicaoFibra: 250, // % da fibra
   temperaturaCaldo: 27,
   pressaoVapor: 1.5,
   brixXarope: 65,

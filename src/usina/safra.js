@@ -65,11 +65,13 @@ export const GRUPOS_DA_SAFRA = [
   {
     id: "processo",
     nome: "Moenda e caldo",
-    colunas: 2,
+    dica: "Na usina, mais embebição extrai mais açúcar. Aqui ela só dilui o caldo: ao mudar uma, mude também a extração.",
+    colunas: 3,
     metade: true,
     campos: [
       ["extracaoMoenda", "Extração da moenda", "%"],
-      ["temperaturaCaldo", "Temperatura do caldo primário", "°C"],
+      ["embebicaoFibra", "Água de embebição", "% fibra"],
+      ["temperaturaCaldo", "Temperatura do caldo", "°C"],
     ],
   },
   daUsina("aquecimento"),

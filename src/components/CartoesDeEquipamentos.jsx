@@ -1,3 +1,6 @@
+import { useRef, useState } from "react";
+import { ChevronDown } from "lucide-react";
+import { useCelular } from "../hooks/useCelular";
 import { listarValores } from "../usina/valores";
 import { numero } from "../utils/numero";
 import GraficoDoProcesso from "./GraficoDoProcesso";
@@ -65,20 +68,53 @@ function Perdas({ grafico, resultado }) {
   );
 }
 
-function Cartao({ equipamento: q, resultado, anterior, largura }) {
+/** No celular, o nome abre e fecha o cartão, e já traz o primeiro número dele. */
+function Cabeca({ equipamento: q, resultado, parado, aberto, aoTocar }) {
+  const [nome, unidade, valor, casas] = q.mostra[0];
+  const un = typeof unidade === "function" ? unidade(resultado) : unidade;
+  return (
+    <h3 className="cabeca">
+      <button type="button" aria-expanded={aberto} onClick={aoTocar}>
+        <Peca id={q.desenho ?? q.id} />
+        <span>
+          {q.nome}
+          {!aberto && (
+            <small>{parado ? "Parado" : `${nome}: ${numero(valor(resultado), casas)} ${un}`}</small>
+          )}
+        </span>
+        <ChevronDown size={20} aria-hidden="true" />
+      </button>
+    </h3>
+  );
+}
+
+// aberto: verdadeiro ou falso quando o cartão recolhe; sem valor, fica inteiro
+function Cartao({ equipamento: q, resultado, anterior, largura, aberto, aoAbrir }) {
+  const cartao = useRef(null);
   const aviso = q.aviso?.(resultado);
   const tudo = q.tudo?.(resultado);
   const parado = q.tudo && !tudo; // sem caldo para o açúcar, a fábrica não roda
+  const recolhe = aberto !== undefined;
+  const tocar = () => {
+    aoAbrir(aberto ? null : q.id);
+    // O cartão que estava aberto fecha, e este mudaria de lugar na tela
+    if (!aberto) requestAnimationFrame(() => cartao.current?.scrollIntoView());
+  };
   return (
-    <section id={`equip-${q.id}`} className={`folha equip ${largura}`}>
-      <header>
-        <Peca id={q.desenho ?? q.id} />
-        <div>
-          <h3>{q.nome}</h3>
-          <p>{q.faz}</p>
-        </div>
-      </header>
-      {parado ? (
+    <section ref={cartao} id={`equip-${q.id}`} className={`folha equip ${largura}`}>
+      {recolhe ? (
+        <Cabeca equipamento={q} aoTocar={tocar} {...{ resultado, parado, aberto }} />
+      ) : (
+        <header>
+          <Peca id={q.desenho ?? q.id} />
+          <div>
+            <h3>{q.nome}</h3>
+            <p>{q.faz}</p>
+          </div>
+        </header>
+      )}
+      {aberto && <p className="apoio">{q.faz}</p>}
+      {aberto === false ? null : parado ? (
         <p className="alerta">Parado: com mix de 0%, não vai caldo para o açúcar.</p>
       ) : (
         <>
@@ -103,10 +139,13 @@ function Cartao({ equipamento: q, resultado, anterior, largura }) {
 /**
  * Cartões dos equipamentos. Os curtos ficam dois por linha; o que sobra
  * sem par ocupa a linha toda, para não deixar área em branco. `anterior` é o
- * resultado do cenário A, para comparar.
+ * resultado do cenário A, para comparar. No celular, só um cartão fica aberto
+ * por vez, começando pelo primeiro.
  */
 export default function CartoesDeEquipamentos({ equipamentos, resultado, anterior }) {
   const inteiro = (q) => q.largo || q.graficos;
+  const recolhe = useCelular() && equipamentos.length > 1;
+  const [aberto, setAberto] = useState(equipamentos[0]?.id);
   let curtos = 0;
   return equipamentos.map((q, i) => {
     curtos = inteiro(q) ? 0 : curtos + 1;
@@ -119,6 +158,8 @@ export default function CartoesDeEquipamentos({ equipamentos, resultado, anterio
         resultado={resultado}
         anterior={anterior}
         largura={!inteiro(q) && temPar ? "curta" : ""}
+        aberto={recolhe ? q.id === aberto : undefined}
+        aoAbrir={setAberto}
       />
     );
   });

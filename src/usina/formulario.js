@@ -33,12 +33,14 @@ export const GRUPOS = [
   {
     id: "cana",
     nome: "Entrada de cana",
-    colunas: 5,
+    dica: "Na usina, mais embebição extrai mais açúcar. Aqui ela só dilui o caldo: ao mudar uma, mude também a extração.",
+    colunas: 3,
     campos: [
       ["toneladaCana", "Cana do dia", "t"],
       ["umidadeBagaço", "Umidade do bagaço", "%"],
       ["fibraCana", "Fibra da cana", "%"],
       ["extracaoMoenda", "Extração da moenda", "%"],
+      ["embebicaoFibra", "Água de embebição", "% fibra"],
       ["cinzaBagaco", "Cinza do bagaço", "%"],
     ],
   },
@@ -135,7 +137,7 @@ export const GRUPOS_DO_MIX = GRUPOS.filter(
   ({ id }) => !["mix", "cald3", "cald4"].includes(id),
 ).map((grupo) =>
   grupo.id === "cana"
-    ? { ...grupo, colunas: 4, campos: grupo.campos.filter(([c]) => c !== "cinzaBagaco") }
+    ? { ...grupo, colunas: 5, campos: grupo.campos.filter(([c]) => c !== "cinzaBagaco") }
     : grupo.id === "disponibilidade"
       ? { ...grupo, metade: false } // sem o mix, fica sozinha na linha
       : grupo,

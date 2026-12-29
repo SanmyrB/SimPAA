@@ -6,7 +6,7 @@
 export const VERSAO_DO_CALCULO = "2026.12.29";
 
 const DA_USINA = [
-  `A água de embebição é fixa em 250% da fibra e só dilui o caldo. Na usina, ela também extrai mais açúcar; aqui, a extração é a que você digita.`,
+  `A água de embebição só dilui o caldo. Na usina, ela também extrai mais açúcar; aqui, a extração é a que você digita.`,
   `O vapor consumido é só o dos evaporadores. Colunas de destilação e cozedores não entram na conta.`,
   `O caldo da destilaria vai direto para a fermentação, sem tratamento nem concentração. Por isso o vinho sai mais fraco que o usual.`,
   `A área dos evaporadores não limita a evaporação.`,

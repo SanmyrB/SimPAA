@@ -101,6 +101,29 @@ A marca 📖 mostra, em cada mudança abaixo, o que veio destes dois livros:
 | Erros de cálculo: vapor dos evaporadores | vol. 2, p. 555 | p. 318 |
 | Erros de cálculo: massa e volume do caldo | vol. 1, p. 513 | |
 
+### 29/12/2026: Água de embebição digitada
+
+**Resultado:** a embebição vira um campo nas três telas. Com 250%, o valor inicial, nenhum número muda.
+
+- **Antes:** era fixa em 250% da fibra, e não dava para estudar o efeito dela.
+- **Agora:** campo "Água de embebição", em % da fibra, na Simulação, na Oscilação de Mix e na Safra (`formulario.js`, `safra.js`). Vai também para os arquivos exportados e para "O que mais mexe no resultado".
+- **Cuidado:** a água só dilui o caldo, porque a extração é digitada. 📖 Na usina, mais água extrai mais (Hugot, p. 318). O formulário avisa para mudar as duas.
+- **Limite:** até 500% da fibra, para pegar erro de digitação. Hugot (p. 272) mostra de 150% a 292%. Com muito pouca água, abaixo de uns 70% no cenário base, a conta não fecha e a tela avisa.
+
+| Cenário base com | Açúcar (sacas/dia) | Etanol (m³/dia) | Vapor VE (t/h) | Vinho (°GL) |
+|---|---|---|---|---|
+| 150% | 12.145 | 681,9 | 74,3 | 8,63 |
+| 250% | 11.989 | 684,5 | 90,7 | 7,67 |
+| 300% | 11.915 | 685,9 | 99,3 | 7,26 |
+
+### 29/12/2026: Equipamentos, régua e tabelas no celular
+
+**Resultado:** a aba Açúcar cai de 11,5 para 3,9 telas. No computador nada muda, e nenhum cálculo muda.
+
+- **Equipamentos** (`CartoesDeEquipamentos.jsx`): um aberto por vez. Os fechados mostram o nome e o primeiro número.
+- **Régua do Mix** (`Mix.jsx`): acompanha os gráficos e a tabela, com o açúcar e o etanol do ponto escolhido.
+- **Tabelas** (`simulador.css`): a do Mix cabe inteira na largura, a da Safra desliza com o mês preso, e os alunos e os pedidos viram lista.
+
 ### 29/12/2026: Fluxograma em pé no celular
 
 **Resultado:** a usina aparece inteira na largura do celular. Antes só se via cerca de um terço dela, abaixo de 14 dados sorteados. No computador nada muda, e nenhum cálculo muda.
@@ -128,8 +151,6 @@ A marca 📖 mostra, em cada mudança abaixo, o que veio destes dois livros:
 - **Ajustes:** teclado decimal nos campos, abas da Simulação inteiras, unidade sempre embaixo do número, 44 px nos links da entrada e textos que não falam em "clicar" nem em Ctrl+C.
 
 - **Testes** (`vite.config.js`): mais tempo para os demorados. Com o computador ocupado, eles paravam por tempo, sem haver erro.
-
-Falta para o celular: telas de equipamento mais curtas, régua do Mix fixa e primeira coluna presa nas tabelas.
 
 ### 29/12/2026: Limites do modelo na tela e proteção contra tela em branco
 

@@ -23,7 +23,7 @@ export default function TabelaDoMix({ pontos, visto }) {
   };
 
   return (
-    <section className="folha tabela">
+    <section className="folha tabela cabe">
       <table>
         <thead>
           <tr>

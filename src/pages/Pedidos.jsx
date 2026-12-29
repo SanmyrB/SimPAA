@@ -79,12 +79,12 @@ const Pedidos = () => {
                     {p.nome}
                     <small>{p.email}</small>
                   </th>
-                  <td>{p.curso}</td>
-                  <td>{p.ies}</td>
-                  <td>
+                  <td data-nome="Curso">{p.curso}</td>
+                  <td data-nome="Instituição">{p.ies}</td>
+                  <td data-nome="Pedido em">
                     {new Date(p.pedido_em).toLocaleDateString("pt-BR")}
                   </td>
-                  <td>{SITUACAO[p.situacao]}</td>
+                  <td data-nome="Situação">{SITUACAO[p.situacao]}</td>
                   <td>
                     {p.situacao !== "liberado" && (
                       <button

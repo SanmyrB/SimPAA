@@ -16,6 +16,7 @@ export const LISTA_EVAPORADORES = [3500, 2500, 2000, 2000, 1000, 1000];
 
 // Parâmetros fixos do processo
 const EXTRACAO_PRIMEIRO_TERNO = 0.7;
+const EMBEBICAO_MAXIMA = 500; // % da fibra; acima disso é erro de digitação
 const TEMP_BALAO_FLASH = 99; // ºC
 const QUEDA_PRESSAO_EFEITO = 0.2; // kgf/cm², do escape ao vapor do 1º efeito
 const SOLIDOS_SUSPENSOS_LODO = 50; // kg/m³
@@ -66,6 +67,9 @@ export function simularExtracao(e) {
   if (!(e.extracaoMoenda > 0 && e.extracaoMoenda <= 100)) {
     throw new Error("A extração da moenda precisa ser maior que 0% e até 100%.");
   }
+  if (!(e.embebicaoFibra >= 0 && e.embebicaoFibra <= EMBEBICAO_MAXIMA)) {
+    throw new Error(`A água de embebição vai de 0% a ${EMBEBICAO_MAXIMA}% da fibra.`);
+  }
   const Extracao = PrevLib.calcularMoenda({
     ton_cana_dia: e.toneladaCana,
     disponi_agric: e.disponibilidadeAgricola,
@@ -77,7 +81,7 @@ export function simularExtracao(e) {
     brix_prim: e.brixCaldo,
     pol_prim: e.polCaldo,
     fibra_cana: e.fibraCana,
-    embebi_fibra: e.embebicaoFibra, // sem valor, vale o padrão de calcularMoenda
+    embebi_fibra: e.embebicaoFibra,
     mix: e.mix,
     vazCaldoFab: e.vazCaldoFab,
   });
@@ -91,7 +95,7 @@ export function simularExtracao(e) {
     !(brixMisto > 0 && brixMisto <= e.brixCaldo)
   ) {
     throw new Error(
-      "O bagaço e o caldo não fecham com esses dados. Confira a umidade do bagaço, a fibra da cana e o Brix do caldo.",
+      "O bagaço e o caldo não fecham com esses dados. Confira a umidade do bagaço, a fibra da cana, a embebição e o Brix do caldo.",
     );
   }
   if (ext["Mix p/ Açúcar (%)"] < 0 || ext["Mix p/ Açúcar (%)"] > 100) {
@@ -401,6 +405,7 @@ export function lerFormulario(dados) {
     umidadeBagaco: n("umidadeBagaço"),
     fibraCana: n("fibraCana"),
     extracaoMoenda: n("extracaoMoenda"),
+    embebicaoFibra: n("embebicaoFibra"),
     brixCaldo: n("brixCaldoPrimario"),
     polCaldo: n("polCaldoPrimario"),
     ...(dados.modoEntradaFabrica === "mix"
