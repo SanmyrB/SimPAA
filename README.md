@@ -30,7 +30,8 @@ flowchart LR
 
 | Pasta | Conteúdo |
 |---|---|
-| `src/calculos` | modelos de açúcar, destilaria e vapor, sem nada de tela |
+| `src/calculos` | modelos da usina, sem nada de tela: `Prev*Lib.js` têm as fórmulas de cada equipamento; `simulacao.js`, a ordem das etapas; `oscilacaoMix.js` e `safra.js`, as simulações dessas telas |
+| `src/calculos/testes` | testes dos cálculos |
 | `src/hooks` | ligam as telas de açúcar, etanol e vapor aos modelos |
 | `src/pages`, `src/components`, `src/Routes`, `src/context` | telas, peças de tela, rotas e contexto |
 | `server` | API em Express (`index.js`) e tabela de usuários (`banco.sql`) |
@@ -48,9 +49,34 @@ Precisa do Node 20.19 ou mais novo e do MySQL.
 
 Para rodar como em produção: `npm run build` e depois `npm start` (<http://localhost:3001>).
 
+## Testes
+
+`npm test` confere os cálculos:
+
+- `tcc.test.js`: os resultados publicados no TCC para o cenário base, como 15.084 sacas e 672 m³ de etanol por dia.
+- `simulacao.test.js`: cada etapa do cenário base, os 21 pontos da oscilação de mix e uma safra de 210 dias com sorteio fixo, comparados com `referencia.json`, gerado pelo código da `v1.0`.
+
+A referência inclui os erros de cálculo conhecidos. Cada correção atualiza a referência no mesmo commit, e a diferença mostra o que mudou nos resultados.
+
 ## O que mudou desde o TCC
 
 Toda mudança no sistema é registrada aqui, da mais nova para a mais antiga. O ponto de partida é a branch `v1.0`.
+
+### 28/12/2026: testes e sequência de cálculo única
+
+**Resultados:** nenhuma mudança nas simulações válidas. O código novo foi comparado com o da `v1.0` em 2.000 casos das telas de açúcar e etanol, 4.000 da tela de mix e 22 safras de 210 dias.
+
+**Sequência única**
+
+- Antes, a ordem das etapas (moenda, tratamento do caldo, evaporação, cozimento e destilaria) estava escrita três vezes: no hook do açúcar e do etanol, em `oscilMix.jsx` e em `planSafra.jsx`. Agora ela fica só em `src/calculos/simulacao.js`, e cada tela informa apenas as suas entradas.
+- Os cálculos de `oscilMix.jsx` e `planSafra.jsx` foram para `src/calculos/oscilacaoMix.js` e `src/calculos/safra.js`.
+- O sorteio da safra pode receber uma semente fixa, usada nos testes. Na tela, ele continua aleatório.
+- Retirada do hook do açúcar uma verificação de valores inválidos que nunca disparava.
+- Única diferença: na tela de mix, com uma sequência de vapor impossível (um evaporador alimentado pelo vapor dele mesmo), a tela mostrava açúcar zero e um valor de etanol sem sentido; agora os dois ficam em zero.
+
+**Testes**
+
+- 38 testes dos cálculos, com `npm test` (`vitest`, dependência nova).
 
 ### 28/12/2026: um projeto só
 

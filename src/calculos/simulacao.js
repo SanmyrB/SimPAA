@@ -1,0 +1,258 @@
+// Sequência de cálculo da usina, usada por todas as telas.
+// Cada tela monta as entradas (já em número); a ordem das etapas fica só aqui.
+import * as PrevLib from "./PrevAcucarLib.js";
+import * as PrevDestLib from "./PrevDestLib.js";
+
+export const EVAPORADORES_NOMES = [
+  "Pré 3500",
+  "Pré 3000",
+  "Pré 2000",
+  "Caixa 4",
+  "Caixa 5",
+  "Caixa 6",
+];
+
+export const LISTA_EVAPORADORES = [3500, 2500, 2000, 2000, 1000, 1000];
+
+// Parâmetros fixos do processo
+const EXTRACAO_PRIMEIRO_TERNO = 0.7;
+const TEMP_BALAO_FLASH = 99; // ºC
+const UMIDADE_TORTA = 50; // %
+const PERCENTUAL_FILTRADO = 0.3;
+
+// tiposVapor: o vapor de cada evaporador, na ordem de EVAPORADORES_NOMES
+const montarSistemaVapor = (tiposVapor) => {
+  const parado = tiposVapor.indexOf("Parado");
+  const distribuicaoVapor = {};
+  EVAPORADORES_NOMES.forEach((nome, i) => {
+    if (tiposVapor[i] !== "Parado") distribuicaoVapor[nome] = tiposVapor[i];
+  });
+  return {
+    evaporadorParado: parado === -1 ? null : EVAPORADORES_NOMES[parado],
+    distribuicaoVapor,
+  };
+};
+
+const ultimo = (lista, padrao) =>
+  lista?.length > 0 ? lista[lista.length - 1] : padrao;
+
+/** Moenda. A parcela da fábrica vem de `mix` (%) ou de `vazCaldoFab` (m³/h). */
+export function simularExtracao(e) {
+  return PrevLib.calcularMoenda({
+    ton_cana_dia: e.toneladaCana,
+    disponi_agric: e.disponibilidadeAgricola,
+    disponi_clim: e.disponibilidadeClimatica,
+    disponi_indust: e.disponibilidadeIndustrial,
+    extra_terno: EXTRACAO_PRIMEIRO_TERNO,
+    umid_bag: e.umidadeBagaco,
+    brix_prim: e.brixCaldo,
+    pol_prim: e.polCaldo,
+    fibra_cana: e.fibraCana,
+    mix: e.mix,
+    vazCaldoFab: e.vazCaldoFab,
+  });
+}
+
+/** Fábrica de açúcar: do caldo que sai da moenda até as sacas e o mel final. */
+export function simularFabrica(e, Extracao) {
+  const ext = Extracao.Extração;
+  const vazCaldoFab = ext["Vazão de Caldo para a Fábrica (m³/h)"] || 0;
+
+  const Regeneradores = PrevLib.calcularAquecimento({
+    nome: "Aquecedor",
+    temp_entrada: e.temperaturaCaldo,
+    brix: e.brixCaldo,
+    vaz_entrada: vazCaldoFab,
+  });
+  const tempRegeneradores = ultimo(
+    Regeneradores?.Aquecedor?.["Lista de Temperaturas (ºC)"],
+    e.temperaturaCaldo,
+  );
+
+  const Sulfitacao = PrevLib.calcularSulfitacao(vazCaldoFab);
+
+  const Caleacao = PrevLib.calcularBrixPosCaleacao(
+    vazCaldoFab,
+    e.brixCaldo,
+    ext["Tonelada de Cana por hora"] || 0,
+  );
+  const vazCaleado =
+    (Caleacao?.Caleacao?.["Vazão Caldo Saída (kg/h)"] || 0) / 1000;
+
+  const TrocadorCalor = PrevLib.calcularAquecimento({
+    nome: "TrocadorCalor",
+    temp_entrada: tempRegeneradores,
+    brix: Caleacao?.Caleacao?.["Brix Saída (°Bx)"],
+    vaz_entrada: vazCaleado,
+  });
+  const tempTrocador = ultimo(
+    TrocadorCalor?.TrocadorCalor?.["Lista de Temperaturas (ºC)"],
+    tempRegeneradores,
+  );
+
+  const Flash = PrevLib.calcularBalaoFlash(
+    vazCaleado,
+    e.brixCaldo,
+    tempTrocador,
+    TEMP_BALAO_FLASH,
+  );
+
+  const FiltroRotativo = PrevLib.calcularFiltroRotativo(
+    Flash?.["Balao Flash"]?.["Vazão de Saída do Balão Flash (ton/h)"] || 0,
+    Flash?.["Balao Flash"]?.["Brix de Saída do Balão Flash (º)"] || 0,
+  );
+  const filtroRot = FiltroRotativo?.["Filtro Rotativo"];
+
+  const Decantador = PrevLib.calcularDecantador(
+    filtroRot?.["Vazão de Saída do Filtro Rotativo (ton/h)"] || 0,
+    filtroRot?.["Brix de Saída do Filtro Rotativo (º)"] || 0,
+    e.retencaoDecantador,
+    e.brixLodo,
+    e.polCaldoDecantador,
+  );
+  const decant = Decantador?.Decantador;
+
+  const FiltroPrensa = PrevLib.calcularFiltroPrensa(
+    decant?.["Vazão de Lodo (ton/h)"] || 0,
+    UMIDADE_TORTA,
+    e.brixLodo,
+    PERCENTUAL_FILTRADO,
+  );
+
+  const PeneiraRotativa = PrevLib.calcularPeneiraRotativa(
+    decant?.["Vazão de Caldo na Saída do Decantador (ton/h)"] || 0,
+    decant?.["Brix do Caldo na Saída do Decantador (º)"] || 0,
+  );
+  const peneira = PeneiraRotativa?.["Peneira Rotativa"];
+
+  const Evaporadores = PrevLib.calcularEvaporadores({
+    brix_inicial: peneira?.["Brix de Saída da Peneira Rotativa (º)"] || 0,
+    vaz_caldo:
+      peneira?.["Vazão de Caldo na Saída da Peneira Rotativa (ton/h)"] || 0,
+    temp_inicial: TEMP_BALAO_FLASH,
+    press_vapor: e.pressaoVapor + 1, // manométrica → absoluta
+    listaEvap: e.listaEvaporadores ?? LISTA_EVAPORADORES,
+    alvo_brix_final: [e.brixXarope - 1, e.brixXarope + 1],
+    ...montarSistemaVapor(e.tiposVapor),
+  });
+  const evap = Evaporadores.Evaporadores;
+
+  const Cozedores = PrevLib.calcularCozedores(
+    ultimo(evap["Vazão de Caldo em Cada Efeito (kg/h)"], 0),
+    evap["Brix Final (º)"],
+    e.polXarope,
+    e.brixMel,
+    e.purezaMel,
+    ext["Disponibilidade Geral (h)"],
+  );
+
+  return {
+    Regeneradores,
+    Sulfitacao,
+    Caleacao,
+    TrocadorCalor,
+    Flash,
+    FiltroRotativo,
+    Decantador,
+    FiltroPrensa,
+    PeneiraRotativa,
+    Evaporadores,
+    Cozedores,
+    SistemaEvaporadores: Evaporadores.SistemaEvaporadores,
+    tempRegeneradores,
+    tempTrocador,
+  };
+}
+
+/**
+ * Destilaria: o caldo que não foi para a fábrica, mais o mel e o filtrado dela.
+ * Sem `fabrica` (mix 0%), entra só o caldo.
+ */
+export function simularDestilaria(e, Extracao, fabrica) {
+  const ext = Extracao.Extração;
+  const filtrado = fabrica?.FiltroPrensa?.["Filtro Prensa"];
+
+  const TanqueMistura = PrevDestLib.tanqMistura({
+    mCaldo:
+      ext["Vazão de Caldo Primário (m³/h)"] -
+      (ext["Vazão de Caldo para a Fábrica (m³/h)"] || 0),
+    bCaldo: e.brixCaldo,
+    polCaldo: e.polCaldo,
+    mMel: fabrica?.Cozedores?.Cozedores?.["Vazão de Mel Final"] || 0,
+    bMel: e.brixMel,
+    purMel: e.purezaMel,
+    mFiltrado: filtrado?.["Vazão de Filtrado (ton/h)"] || 0,
+    bFiltrado: filtrado?.["Brix do Filtrado (º)"] || 0,
+    polFiltrado: e.polFiltrado,
+  });
+  const mosto = TanqueMistura["Tanque de Mistura"];
+
+  const Fermentacao = PrevDestLib.calFermentacao({
+    mMosto: mosto["Vazão do Mosto (ton/h)"],
+    bMosto: mosto["ºBrix do Mosto"],
+    purMosto: mosto["Pureza do Mosto (%)"],
+  });
+  const vinho = Fermentacao.Fermentacao;
+
+  const disponibilidade = {
+    disponiAgric: e.disponibilidadeDestilaria,
+    disponiClima: e.disponibilidadeDestilaria,
+    disponiIndust: e.disponibilidadeDestilaria,
+  };
+
+  const ColunaAA1 = PrevDestLib.colunaMN({
+    nome: "Coluna AA1",
+    vazIn: vinho["Vazão do Vinho Fermentado (m³/h)"],
+    fracEtIn: vinho["Concentração de Etanol no Vinho"],
+    fracEtTopo: 0.92,
+    fracEtLiq: 0.07,
+    fracEtFundo: 0.01,
+    ...disponibilidade,
+  });
+
+  const { S1, S2 } = ColunaAA1["Coluna AA1"];
+  const vazFlegma = S1 + S2;
+  const fracFlegma = vazFlegma > 0 ? (S1 * 0.94 + S2 * 0.05) / vazFlegma : 0;
+
+  const ColunaB = PrevDestLib.colunaMN({
+    nome: "Coluna B",
+    vazIn: vazFlegma,
+    fracEtIn: fracFlegma,
+    fracEtTopo: 0.932,
+    fracEtLiq: 0.058,
+    fracEtFundo: 0.01,
+    ...disponibilidade,
+  });
+
+  return { TanqueMistura, Fermentacao, ColunaAA1, ColunaB };
+}
+
+/** Converte os campos das telas de açúcar, etanol e mix nas entradas acima. */
+export function lerFormulario(dados) {
+  const n = (campo) => parseFloat(dados[campo]);
+  return {
+    toneladaCana: n("toneladaCana"),
+    disponibilidadeAgricola: n("disponibilidadeAgricola"),
+    disponibilidadeClimatica: n("disponibilidadeClimatica"),
+    disponibilidadeIndustrial: n("disponibilidadeIndustrial"),
+    umidadeBagaco: n("umidadeBagaço"),
+    fibraCana: n("fibraCana"),
+    brixCaldo: n("brixCaldoPrimario"),
+    polCaldo: n("polCaldoPrimario"),
+    ...(dados.modoEntradaFabrica === "mix"
+      ? { mix: n("mixFabrica") }
+      : { vazCaldoFab: n("vazaoCaldoPrimario") }),
+    temperaturaCaldo: n("temperaturaCaldoPrimario"),
+    retencaoDecantador: n("retenDecant"),
+    brixLodo: n("brixLodo"),
+    polCaldoDecantador: n("polCaldo"),
+    polFiltrado: n("polFiltrado"),
+    pressaoVapor: n("pressaoVapor"),
+    tiposVapor: [1, 2, 3, 4, 5, 6].map((i) => dados[`seqEvaporador${i}`]),
+    brixXarope: n("brixXarope"),
+    polXarope: n("polXarope"),
+    brixMel: n("brixMelF"),
+    purezaMel: n("purezMelF"),
+    disponibilidadeDestilaria: 100,
+  };
+}
