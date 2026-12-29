@@ -1,4 +1,4 @@
-# Simulador sucroenergético
+# SimPAA - Simulador de Produção de Açúcar e Álcool
 
 Plataforma web que simula a produção de açúcar, etanol e vapor de uma usina. Trabalho de Conclusão de Curso de Sanmyr B. M. Albuquerque (UFMS, 2026).
 
@@ -61,6 +61,20 @@ Depois de mudar um cálculo, `npm run referencia` regrava esse arquivo com os re
 ## O que mudou desde o TCC
 
 Toda mudança no sistema é registrada aqui, da mais nova para a mais antiga. O ponto de partida é a branch `v1.0`.
+
+### 28/12/2026: nome do sistema
+
+O sistema passa a se chamar SimPAA - Simulador de Produção de Açúcar e Álcool, nome com que foi registrado. Os cálculos não mudam.
+
+| Onde | Antes | Depois |
+|---|---|---|
+| Aba do navegador (`index.html`) | Produção Virtual | SimPAA - Simulador de Produção de Açúcar e Álcool |
+| Página inicial (`Inicio.jsx`) | Bem-vindo ao sistema! | Bem-vindo ao SimPAA! |
+| Descrição do logo para leitor de tela (`SignIn.jsx`, `SignUp.jsx` e `Aside.jsx`) | Logo Usina | SimPAA |
+| `README.md` | Simulador sucroenergético | SimPAA - Simulador de Produção de Açúcar e Álcool |
+| `package.json` | `simulador-sucroenergetico` | `simpaa` |
+
+A imagem do logo (`public/img/Logo_Usina.png`) ainda traz o nome anterior.
 
 ### 28/12/2026: correção dos erros de cálculo
 

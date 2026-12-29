@@ -25,7 +25,7 @@ export default function Sidebar() {
       <div className="shrink-0">
         <img
           src="/img/Logo_Usina.png"
-          alt="Logo Usina"
+          alt="SimPAA"
           className="mb-4"
         />
         <div className="linha-horizontal w-full h-px bg-gray-300 my-4"></div>

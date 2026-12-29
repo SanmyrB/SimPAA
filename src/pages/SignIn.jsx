@@ -93,7 +93,7 @@ const SignIn = () => {
       <aside className="w-[40%] bg-gray-200 p-[50px] flex flex-col justify-center align-center">
         <div>
           <div className="bg-white rounded-md shadow p-4 items-center w-[90%]">
-            <img src="/img/Logo_Usina.png" alt="Logo Usina" className="mb-4" />
+            <img src="/img/Logo_Usina.png" alt="SimPAA" className="mb-4" />
             <p>Entre com sua conta</p>
             <form onSubmit={formik.handleSubmit}>
               <p className="mt-4">E-mail</p>

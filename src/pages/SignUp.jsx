@@ -105,7 +105,7 @@ const SignUp = () => {
           <div className="bg-white rounded-md shadow p-4 items-center w-[90%]">
             <img
               src="/img/Logo_Usina.png"
-              alt="Logo Usina"
+              alt="SimPAA"
               className="mb-4"
             />
             <p>Crie sua conta</p>
