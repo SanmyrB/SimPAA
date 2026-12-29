@@ -2,6 +2,8 @@
 
 Plataforma web que simula a produção de açúcar, etanol e vapor de uma usina. Trabalho de Conclusão de Curso de Sanmyr B. M. Albuquerque (UFMS, 2026).
 
+**Use em [sim-paa.vercel.app](https://sim-paa.vercel.app).**
+
 - [Texto do TCC](docs/tcc/TCC.pdf), também [no repositório da UFMS](https://repositorio.ufms.br/items/67de6282-61a4-4a0e-830f-30c3128aaa00), e [apresentação](docs/tcc/apresentacao.pdf)
 
 ## Branches
@@ -90,6 +92,7 @@ A marca 📖 mostra, em cada mudança abaixo, o que veio destes dois livros:
 ### 29/12/2026: Pronto para publicar
 
 - **Login no site publicado** (`vercel.json`): a política de segurança tinha um marcador no lugar do endereço do Supabase e bloquearia o login. Agora aceita endereços `supabase.co`.
+- **No ar** em [sim-paa.vercel.app](https://sim-paa.vercel.app), com o endereço também no topo deste README.
 - **Só o site vai para o ar:** a configuração diz que o projeto é um site Vite. O `server` antigo não é publicado.
 - **Passo a passo:** em [`supabase/LEIA-ME.md`](supabase/LEIA-ME.md), na parte "Ao publicar".
 
