@@ -1,0 +1,45 @@
+# No plano gratuito, o Supabase pausa o projeto que passa uma semana com pouco
+# uso, e ninguém consegue entrar. Uma vez por dia, esta rotina pergunta ao banco
+# por um convite que não existe: conta como uso e não traz dado de ninguém.
+#
+# Segredos e o que fazer se falhar: supabase/LEIA-ME.md, "Rotinas do banco".
+name: Manter o banco ativo
+
+on:
+  schedule:
+    - cron: "23 10 * * *" # todo dia, 7h23 em Brasília
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: manter-ativo
+  cancel-in-progress: true
+
+jobs:
+  ler-o-banco:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ler o banco
+        env:
+          URL_DO_BANCO: ${{ secrets.VITE_SUPABASE_URL }}
+          CHAVE: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "$URL_DO_BANCO" ] || [ -z "$CHAVE" ]; then
+            echo "::error::Falta o segredo VITE_SUPABASE_URL ou VITE_SUPABASE_PUBLISHABLE_KEY."; exit 1
+          fi
+          # O Supabase pede "algumas" consultas por dia: uma só pode não bastar
+          for vez in 1 2 3 4 5; do
+            codigo=$(curl --silent --output /dev/null --write-out '%{http_code}' --max-time 30 \
+              --retry 2 --header "apikey: $CHAVE" --header "Content-Type: application/json" \
+              --data '{"p_codigo":"rotina-diaria"}' \
+              "${URL_DO_BANCO%/}/rest/v1/rpc/ver_convite") || true
+            if [ "$codigo" != 200 ]; then
+              echo "::error::O banco não respondeu (código $codigo). Veja no painel do Supabase se o projeto está pausado e se os dois segredos ainda valem."
+              exit 1
+            fi
+            sleep 2
+          done
+          echo "O banco respondeu às 5 consultas."

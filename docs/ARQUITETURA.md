@@ -30,6 +30,7 @@ flowchart LR
 | Login e banco | Supabase (Auth e Postgres) |
 | Testes | Vitest, com PGlite (Postgres em memória) para o banco |
 | Hospedagem | Vercel, configurada em `vercel.json` |
+| Rotinas | GitHub Actions: testes a cada envio, leitura diária e cópia semanal do banco |
 
 ## 2. Camadas
 

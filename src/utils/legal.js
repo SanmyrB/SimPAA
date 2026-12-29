@@ -3,7 +3,7 @@
 // conta; para quem já tinha conta, na tela AceiteDosTermos.jsx.
 
 // Ao mudar algo importante nos textos, troque a data: todo mundo aceita de novo.
-export const VERSAO_DOS_TERMOS = "2026-12-29.2"; // a 2ª do dia
+export const VERSAO_DOS_TERMOS = "2026-12-29.3"; // a 3ª do dia
 
 export const dataDaVersao = () => VERSAO_DOS_TERMOS.slice(0, 10).split("-").reverse().join("/");
 

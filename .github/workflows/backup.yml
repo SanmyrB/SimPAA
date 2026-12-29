@@ -1,0 +1,96 @@
+# Toda segunda-feira, copia os dados do banco e guarda a cópia cifrada por 30
+# dias nos artefatos da execução. O repositório é público, então qualquer pessoa
+# pode baixar o arquivo: o que o protege é a BACKUP_SENHA.
+#
+# Só os dados: a estrutura já está nos scripts da pasta supabase.
+# Segredos, como abrir e como restaurar: supabase/LEIA-ME.md, "Rotinas do banco".
+name: Backup do banco
+
+on:
+  schedule:
+    - cron: "17 6 * * 1" # segunda, 3h17 em Brasília
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Conferir os segredos
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          BACKUP_SENHA: ${{ secrets.BACKUP_SENHA }}
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ]; then
+            echo "::error::Falta o segredo SUPABASE_DB_URL."; exit 1
+          fi
+          if [ "${#BACKUP_SENHA}" -lt 32 ]; then
+            echo "::error::O segredo BACKUP_SENHA falta ou tem menos de 32 caracteres."; exit 1
+          fi
+
+      # Fixas pelo commit: uma tag trocada não alcança a senha do banco
+      - uses: supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb # v1.7.3
+        with:
+          version: 3.6.0
+
+      # Ficam fora as sessões abertas, os códigos de e-mail e os registros
+      # técnicos: não servem para restaurar, e guardar só aumentaria o risco
+      - name: Copiar os dados
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          set -euo pipefail
+          fora=()
+          for tabela in auth.sessions auth.refresh_tokens auth.mfa_amr_claims auth.mfa_challenges \
+            auth.one_time_tokens auth.flow_state auth.audit_log_entries public.erros_do_site \
+            storage.buckets_vectors storage.vector_indexes; do
+            fora+=(-x "$tabela")
+          done
+          # O log é público: o endereço do projeto sai das mensagens
+          if ! supabase db dump --db-url "$SUPABASE_DB_URL" -f dados.sql --use-copy --data-only \
+            "${fora[@]}" > mensagens.txt 2>&1; then
+            sed -E 's#postgres(ql)?://[^ ]+#***#g; s/[a-z0-9]{20}/***/g; s/[^ ]*supabase\.com?[^ ]*/***/g' mensagens.txt
+            echo "::error::A cópia falhou. Confira o segredo SUPABASE_DB_URL e se o projeto está pausado."; exit 1
+          fi
+
+      - name: Conferir a cópia
+        run: |
+          set -euo pipefail
+          for tabela in auth.users auth.mfa_factors public.perfis public.professores \
+            public.convites public.alunos public.administradores; do
+            grep -Eq "^COPY \"?${tabela%.*}\"?\.\"?${tabela#*.}\"? " dados.sql \
+              || { echo "::error::A cópia veio sem a tabela $tabela."; exit 1; }
+          done
+          for tabela in auth.sessions auth.refresh_tokens public.erros_do_site; do
+            ! grep -Eq "^COPY \"?${tabela%.*}\"?\.\"?${tabela#*.}\"? " dados.sql \
+              || { echo "::error::A cópia trouxe $tabela, que deveria ficar fora."; exit 1; }
+          done
+
+      - name: Cifrar
+        env:
+          BACKUP_SENHA: ${{ secrets.BACKUP_SENHA }}
+        run: |
+          set -euo pipefail
+          arquivo="simpaa-$(date -u +%F).sql.gpg"
+          gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 \
+              --symmetric --cipher-algo AES256 --s2k-digest-algo SHA512 --s2k-count 65011712 \
+              -o "$arquivo" dados.sql <<< "$BACKUP_SENHA"
+          # Abre de novo e compara: uma cópia que não abre não serve
+          gpg --batch --quiet --pinentry-mode loopback --passphrase-fd 0 \
+              -d "$arquivo" <<< "$BACKUP_SENHA" 2>/dev/null | cmp - dados.sql
+          rm dados.sql
+          echo "ARQUIVO=$arquivo" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: ${{ env.ARQUIVO }}
+          path: ${{ env.ARQUIVO }}
+          retention-days: 30 # o mesmo prazo da Política de Privacidade
+          compression-level: 0
+          if-no-files-found: error

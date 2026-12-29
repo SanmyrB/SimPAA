@@ -70,6 +70,40 @@ A senha de app fica só no painel do Supabase: nunca no `.env` nem no repositór
 
 A política de segurança (CSP) do `vercel.json` só deixa o site falar com ele mesmo e com endereços `supabase.co`.
 
+## Rotinas do banco
+
+| Rotina (`.github/workflows`) | Quando | O que faz |
+|---|---|---|
+| `manter-ativo.yml` | todo dia | cinco consultas pequenas, para o Supabase não pausar o projeto |
+| `backup.yml` | toda segunda | copia os dados, cifra e guarda por 30 dias |
+
+### Ligar
+
+No GitHub, em Settings › Secrets and variables › Actions › **New repository secret**, cadastre:
+
+| Segredo | Valor | Rotina |
+|---|---|---|
+| `VITE_SUPABASE_URL` | o mesmo da Vercel | diária |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | o mesmo da Vercel | diária |
+| `SUPABASE_DB_URL` | Supabase › **Connect** › **Session pooler**, com a senha do banco no lugar de `[YOUR-PASSWORD]` | cópia |
+| `BACKUP_SENHA` | uma senha sorteada, com 32 caracteres ou mais. No Git Bash: `gpg --gen-random --armor 1 32` | cópia |
+
+- **Guarde a `BACKUP_SENHA` num gerenciador de senhas antes de cadastrar.** O GitHub não a mostra de novo, e sem ela nenhuma cópia abre.
+- **Esqueceu a senha do banco?** Troque no Supabase, nas configurações do banco. O site não a usa. Prefira só letras e números: símbolos como `@` e `#` quebram o endereço.
+- As rotinas só aparecem depois de chegar à `production`, a branch principal. Na aba **Actions**, rode cada uma em **Run workflow** e veja se fica verde.
+- **Se falhar**, o GitHub avisa por e-mail. Antes de pausar, o Supabase também avisa, cerca de uma semana antes: abrir o projeto no painel evita a pausa.
+- **Depois de 60 dias sem commit**, o GitHub desliga as rotinas de repositórios públicos. Religue em Actions › nome da rotina › **Enable workflow**.
+
+### Restaurar
+
+1. Baixe o arquivo na aba Actions, na execução do dia, e descompacte. No Git Bash, abra com `gpg -o dados.sql -d simpaa-AAAA-MM-DD.sql.gpg`, que pede a `BACKUP_SENHA`.
+2. Num projeto novo do Supabase, rode os scripts `01`, `02`, `03`, `04` e `07`.
+3. Com o `psql` instalado: `psql --single-transaction --variable ON_ERROR_STOP=1 --file dados.sql --dbname "ENDEREÇO_DO_PROJETO_NOVO"`.
+4. Rode o `06`, refaça os ajustes do painel e troque o endereço e a chave na Vercel e nos segredos.
+5. Apague de novo as contas excluídas depois da cópia, e apague o `dados.sql` do computador.
+
+Todo mundo precisa entrar de novo, porque as sessões não vão na cópia.
+
 ## Erros do site
 
 Para ver o que quebrou, no SQL Editor:

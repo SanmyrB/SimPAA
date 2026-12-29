@@ -211,7 +211,7 @@ sequenceDiagram
 | Professor | perfil, pedido, link e vínculos da turma | contas dos alunos, agora sem turma |
 | Administrador | perfil e cadastro de administrador | decisões que tomou, sem o nome dele |
 
-As cópias e os registros dos fornecedores seguem o prazo de cada um, como diz a Política de Privacidade.
+A cópia de segurança semanal guarda os dados por mais 30 dias, e os registros dos fornecedores seguem o prazo de cada um, como diz a Política de Privacidade.
 
 ## 8. Scripts e conferência
 
@@ -231,7 +231,8 @@ As cópias e os registros dos fornecedores seguem o prazo de cada um, como diz a
 
 | Ponto | Efeito | O que fazer |
 |---|---|---|
-| O plano gratuito não tem cópia de segurança e para depois de uma semana sem uso | perda de dados, ou site fora do ar nas férias | entrar no site toda semana e copiar o banco antes de cada aula |
+| O plano gratuito não tem cópia de segurança e para depois de uma semana com pouco uso | perda de dados, ou site fora do ar nas férias | duas rotinas do GitHub: cópia semanal cifrada e leitura diária (`supabase/LEIA-ME.md`) |
+| Restaurar uma cópia ainda não foi testado num projeto real | a cópia pode não voltar como esperado | restaurar uma vez num projeto de testes |
 | Falta confirmar o administrador no projeto real | ninguém aprova professores | scripts `05` e `06` |
 | O aceite dos termos não guarda histórico | só a última versão aceita fica registrada | aceitar no piloto; tabela própria se virar exigência |
 | O login é imitado nos testes | uma diferença do Supabase real passaria | script `06` e um cadastro de verdade antes da aula |

@@ -88,8 +88,8 @@ const Privacidade = () => (
       </li>
       <li>
         <strong>Fornecedores</strong> (os “operadores”, na LGPD): Supabase (banco
-        de dados e login), Google (envio dos e-mails do login) e Vercel (hospedagem
-        do site). Eles tratam os dados só para prestar esse serviço.
+        de dados e login), Google (envio dos e-mails do login), Vercel (hospedagem
+        do site) e GitHub (cópia de segurança cifrada). Eles tratam os dados só para prestar esse serviço.
       </li>
       <li>
         <strong>Autoridades:</strong> quando a lei ou uma ordem judicial exigir.
@@ -108,8 +108,13 @@ const Privacidade = () => (
       o pedido de professor e o vínculo com a turma saem do banco na hora. Se um
       professor apaga a conta, os alunos dele continuam, com conta própria. Os
       erros do site saem 90 dias depois da última vez, ou junto com a conta. Os
-      registros técnicos e as cópias de segurança dos fornecedores são descartados
-      no prazo de cada um.
+      registros técnicos dos fornecedores são descartados no prazo de cada um.
+    </p>
+    <p>
+      Toda semana guardamos uma cópia de segurança do cadastro e das turmas, cifrada
+      com uma senha que só o responsável tem. Cada cópia é apagada depois de 30 dias.
+      Por isso, os dados de uma conta apagada ainda ficam nas cópias por até 30 dias.
+      Só abrimos uma cópia para recuperar o banco depois de uma falha.
     </p>
 
     <h2>7. Os seus direitos</h2>

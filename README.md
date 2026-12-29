@@ -101,6 +101,16 @@ A marca 📖 mostra, em cada mudança abaixo, o que veio destes dois livros:
 | Erros de cálculo: vapor dos evaporadores | vol. 2, p. 555 | p. 318 |
 | Erros de cálculo: massa e volume do caldo | vol. 1, p. 513 | |
 
+### 29/12/2026: Banco sempre ativo e com cópia de segurança
+
+**Resultado:** o banco não para por falta de uso, e os cadastros podem ser recuperados. Nenhum cálculo muda.
+
+- **Antes:** o plano gratuito do Supabase pausa o projeto depois de uma semana com pouco uso e não faz cópia dos dados.
+- **Leitura diária** (`.github/workflows/manter-ativo.yml`): cinco consultas pequenas, que não trazem dado de ninguém nem usam a senha do banco.
+- **Cópia semanal** (`.github/workflows/backup.yml`): cadastros, logins e turmas, cifrados, por 30 dias. Sessões abertas e registros de erro ficam fora.
+- **Privacidade** (`Privacidade.jsx`, `legal.js`): a política passa a citar o GitHub e o prazo das cópias, e todos aceitam a versão nova.
+- **Como ligar e restaurar:** [guia do banco](supabase/LEIA-ME.md#rotinas-do-banco).
+
 ### 29/12/2026: Água de embebição digitada
 
 **Resultado:** a embebição vira um campo nas três telas. Com 250%, o valor inicial, nenhum número muda.

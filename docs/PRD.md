@@ -162,7 +162,7 @@ Os principais aparecem junto dos resultados e vão nos arquivos exportados.
 |---|---|
 | O aluno aprende uma relação errada | limites na tela, revisão do professor antes da aula e professor presente |
 | Já existe um simulador gratuito, em português e com roteiros prontos, o SimulaFácil IA | não competir em quantidade de equipamentos; ir fundo na usina de cana.  |
-| O banco gratuito para depois de uma semana sem uso | entrar no site toda semana |
+| O banco gratuito para depois de uma semana com pouco uso | leitura diária e cópia semanal, por rotinas do GitHub |
 | Uma pessoa só mantém tudo | escopo pequeno e guias escritos |
 
 ## 12. Decisões em aberto
