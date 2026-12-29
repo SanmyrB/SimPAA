@@ -1,6 +1,6 @@
 import { useState } from "react";
-import * as PrevLibVap from "../assets/Library/PrevVapLib";
-import * as PrevLib from "../assets/Library/PrevAcucarLib";
+import * as PrevLibVap from "../calculos/PrevVapLib";
+import * as PrevLib from "../calculos/PrevAcucarLib";
 
 export const usePrevVapCalculation = (dados) => {
   const [calculando, setCalculando] = useState(false);

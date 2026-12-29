@@ -24,7 +24,7 @@ export default function Sidebar() {
       {/* Header - fixo no topo */}
       <div className="shrink-0">
         <img
-          src="../public/img/Logo_Usina.png"
+          src="/img/Logo_Usina.png"
           alt="Logo Usina"
           className="mb-4"
         />

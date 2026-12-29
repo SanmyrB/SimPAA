@@ -1,11 +1,14 @@
-const express = require("express");
-const mysql = require("mysql2/promise");
-const cors = require("cors");
-const bcrypt = require("bcrypt");
-
-require("dotenv").config();
+import "dotenv/config";
+import path from "node:path";
+import express from "express";
+import mysql from "mysql2/promise";
+import bcrypt from "bcrypt";
 
 const app = express();
+const api = express.Router();
+
+// Site montado pelo "npm run build"
+const SITE = path.resolve(import.meta.dirname, "../dist");
 
 const HOST = process.env.MYSQL_HOST;
 const USER = process.env.MYSQL_USER;
@@ -14,13 +17,6 @@ const DB = process.env.MYSQL_DB;
 const PORT = process.env.SERVER_PORT;
 
 // Middlewares
-app.use(
-  cors({
-    origin: "http://localhost:5173",
-    methods: ["GET", "POST"],
-    credentials: true,
-  }),
-);
 app.use(express.json());
 
 const pool = mysql.createPool({
@@ -45,7 +41,7 @@ pool
     console.error("ERRO DE CONEXÃO MYSQL:", err.message);
   });
 
-app.get("/", (req, res) => {
+api.get("/", (req, res) => {
   res.json({
     success: true,
     message: "Servidor funcionando!",
@@ -53,7 +49,7 @@ app.get("/", (req, res) => {
   });
 });
 
-app.get("/coletores", async (req, res) => {
+api.get("/coletores", async (req, res) => {
   try {
     const horaAtual = new Date().toTimeString().split(" ")[0];
 
@@ -77,7 +73,7 @@ app.get("/coletores", async (req, res) => {
   }
 });
 
-app.get("/usuarios", async (req, res) => {
+api.get("/usuarios", async (req, res) => {
   try {
     const [results] = await pool.execute(
       "SELECT idUser, address, section FROM dblogin",
@@ -98,7 +94,7 @@ app.get("/usuarios", async (req, res) => {
   }
 });
 
-app.post("/cadastrar", async (req, res) => {
+api.post("/cadastrar", async (req, res) => {
   const { email, senha, area } = req.body;
 
   req.setTimeout(30000, () => {
@@ -192,7 +188,7 @@ app.post("/cadastrar", async (req, res) => {
   }
 });
 
-app.post("/login", async (req, res) => {
+api.post("/login", async (req, res) => {
   const { email, senha } = req.body;
 
   // Timeout
@@ -274,18 +270,27 @@ function validateEmail(email) {
   return re.test(email);
 }
 
+// Rota da API que não existe
+api.use((req, res) => {
+  res.status(404).json({
+    success: false,
+    message: "Rota não encontrada: " + req.originalUrl,
+  });
+});
+
+app.use("/api", api);
+
+// O mesmo servidor entrega o site; as páginas são resolvidas pelo React Router
+app.use(express.static(SITE));
+app.get("/{*pagina}", (req, res) => {
+  res.sendFile(path.join(SITE, "index.html"));
+});
+
 app.use((err, req, res, next) => {
   console.error("Erro não tratado:", err);
   res.status(500).json({
     success: false,
     message: "Erro interno do servidor",
-  });
-});
-
-app.use((req, res) => {
-  res.status(404).json({
-    success: false,
-    message: "Rota não encontrada: " + req.originalUrl,
   });
 });
 

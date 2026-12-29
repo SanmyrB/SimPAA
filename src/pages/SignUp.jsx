@@ -45,7 +45,7 @@ const SignUp = () => {
         formik.setSubmitting(true);
         formik.setStatus("");
 
-        const response = await axios.post("http://localhost:3001/cadastrar", {
+        const response = await axios.post("/api/cadastrar", {
           email: values.email,
           senha: values.senha,
           area: values.area,
@@ -104,7 +104,7 @@ const SignUp = () => {
         <div>
           <div className="bg-white rounded-md shadow p-4 items-center w-[90%]">
             <img
-              src="./public/img/Logo_Usina.png"
+              src="/img/Logo_Usina.png"
               alt="Logo Usina"
               className="mb-4"
             />
@@ -233,7 +233,7 @@ const SignUp = () => {
       </aside>
       <main className="flex-1 bg-gray-400">
         <img
-          src="./public/img/imagem_fundo.png"
+          src="/img/imagem_fundo.png"
           alt="Usina"
           className="w-full h-full object-cover"
         />

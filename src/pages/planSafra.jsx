@@ -2,9 +2,9 @@ import { useState, useRef, useEffect } from "react";
 import { Chart, registerables } from "chart.js";
 import { Keyboard, Wheat, Gauge, Package, FlaskConical, Flame } from "lucide-react";
 
-import * as PrevLib from "../assets/Library/PrevAcucarLib";
-import * as PrevDestLib from "../assets/Library/PrevDestLib";
-import * as PrevVapLib from "../assets/Library/PrevVapLib";
+import * as PrevLib from "../calculos/PrevAcucarLib";
+import * as PrevDestLib from "../calculos/PrevDestLib";
+import * as PrevVapLib from "../calculos/PrevVapLib";
 import Input from "../components/Input";
 import SelectInput from "../components/SelectInput";
 import FormSection from "../components/FormSection";

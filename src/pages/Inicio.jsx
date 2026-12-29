@@ -8,7 +8,7 @@ const Inicio = () => {
   async function buscarDados() {
     try {
       // O await garante que o código espere a API responder antes de prosseguir
-      const response = await axios.get("http://localhost:3001/coletores");
+      const response = await axios.get("/api/coletores");
 
       // O axios joga o corpo da resposta dentro de .data
       console.log("Dados dos coletores:", response.data);

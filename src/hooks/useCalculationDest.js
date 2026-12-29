@@ -1,6 +1,6 @@
 import { useState, useRef } from "react";
 import { useCalculation } from "./useCalculationAcucar";
-import * as PrevDestLib from "../assets/Library/PrevDestLib";
+import * as PrevDestLib from "../calculos/PrevDestLib";
 
 // Hook para uso específico do componente Dest (sem filtro de evaporadores e com destilação)
 export const useCalculationDest = (dados) => {

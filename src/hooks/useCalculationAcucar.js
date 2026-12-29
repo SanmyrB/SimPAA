@@ -1,5 +1,5 @@
 import { useState } from "react";
-import * as PrevLib from "../assets/Library/PrevAcucarLib";
+import * as PrevLib from "../calculos/PrevAcucarLib";
 
 // Função para filtrar a lista de evaporadores
 const filtrarListaEvaporadores = (listaOriginal, valorParaRemover) => {

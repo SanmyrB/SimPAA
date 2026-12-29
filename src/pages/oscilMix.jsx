@@ -2,8 +2,8 @@ import { useState, useRef, useEffect } from "react";
 import { Chart, registerables } from "chart.js";
 import { Keyboard } from "lucide-react";
 
-import * as PrevLib from "../assets/Library/PrevAcucarLib";
-import * as PrevDestLib from "../assets/Library/PrevDestLib";
+import * as PrevLib from "../calculos/PrevAcucarLib";
+import * as PrevDestLib from "../calculos/PrevDestLib";
 import Input from "../components/Input";
 import SelectInput from "../components/SelectInput";
 import FormSection from "../components/FormSection";
