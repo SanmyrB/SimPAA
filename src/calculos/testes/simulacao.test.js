@@ -277,6 +277,106 @@ describe("calor latente do vapor", () => {
   });
 });
 
+describe("aquecimento do caldo", () => {
+  const aquecer = (dados) => {
+    const e = { ...entradas, ...dados };
+    const Moenda = simularExtracao(e);
+    const f = simularFabrica(e, Moenda);
+    return {
+      regen: f.Regeneradores.Aquecedor,
+      troc: f.TrocadorCalor.TrocadorCalor,
+      flash: f.Flash["Balao Flash"],
+      evap: f.Evaporadores.Evaporadores,
+      sacas: f.Cozedores.Cozedores["Total de Sacas"],
+      f,
+      Moenda,
+      e,
+    };
+  };
+  const SAIDA = "Lista de Temperaturas (ºC)";
+  const VAPOR = "Consumo de vapor (t/h)";
+  const SANGRIA = "Lista de Sangrias em cada efeito (kg/h)"; // em t/h
+  const GERADO = "Lista de Vapores Gerados (kg/h)"; // em t/h
+
+  it("repete a área do aquecedor 1 de Hugot (p. 513): 648 kcal/m²h°C e 126 m²", () => {
+    const { regen, troc } = aquecer();
+    const cp = 1 - 0.006 * fabrica.Caleacao.Caleacao["Brix Saída (°Bx)"];
+    const vazao = fabrica.Caleacao.Caleacao["Vazão Caldo Saída (kg/h)"];
+    const [Tv, to] = [troc["Temperatura do Vapor (ºC)"], regen[SAIDA].at(-1)];
+    const area = (m, c, k, T, t0, t) => ((m * c) / k) * Math.log((T - t0) / (T - t));
+    expect(area(100000, 0.9, 92 * 7.04, 92, 30, 67)).toBeCloseTo(126, 0);
+    expect(
+      area(vazao, cp, Tv * (5 + troc["Velocidade (m/s)"]), Tv, to, 105),
+    ).toBeCloseTo(troc["Área Necessária (m²)"], 0);
+  });
+  it("o caldo sai dos trocadores na temperatura pedida, e o balão flash evapora", () => {
+    const { troc, flash, f } = aquecer();
+    expect(troc[SAIDA].at(-1)).toBe(105);
+    expect(flash["Vazão de Saída do Balão Flash (ton/h)"]).toBeLessThan(
+      f.Caleacao.Caleacao["Vazão Caldo Saída (kg/h)"] / 1000 - 3,
+    );
+  });
+  it("sem regenerador, a demanda de vapor cresce na proporção da temperatura", () => {
+    const [com, sem] = [50, 27].map((t) => aquecer({ tempRegeneradores: t }));
+    expect(sem.troc[VAPOR] / com.troc[VAPOR]).toBeCloseTo((105 - 27) / (105 - 50), 2);
+    expect(sem.sacas).toBeCloseTo(com.sacas, 6);
+  });
+  it.each(["vinhaca", "condensado"])("a %s perde o calor que o caldo ganha", (fluido) => {
+    const { regen, Moenda } = aquecer({ fluidoRegeneradores: fluido });
+    const m = Moenda.Extração;
+    const ganho =
+      m["Vazão de Caldo para a Fábrica (ton/h)"] *
+      (1 - 0.006 * m["Brix do Caldo Misto (º)"]) *
+      (regen[SAIDA][1] - regen[SAIDA][0]);
+    const perda =
+      regen["Vazão do Fluido Quente (ton/h)"] *
+      (85 - regen["Temperatura de Saída do Fluido Quente (ºC)"]);
+    expect(perda / ganho).toBeCloseTo(1, 2);
+  });
+  it("usa a vinhaça que a destilaria produz", () => {
+    const { regen, e, Moenda, f } = aquecer();
+    expect(regen["Vazão do Fluido Quente (ton/h)"]).toBeCloseTo(
+      simularDestilaria(e, Moenda, f).ColunaAA1["Coluna AA1"]["S3 (ton/h)"],
+      1,
+    );
+  });
+  it("sem vinhaça bastante, o caldo sai mais frio e o vapor completa", () => {
+    const pouca = aquecer({ mix: 100 });
+    const muita = aquecer({ mix: 100, fluidoRegeneradores: "condensado" });
+    expect(pouca.regen[SAIDA].at(-1)).toBeLessThan(40);
+    expect(muita.regen[SAIDA].at(-1)).toBe(50);
+    expect(pouca.troc[VAPOR]).toBeGreaterThan(muita.troc[VAPOR]);
+  });
+  it.each([20, 52, 100])("com mix de %i%, a sangria do 1º efeito é o vapor dos trocadores", (mix) => {
+    const { troc, evap } = aquecer({ mix });
+    expect(evap[SANGRIA][0]).toBeCloseTo(troc[VAPOR], 2);
+    expect(evap[SANGRIA].slice(1).every((s) => s === 0)).toBe(true);
+    // o que sobra do 1º efeito basta para o 2º
+    expect(evap[GERADO][0] - evap[SANGRIA][0]).toBeGreaterThan(
+      evap["Lista Consumo por Efeito (kg/h)"][1],
+    );
+  });
+  it("a sangria muda onde a água evapora, e não o total nem o xarope", () => {
+    const { evap } = aquecer();
+    const caldo = evap["Vazão de Caldo em Cada Efeito (kg/h)"];
+    const brix = evap["Brix Efeitos (º)"];
+    caldo.forEach((v, i) => expect((v * brix[i]) / (caldo[0] * brix[0])).toBeCloseTo(1, 3));
+    expect(brix.at(-1)).toBe(65);
+  });
+  it.each([
+    [{ tempTrocador: 130 }, "Aumente a pressão"],
+    [{ pressaoVapor: 0.2 }, "Aumente a pressão"],
+    [{ tempRegeneradores: 20 }, "precisam subir"],
+    [{ tempRegeneradores: 106 }, "precisam subir"],
+    [{ tempRegeneradores: NaN }, "precisam subir"],
+    [{ tempFluidoQuente: 45 }, "mais quente"],
+    [{ numRegeneradores: 0 }, "1 ou mais"],
+    [{ fluidoRegeneradores: "água" }, "Escolha"],
+  ])("%o dá aviso", (dados, aviso) => {
+    expect(() => aquecer(dados)).toThrow(aviso);
+  });
+});
+
 describe("bagaço", () => {
   const BAGACO = "Vazão de Bagaço (ton/h)";
 

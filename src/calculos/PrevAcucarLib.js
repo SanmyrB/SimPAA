@@ -163,212 +163,147 @@ const calorLatente = (temp) => 607 - 0.7 * temp;
 export const consumoVapor = (carga, tempVapor) =>
   carga / (calorLatente(tempVapor) * 0.95);
 
+/** Temperatura do vapor saturado, em ºC, na pressão absoluta (kgf/cm²). */
+export const temperaturaDoVapor = (pressao) =>
+  interp1d(dfPressAbs.P, dfPressAbs.T, pressao);
+
+// Propriedades do caldo (TCC, eq. 15 e 16)
+const cpCaldo = (brix) => Math.max(0.55, 1 - 0.006 * brix); // kcal/kg°C
+const densCaldo = (brix) =>
+  (0.000028 * Math.pow(brix, 2) + 0.002951 * brix + 1.01037) * 1000; // kg/m³
+
+const DIAMETRO_TUBO = 0.0366; // m
+const areaTubos = (tubos, comp) => Math.PI * DIAMETRO_TUBO * tubos * comp;
+
+// Velocidade nos tubos, em m/s, e perda de carga, em m.c.a. (TCC, eq. 17 e 23)
+const escoamento = (vaz_kg_h, brix, { tubos, passes, comp }) => {
+  const secao = ((Math.PI * Math.pow(DIAMETRO_TUBO, 2)) / 4) * tubos;
+  const vel = vaz_kg_h / 3600 / densCaldo(brix) / secao;
+  const perda =
+    (0.0025 * Math.pow(vel, 2) * passes * (comp + 1)) / DIAMETRO_TUBO;
+  return { vel, perda };
+};
+
 /**
- * Cálculo de aquecimento/trocador
+ * Regeneradores, em paralelo: a vinhaça ou o condensado aquece o caldo frio,
+ * em contracorrente. Se o fluido não tiver calor para chegar em `temp_alvo`,
+ * o caldo sai com a temperatura que ele consegue dar.
  */
-export function calcularAquecimento({
-  nome,
-  paralelo = nome === "Aquecedor",
-  num_equip = nome == "Aquecedor" ? 6 : 8,
-  temp_entrada,
-  temp_aque = nome == "Aquecedor" ? 75 : 102,
-  dint = 0.0366,
-  quant_passe = nome == "Aquecedor" ? 2 : 6,
-  tubos = nome == "Aquecedor" ? 22 : 62,
-  comp_tubo = nome == "Aquecedor" ? 5.185 : 4.4,
+export function calcularRegeneradores({
+  vaz_entrada, // t/h
   brix,
-  vaz_entrada,
+  temp_entrada,
+  temp_alvo,
+  num_equip,
+  vaz_quente, // t/h
+  temp_quente,
+  aproximacao = 10, // ºC entre o fluido que sai e o caldo que entra (Rein, p. 253)
+  coef = 860, // kcal/m²h°C, o 1 kW/m²K de Rein (p. 253)
 }) {
-  const valor_pi = Math.PI;
+  const vaz_kg_h = vaz_entrada * 1000;
+  const cp = cpCaldo(brix);
 
-  // =========================================================
-  // PROPRIEDADES DO CALDO
-  // =========================================================
-  // kcal/kg°C
-  const cp = Math.max(0.55, 1 - 0.006 * brix);
+  const pedida = vaz_kg_h * cp * (temp_alvo - temp_entrada);
+  const disponivel =
+    vaz_quente * 1000 * Math.max(0, temp_quente - temp_entrada - aproximacao);
+  const carga = Math.min(pedida, disponivel);
 
-  // kg/m³
-  const dens =
-    (0.000028 * Math.pow(brix, 2) + 0.002951 * brix + 1.01037) * 1000;
+  const temp_saida = temp_entrada + carga / (vaz_kg_h * cp);
+  const temp_quente_saida =
+    vaz_quente > 0 ? temp_quente - carga / (vaz_quente * 1000) : temp_quente;
 
-  // =========================================================
-  // GEOMETRIA
-  // =========================================================
-  const area_escoamento = ((valor_pi * Math.pow(dint, 2)) / 4) * tubos;
+  // Diferença média logarítmica entre os dois líquidos (Rein, eq. 9.4)
+  const d1 = temp_quente - temp_saida;
+  const d2 = temp_quente_saida - temp_entrada;
+  const media = Math.abs(d1 - d2) < 1e-6 ? d1 : (d1 - d2) / Math.log(d1 / d2);
+  const area = carga > 0 ? carga / (coef * media) : 0;
 
-  const area_troca = valor_pi * dint * tubos * quant_passe * comp_tubo;
+  const { vel, perda } = escoamento(vaz_kg_h / num_equip, brix, {
+    tubos: 22,
+    passes: 2,
+    comp: 5.185,
+  });
 
-  // =========================================================
-  // VAZÕES
-  // =========================================================
-  const vaz_entrada_kg_h = vaz_entrada * 1000;
+  return {
+    Aquecedor: {
+      "Lista de Temperaturas (ºC)": [
+        roundTo(temp_entrada, 2),
+        roundTo(temp_saida, 2),
+      ],
+      "Temperatura Pedida (ºC)": temp_alvo,
+      "Carga térmica (10^6 kcal/h)": roundTo(carga / 1e6, 2),
+      "Vazão do Fluido Quente (ton/h)": roundTo(vaz_quente, 2),
+      "Temperatura de Entrada do Fluido Quente (ºC)": temp_quente,
+      "Temperatura de Saída do Fluido Quente (ºC)": roundTo(
+        temp_quente_saida,
+        2,
+      ),
+      "Área Necessária (m²)": roundTo(area, 1),
+      "Área por Regenerador (m²)": roundTo(area / num_equip, 1),
+      "Velocidade por Unidade (m/s)": roundTo(vel, 2),
+      "Perda por Unidade (kgf/cm²)": parseFloat(mcaParaKgf([perda])[0]).toFixed(
+        4,
+      ),
+    },
+  };
+}
 
-  const vaz_entrada_m3_s = vaz_entrada_kg_h / 3600 / dens;
+/**
+ * Trocadores de calor, em série: o vapor leva o caldo até `temp_alvo`.
+ * Devolve o vapor e a área que isso pede (Hugot, vol. 1, eq. 31.3, 31.4 e
+ * 31.13), e quantos trocadores entram em uso.
+ */
+export function calcularTrocadores({
+  vaz_entrada, // t/h
+  brix,
+  temp_entrada,
+  temp_alvo,
+  temp_vapor,
+  instalados = 8,
+}) {
+  const geometria = { tubos: 62, passes: 6, comp: 4.4 }; // TCC, Tabela 6
+  const vaz_kg_h = vaz_entrada * 1000;
+  const cp = cpCaldo(brix);
+  const { vel, perda } = escoamento(vaz_kg_h, brix, geometria);
 
-  // =========================================================
-  // MODO PARALELO
-  // =========================================================
-  if (paralelo) {
-    const vaz_each_kg_h = vaz_entrada_kg_h / num_equip;
-
-    const vaz_each_m3_s = vaz_each_kg_h / 3600 / dens;
-
-    const vel_each = vaz_each_m3_s / area_escoamento;
-
-    // =====================================================
-    // COEFICIENTE TÉRMICO EMPÍRICO
-    // =====================================================
-    const coef = temp_aque * (5 + vel_each);
-
-    const expoente = (-coef * area_troca) / (vaz_each_kg_h * cp);
-
-    const temp_saida_unit =
-      temp_aque - (temp_aque - temp_entrada) * Math.exp(expoente);
-
-    // =====================================================
-    // PERDA DE CARGA INDIVIDUAL
-    // =====================================================
-    const perda_unit_mca =
-      (0.0025 * Math.pow(vel_each, 2) * quant_passe * (comp_tubo + 1)) / dint;
-
-    const perda_unit_kgf = parseFloat(mcaParaKgf([perda_unit_mca])[0]).toFixed(
-      4,
-    );
-
-    // =====================================================
-    // CARGA TÉRMICA REAL
-    // kcal/h
-    // =====================================================
-    const carga_termica_kcal_h =
-      vaz_entrada_kg_h * cp * (temp_saida_unit - temp_entrada);
-
-    // =====================================================
-    // CONSUMO DE VAPOR
-    // kg/h
-    // =====================================================
-    const consumo_vapor_kg_h = consumoVapor(carga_termica_kcal_h, temp_aque);
-
-    // =====================================================
-    // ARRAYS
-    // =====================================================
-    const tempsPorUnidade = Array.from({ length: num_equip }, () =>
-      roundTo(temp_saida_unit, 2),
-    );
-
-    const perdasPorUnidade = Array.from(
-      { length: num_equip },
-      () => perda_unit_kgf,
-    );
-
-    return {
-      [`${nome}`]: {
-        "Lista de Temperaturas (ºC)": [
-          roundTo(temp_entrada, 2),
-          roundTo(temp_saida_unit, 2),
-        ],
-
-        "Lista de Temperaturas por Unidade (ºC)": tempsPorUnidade,
-
-        "Lista de Perdas por Unidade (kgf/cm²)": perdasPorUnidade,
-
-        "Velocidade por Unidade (m/s)": vel_each.toFixed(2),
-
-        "Carga térmica (10^6 kcal/h)": (carga_termica_kcal_h / 1e6).toFixed(2),
-
-        "Consumo de vapor (t/h)": (consumo_vapor_kg_h / 1000).toFixed(2),
-      },
-    };
-  }
-
-  // =========================================================
-  // MODO SÉRIE
-  // =========================================================
-  const vel = vaz_entrada_m3_s / area_escoamento;
-
-  const temperaturas = [temp_entrada];
-
-  // =========================================================
-  // PERDAS
-  // =========================================================
-  const perdas_individuais = [];
-  const perdas_acumuladas = [0];
-
-  for (let i = 0; i < num_equip; i++) {
-    // =====================================================
-    // MODELO TÉRMICO
-    // =====================================================
-    const coef = temp_aque * (5 + vel);
-
-    const expoente = (-coef * area_troca) / (vaz_entrada_kg_h * cp);
-
-    const temp_saida =
-      temp_aque -
-      (temp_aque - temperaturas[temperaturas.length - 1]) * Math.exp(expoente);
-
-    temperaturas.push(temp_saida);
-
-    // =====================================================
-    // PERDA INDIVIDUAL
-    // =====================================================
-    const perda_individual_mca =
-      (0.0025 * Math.pow(vel, 2) * quant_passe * (comp_tubo + 1)) / dint;
-
-    perdas_individuais.push(perda_individual_mca);
-
-    // =====================================================
-    // PERDA ACUMULADA
-    // =====================================================
-    const perda_total =
-      perdas_acumuladas[perdas_acumuladas.length - 1] + perda_individual_mca;
-
-    perdas_acumuladas.push(perda_total);
-  }
-
-  // =========================================================
-  // CARGA TÉRMICA
-  // =========================================================
-  const carga_termica_kcal_h =
-    vaz_entrada_kg_h *
-    cp *
-    (temperaturas[temperaturas.length - 1] - temp_entrada);
-
-  // =========================================================
-  // CONSUMO DE VAPOR
-  // =========================================================
-  const consumo_vapor_kg_h = consumoVapor(carga_termica_kcal_h, temp_aque);
-
-  // =========================================================
-  // FORMATOS
-  // =========================================================
-  const temperaturasRound = arredondaLista(temperaturas);
-
-  const perdasIndKg = perdas_individuais.map((perda) =>
-    parseFloat(mcaParaKgf([perda])[0]).toFixed(4),
+  const area_unid = areaTubos(
+    geometria.tubos * geometria.passes,
+    geometria.comp,
   );
+  const coef = temp_vapor * (5 + vel);
+  const area =
+    ((vaz_kg_h * cp) / coef) *
+    Math.log((temp_vapor - temp_entrada) / (temp_vapor - temp_alvo));
+  const emUso = Math.max(1, Math.ceil(area / area_unid - 1e-9));
 
-  const perdasAcumKg = perdas_acumuladas.map((perda) =>
-    parseFloat(mcaParaKgf([perda])[0]).toFixed(4),
+  // O último para em `temp_alvo`: a válvula do vapor controla a temperatura
+  const temperaturas = [temp_entrada];
+  const fator = Math.exp((-coef * area_unid) / (vaz_kg_h * cp));
+  for (let i = 0; i < emUso; i++) {
+    const saida = temp_vapor - (temp_vapor - temperaturas[i]) * fator;
+    temperaturas.push(Math.min(saida, temp_alvo));
+  }
+
+  const carga = vaz_kg_h * cp * (temp_alvo - temp_entrada);
+  const perdasAcum = temperaturas.map((_, i) =>
+    parseFloat(mcaParaKgf([perda * i])[0]).toFixed(4),
   );
 
   return {
-    [`${nome}`]: {
-      "Lista de Temperaturas (ºC)": temperaturasRound,
-
-      // =====================================================
-      // AGORA SEPARADAS
-      // =====================================================
-      "Lista de Perdas Individuais (kgf/cm²)": perdasIndKg,
-
-      "Lista de Perdas Acumuladas (kgf/cm²)": perdasAcumKg,
-
-      "Velocidade (m/s)": vel.toFixed(2),
-
-      // =====================================================
-      // OUTPUTS TERMODINÂMICOS CORRETOS
-      // =====================================================
-      "Carga térmica (10^6 kcal/h)": (carga_termica_kcal_h / 1e6).toFixed(2),
-
-      "Consumo de vapor (t/h)": (consumo_vapor_kg_h / 1000).toFixed(2),
+    TrocadorCalor: {
+      "Lista de Temperaturas (ºC)": arredondaLista(temperaturas),
+      "Lista de Perdas Acumuladas (kgf/cm²)": perdasAcum,
+      "Velocidade (m/s)": roundTo(vel, 2),
+      "Temperatura do Vapor (ºC)": roundTo(temp_vapor, 2),
+      "Carga térmica (10^6 kcal/h)": roundTo(carga / 1e6, 2),
+      "Consumo de vapor (t/h)": roundTo(
+        consumoVapor(carga, temp_vapor) / 1000,
+        2,
+      ),
+      "Área Necessária (m²)": roundTo(area, 1),
+      "Área Instalada (m²)": roundTo(area_unid * instalados, 1),
+      "Trocadores em Uso": emUso,
+      "Trocadores Instalados": instalados,
     },
   };
 }
@@ -685,6 +620,7 @@ export function calcularEvaporadores({
   vaz_caldo,
   temp_inicial,
   press_vapor,
+  sangria = 0, // t/h de vapor do 1º efeito que vai para os trocadores de calor
   listaEvap,
   perda_rad_frac = 0.005,
   perda_incond_frac = 0.015,
@@ -862,6 +798,21 @@ export function calcularEvaporadores({
     vazao_list.push(m_saida);
   }
 
+  // O vapor da sangria sai do 1º efeito e não chega aos seguintes. A água total
+  // é a mesma: o 1º evapora a sangria a mais, e o resto se divide como antes.
+  const agua_total = evap_por_efeito.reduce((a, b) => a + b, 0);
+  const vaz_sangria = Math.min(sangria * 1000, agua_total);
+  if (vaz_sangria > 0) {
+    const parte = 1 - vaz_sangria / agua_total;
+    for (let i = 0; i < quantidadeEvaporadores; i++) {
+      evap_por_efeito[i] =
+        evap_por_efeito[i] * parte + (i === 0 ? vaz_sangria : 0);
+      vazao_list[i + 1] = vazao_list[i] - evap_por_efeito[i];
+      brix_list[i + 1] = (vaz_kg * brix_inicial) / vazao_list[i + 1];
+    }
+    brix_list[quantidadeEvaporadores] = brix_final_alvo;
+  }
+
   const Cp_list = brix_list.map((b) => 1 - 0.006 * b);
 
   const T_HUGOT_X = [0, 0.2, 0.4, 0.6, 0.8, 1.0];
@@ -928,8 +879,8 @@ export function calcularEvaporadores({
 
   // Vapor de escape (VE) demandado por cada efeito alimentado por VE:
   //   1) calor SENSÍVEL de aquecimento até a saturação (vapSensivel_list[i]);
-  //   2) calor LATENTE para concentrar o caldo (ConsVap_list[i]).
-  // A parcela de SANGRIA é somada dentro do laço principal (posVE >= 0).
+  //   2) calor LATENTE para concentrar o caldo (ConsVap_list[i]), que no 1º
+  //      efeito já inclui a água que vira sangria.
   for (const i of indicesVE) {
     const vapConcentracao = ConsVap_list[i] > 0 ? ConsVap_list[i] : 0;
     vazVap_list[i] = vapSensivel_list[i] + vapConcentracao;
@@ -938,7 +889,6 @@ export function calcularEvaporadores({
   for (let i = 0; i < quantidadeEvaporadores; i++) {
     const tipoVapor = distribuicaoVapor[sequenciaAtivaEvaporadores[i]] || "VE";
     const recebeVE = tipoVapor === "VE";
-    const posVE = indicesVE.indexOf(i);
 
     const PerdRad = perda_rad_frac * vazVap_list[i];
     const PerdIncond = perda_incond_frac * vazVap_list[i];
@@ -961,20 +911,8 @@ export function calcularEvaporadores({
     const vapGeradoTotal = vapVegetal + VazFlash;
     vapGeradoTotal_list[i] = vapGeradoTotal;
 
-    // Sangria (vapor desviado ao processo). Só há sangria de VE nos efeitos
-    // alimentados por vapor de escape:
-    //   posVE === 0 -> 1º efeito VE;
-    //   posVE === 1 -> 2º efeito, quando este TAMBÉM for VE.
-    let keySangria = 0;
-    if (posVE === 0) keySangria = 100 / 350;
-    else if (posVE === 1) keySangria = 14 / 350;
-    vazSangria_list[i] = vapGeradoTotal * keySangria;
-
-    // O vapor sangrado sai da cascata e não retorna: o efeito alimentado por VE
-    // precisa recebê-lo também do vapor de escape.
-    if (posVE >= 0) {
-      vazVap_list[i] += vazSangria_list[i];
-    }
+    // Sangria: vapor do 1º efeito desviado para os trocadores de calor
+    vazSangria_list[i] = i === 0 ? vaz_sangria : 0;
 
     // ── Propaga vapor gerado para os receptores da classe V(i+1) ──
     const classeGerada = `V${i + 1}`;

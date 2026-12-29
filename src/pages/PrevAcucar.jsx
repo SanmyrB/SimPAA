@@ -32,6 +32,8 @@ import FormSection from "../components/FormSection";
 import SelectInput from "../components/SelectInput";
 import { Grafico, GraficoBrixEvaporadores, CORES } from "../components/Charts";
 import FluxoCalculoAcucar from "../components/FluxoCalculoAcucar";
+import CamposAquecimento from "../components/CamposAquecimento";
+import { AQUECIMENTO_PADRAO } from "../calculos/simulacao";
 
 // Configuração do Chart.js
 Chart.register(...registerables);
@@ -332,6 +334,7 @@ const PrevAcucar = () => {
     brixCaldoPrimario: 17.08,
     polCaldoPrimario: 14.21,
     temperaturaCaldoPrimario: 27,
+    ...AQUECIMENTO_PADRAO,
     modoEntradaFabrica: "mix",
     vazaoCaldoPrimario: 350,
     mixFabrica: 52,
@@ -596,6 +599,8 @@ const PrevAcucar = () => {
             </div>
 
             {/* Decantador */}
+            <CamposAquecimento dados={dados} onMudar={handleInputChange} />
+
             <FormSection title="Decantador">
               <Input
                 label="Retenção do Decantador (%)"
@@ -863,7 +868,33 @@ const PrevAcucar = () => {
                   unit="ºC"
                   icon={Thermometer}
                 />
+                <MetricCard
+                  title="Fluido Quente Disponível"
+                  value={resultados.Regeneradores?.Aquecedor?.["Vazão do Fluido Quente (ton/h)"]}
+                  unit={`ton/h (sai a ${resultados.Regeneradores?.Aquecedor?.["Temperatura de Saída do Fluido Quente (ºC)"]} ºC)`}
+                  icon={Waves}
+                />
+                <MetricCard
+                  title="Área Necessária"
+                  value={resultados.Regeneradores?.Aquecedor?.["Área Necessária (m²)"]}
+                  unit={`m² (${resultados.Regeneradores?.Aquecedor?.["Área por Regenerador (m²)"]} por regenerador)`}
+                  icon={Scale}
+                />
               </div>
+              {ultimaTemperaturaRegeneradores <
+                resultados.Regeneradores?.Aquecedor?.[
+                  "Temperatura Pedida (ºC)"
+                ] && (
+                <p className="mb-8 rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+                  O fluido quente não tem calor para levar o caldo a{" "}
+                  {
+                    resultados.Regeneradores.Aquecedor[
+                      "Temperatura Pedida (ºC)"
+                    ]
+                  }{" "}
+                  ºC. Os trocadores de calor completam com vapor.
+                </p>
+              )}
             </div>
 
             {/* ===================================== SULFITAÇÃO E CALEAÇÃO ===================================== */}
@@ -953,6 +984,19 @@ const PrevAcucar = () => {
                   value={ultimaTemperaturaTrocadorCalor}
                   unit="ºC"
                   icon={Thermometer}
+                />
+                <MetricCard
+                  title="Demanda de Vapor"
+                  value={resultados.TrocadorCalor?.TrocadorCalor?.["Consumo de vapor (t/h)"]}
+                  unit={`ton/h (vapor do 1º efeito, a ${resultados.TrocadorCalor?.TrocadorCalor?.["Temperatura do Vapor (ºC)"]} ºC)`}
+                  icon={Wind}
+                />
+                <MetricCard
+                  title="Trocadores em Uso"
+                  precision={0}
+                  value={resultados.TrocadorCalor?.TrocadorCalor?.["Trocadores em Uso"]}
+                  unit={`de ${resultados.TrocadorCalor?.TrocadorCalor?.["Trocadores Instalados"]} (área de ${resultados.TrocadorCalor?.TrocadorCalor?.["Área Necessária (m²)"]} m²)`}
+                  icon={Scale}
                 />
               </div>
 

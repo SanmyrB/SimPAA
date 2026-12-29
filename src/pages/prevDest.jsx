@@ -20,6 +20,8 @@ import MetricCard from "../components/MetricCard";
 import SectionHeader from "../components/SectionHeader";
 import FormSection from "../components/FormSection";
 import FluxoCalculoDest from "../components/FluxoCalculoDest";
+import CamposAquecimento from "../components/CamposAquecimento";
+import { AQUECIMENTO_PADRAO } from "../calculos/simulacao";
 
 const PrevDest = () => {
   const [menuAberto, setMenuAberto] = useState(false);
@@ -36,6 +38,7 @@ const PrevDest = () => {
     brixCaldoPrimario: 17.08,
     polCaldoPrimario: 14.21,
     temperaturaCaldoPrimario: 27,
+    ...AQUECIMENTO_PADRAO,
     modoEntradaFabrica: "mix",
     vazaoCaldoPrimario: 350,
     mixFabrica: 52,
@@ -304,6 +307,8 @@ const PrevDest = () => {
             </div>
 
             {/* Decantador */}
+            <CamposAquecimento dados={dados} onMudar={handleInputChange} />
+
             <FormSection title="Decantador">
               <Input
                 label="Retenção do Decantador (%)"

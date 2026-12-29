@@ -7,6 +7,8 @@ import Input from "../components/Input";
 import SelectInput from "../components/SelectInput";
 import FormSection from "../components/FormSection";
 import LoadingOverlay from "../components/LoadingOverlay";
+import CamposAquecimento from "../components/CamposAquecimento";
+import { AQUECIMENTO_PADRAO } from "../calculos/simulacao";
 
 Chart.register(...registerables);
 
@@ -180,6 +182,7 @@ const OscilMix = () => {
     brixCaldoPrimario: 17.08,
     polCaldoPrimario: 14.21,
     temperaturaCaldoPrimario: 27,
+    ...AQUECIMENTO_PADRAO,
     brixLodo: 8,
     polFiltrado: 6.2,
     pressaoVapor: 1.5,
@@ -383,6 +386,8 @@ const OscilMix = () => {
           </FormSection>
 
           {/* Decantador */}
+          <CamposAquecimento dados={dados} onMudar={handleInputChange} />
+
           <FormSection title="Decantador">
             <Input
               label="Retenção do Decantador (%)"

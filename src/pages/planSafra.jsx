@@ -3,12 +3,13 @@ import { Chart, registerables } from "chart.js";
 import { Keyboard, Wheat, Gauge, Package, FlaskConical, Flame } from "lucide-react";
 
 import { gerarSafra, MIX_ACUCAR } from "../calculos/safra";
-import { EVAPORADORES_NOMES } from "../calculos/simulacao";
+import { AQUECIMENTO_PADRAO, EVAPORADORES_NOMES } from "../calculos/simulacao";
 import Input from "../components/Input";
 import SelectInput from "../components/SelectInput";
 import FormSection from "../components/FormSection";
 import LoadingOverlay from "../components/LoadingOverlay";
 import MetricCard from "../components/MetricCard";
+import CamposAquecimento from "../components/CamposAquecimento";
 
 Chart.register(...registerables);
 
@@ -83,6 +84,7 @@ const PlanSafra = () => {
   const [fixos, setFixos] = useState({
     extracaoMoenda: 96,
     temperaturaCaldo: 27,
+    ...AQUECIMENTO_PADRAO,
     pressaoVapor: 1.5,
     brixXarope: 65,
     efiCaldeira: 82,
@@ -217,6 +219,8 @@ const PlanSafra = () => {
           </div>
 
           {/* Parâmetros fixos */}
+          <CamposAquecimento dados={fixos} onMudar={handleFixo} />
+
           <FormSection title="Parâmetros Fixos de Processo">
             <Input
               label="Extração da Moenda (%)"

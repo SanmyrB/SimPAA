@@ -1,5 +1,6 @@
 import { useState } from "react";
 import {
+  AQUECIMENTO_PADRAO,
   LISTA_EVAPORADORES,
   lerFormulario,
   simularExtracao,
@@ -49,6 +50,7 @@ export const useCalculation = (
       "brixCaldoPrimario",
       "polCaldoPrimario",
       "temperaturaCaldoPrimario",
+      ...Object.keys(AQUECIMENTO_PADRAO),
       "polCaldo",
       "brixLodo",
       "polFiltrado",

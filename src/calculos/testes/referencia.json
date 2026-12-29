@@ -22,27 +22,17 @@
       "Aquecedor": {
         "Lista de Temperaturas (ºC)": [
           27,
-          36.27
+          50
         ],
-        "Lista de Temperaturas por Unidade (ºC)": [
-          36.27,
-          36.27,
-          36.27,
-          36.27,
-          36.27,
-          36.27
-        ],
-        "Lista de Perdas por Unidade (kgf/cm²)": [
-          "0.0035",
-          "0.0035",
-          "0.0035",
-          "0.0035",
-          "0.0035",
-          "0.0035"
-        ],
-        "Velocidade por Unidade (m/s)": "0.64",
-        "Carga térmica (10^6 kcal/h)": "2.88",
-        "Consumo de vapor (t/h)": "5.46"
+        "Temperatura Pedida (ºC)": 50,
+        "Carga térmica (10^6 kcal/h)": 7.14,
+        "Vazão do Fluido Quente (ton/h)": 195.39,
+        "Temperatura de Entrada do Fluido Quente (ºC)": 85,
+        "Temperatura de Saída do Fluido Quente (ºC)": 48.47,
+        "Área Necessária (m²)": 299.7,
+        "Área por Regenerador (m²)": 74.9,
+        "Velocidade por Unidade (m/s)": 0.96,
+        "Perda por Unidade (kgf/cm²)": "0.0078"
       }
     },
     "Sulfitacao": {
@@ -62,135 +52,120 @@
     "TrocadorCalor": {
       "TrocadorCalor": {
         "Lista de Temperaturas (ºC)": [
-          36.27,
-          57.29,
-          71.59,
-          81.31,
-          87.93,
-          92.43,
-          95.49,
-          97.57,
-          98.99
-        ],
-        "Lista de Perdas Individuais (kgf/cm²)": [
-          "0.0432",
-          "0.0432",
-          "0.0432",
-          "0.0432",
-          "0.0432",
-          "0.0432",
-          "0.0432",
-          "0.0432"
+          50,
+          78.45,
+          96.17,
+          105
         ],
         "Lista de Perdas Acumuladas (kgf/cm²)": [
           "0.0000",
           "0.0432",
           "0.0865",
-          "0.1297",
-          "0.1729",
-          "0.2161",
-          "0.2594",
-          "0.3026",
-          "0.3458"
+          "0.1297"
         ],
-        "Velocidade (m/s)": "1.40",
-        "Carga térmica (10^6 kcal/h)": "19.99",
-        "Consumo de vapor (t/h)": "39.29"
+        "Velocidade (m/s)": 1.4,
+        "Temperatura do Vapor (ºC)": 125.4,
+        "Carga térmica (10^6 kcal/h)": 17.53,
+        "Consumo de vapor (t/h)": 35.54,
+        "Área Necessária (m²)": 519.4,
+        "Área Instalada (m²)": 1505.6,
+        "Trocadores em Uso": 3,
+        "Trocadores Instalados": 8
       }
     },
     "Flash": {
       "Balao Flash": {
-        "Vazão de Saída do Balão Flash (ton/h)": 345.77518,
-        "Vazão de Saída do Balão Flash (m³/h)": 328.18068965482047,
-        "Brix de Saída do Balão Flash (º)": 13.04
+        "Vazão de Saída do Balão Flash (ton/h)": 342.2186793872032,
+        "Vazão de Saída do Balão Flash (m³/h)": 324.65128136427205,
+        "Brix de Saída do Balão Flash (º)": 13.175517932784716
       }
     },
     "FiltroRotativo": {
       "Filtro Rotativo": {
-        "Vazão de Saída do Filtro Rotativo (ton/h)": 328.48642099999995,
-        "Vazão de Saída do Filtro Rotativo (m³/h)": 311.0219515945015,
-        "Brix de Saída do Filtro Rotativo (º)": 13.726315789473684
+        "Vazão de Saída do Filtro Rotativo (ton/h)": 325.10774541784303,
+        "Vazão de Saída do Filtro Rotativo (m³/h)": 307.6681691474713,
+        "Brix de Saída do Filtro Rotativo (º)": 13.868966245036544
       }
     },
     "Decantador": {
       "Decantador": {
-        "Vazão de Lodo (ton/h)": 55.842691569999985,
-        "Vazão de Caldo na Saída do Decantador (ton/h)": 272.64372942999995,
-        "Vazão de Caldo na Saída do Decantador (m³/h)": 257.076934512132,
-        "Brix do Caldo na Saída do Decantador (º)": 14.899175649968294
+        "Vazão de Lodo (ton/h)": 55.268316721033315,
+        "Vazão de Caldo na Saída do Decantador (ton/h)": 269.8394286968097,
+        "Vazão de Caldo na Saída do Decantador (m³/h)": 254.27656673786103,
+        "Brix do Caldo na Saída do Decantador (º)": 15.071043668718728
       }
     },
     "FiltroPrensa": {
       "Filtro Prensa": {
-        "Vazão de Filtrado (ton/h)": 46.85699468587835,
-        "Vazão de Filtrado (m³/h)": 45.078534246121464,
-        "Brix do Filtrado (º)": 9.07390375521131,
-        "Massa da Torta (ton/h)": 8.985696884121634
+        "Vazão de Filtrado (ton/h)": 46.37504300179813,
+        "Vazão de Filtrado (m³/h)": 44.61487507119078,
+        "Brix do Filtrado (º)": 9.073903755211312,
+        "Massa da Torta (ton/h)": 8.893273719235175
       }
     },
     "PeneiraRotativa": {
       "Peneira Rotativa": {
-        "Vazão de Caldo na Saída da Peneira Rotativa (ton/h)": 267.1908548413999,
-        "Vazão de Caldo na Saída da Peneira Rotativa (m³/h)": 251.66165914485484,
-        "Brix de Saída da Peneira Rotativa (º)": 15.203240459151322
+        "Vazão de Caldo na Saída da Peneira Rotativa (ton/h)": 264.4426401228735,
+        "Vazão de Caldo na Saída da Peneira Rotativa (m³/h)": 248.91662799095408,
+        "Brix de Saída da Peneira Rotativa (º)": 15.378615988488498
       }
     },
     "Evaporadores": {
       "Evaporadores": {
         "Brix Final (º)": 65,
         "Brix Efeitos (º)": [
-          15.203240459151322,
-          18.91150978666133,
-          24.73879015846277,
-          34.27433985777422,
-          49.107417167814255,
+          15.378615988488498,
+          21.78341352188511,
+          27.91369953938604,
+          37.49154058041759,
+          51.366620609513994,
           65
         ],
-        "Consumo Total de Vapor (kg/h)": 205804.671618,
+        "Consumo Total de Vapor (kg/h)": 202951.699883,
         "Lista Consumo por Efeito (kg/h)": [
-          52.65,
-          50.86,
-          45.93,
-          36.01,
-          20.35
+          78.13,
+          41.22,
+          37.42,
+          29.47,
+          16.71
         ],
         "Lista Vapor Entrada por Efeito (kg/h)": [
-          80.29,
-          37.42,
-          51.68,
-          46.54,
-          36.41
+          90.66,
+          42.21,
+          41.92,
+          37.96,
+          29.84
         ],
-        "Injeção de Vapor VE (ton/h)": 80.29,
+        "Injeção de Vapor VE (ton/h)": 90.66,
         "Lista de Vapor de Aquecimento até Saturação (kg/h)": [
-          12671.88,
+          12532.25,
           0,
           0,
           0,
           0
         ],
-        "Vapor de Aquecimento até Saturação (ton/h)": 12.67,
+        "Vapor de Aquecimento até Saturação (ton/h)": 12.53,
         "Taxa de Evaporação (kg/m²h)": [
-          5.4742,
-          4.6123,
-          3.5952,
-          2.3907,
-          1.1166
+          5.3737,
+          4.4339,
+          3.4322,
+          2.2784,
+          1.0872
         ],
         "Lista de Vapores Gerados (kg/h)": [
-          52.39,
-          51.68,
-          46.54,
-          36.41,
-          20.63
+          77.75,
+          41.92,
+          37.96,
+          29.84,
+          16.98
         ],
         "Vazão de Caldo em Cada Efeito (kg/h)": [
-          267.19,
-          214.8,
-          164.2,
-          118.52,
-          82.72,
-          62.49
+          264.44,
+          186.69,
+          145.69,
+          108.47,
+          79.17,
+          62.57
         ],
         "Lista de Cp do Caldo (kcal/kg)": [
           0,
@@ -201,22 +176,22 @@
           0
         ],
         "Lista de Vapor Útil (kg/h)": [
-          11.37,
-          0,
-          4.71,
-          9.6,
-          15.33
+          10.72,
+          0.15,
+          3.66,
+          7.73,
+          12.53
         ],
         "Lista de Temperatura em cada Efeito (ºC)": [
           99,
-          125.76659655952967,
-          122.83895477135717,
-          119.68133776814543,
-          116.32147040021816,
-          112.70801179602923
+          125.77776486509254,
+          122.85927000942458,
+          119.7070346127049,
+          116.35347711188292,
+          112.73552526996119
         ],
         "Lista de Sangrias em cada efeito (kg/h)": [
-          14.97,
+          35.54,
           0,
           0,
           0,
@@ -304,10 +279,10 @@
     },
     "Cozedores": {
       "Cozedores": {
-        "Vazão de Açúcar Final": 24.94576688102893,
-        "Total de Sacas": 11973.968102893887,
+        "Vazão de Açúcar Final": 24.97770257234726,
+        "Total de Sacas": 11989.297234726686,
         "SJM (%)": "74.90",
-        "Vazão de Mel Final": 22.86654963374828
+        "Vazão de Mel Final": 22.895823501098256
       }
     },
     "SistemaEvaporadores": {
@@ -388,53 +363,53 @@
         "Caixa 5": "V4"
       }
     },
-    "tempRegeneradores": 36.27,
-    "tempTrocador": 98.99
+    "tempRegeneradores": 50,
+    "tempTrocador": 105
   },
   "alcool": {
     "TanqueMistura": {
       "Tanque de Mistura": {
         "Pureza Caldo Primário (%)": 83.19672131147541,
-        "Vazão do Mosto (ton/h)": 381.1296846499097,
-        "Vazão do Mosto (m³/h)": 357.7552015160377,
-        "ºBrix do Mosto": 16.15125773042244,
-        "Pureza do Mosto (%)": 74.57062426542868,
+        "Vazão do Mosto (ton/h)": 380.67700683317946,
+        "Vazão do Mosto (m³/h)": 357.3134883970258,
+        "ºBrix do Mosto": 16.164246599385528,
+        "Pureza do Mosto (%)": 74.56814159479674,
         "Vazão de Água Adicionada (ton/h)": 0
       }
     },
     "Fermentacao": {
       "Fermentacao": {
-        "Vazão do Vinho Fermentado (m³/h)": 359.64,
-        "Vazão do Vinho Fermentado (ton/h)": 360.3415,
+        "Vazão do Vinho Fermentado (m³/h)": 359.19,
+        "Vazão do Vinho Fermentado (ton/h)": 359.8975,
         "Densidade do Vinho (kg/m³)": 1001.96,
-        "Vazão de CO2 Desprendido (m³/h)": 11285.6482,
-        "Vazão de Etanol Disponível (m³/h)": 27.5451,
-        "Vazão de Etanol Disponível (ton/h)": 21.7331,
-        "GL do Vinho (% v/v)": 7.66,
-        "INPM do Vinho (% m/m)": 6.03,
-        "Concentração de Etanol no Vinho": 0.0766,
+        "Vazão de CO2 Desprendido (m³/h)": 11280.9335,
+        "Vazão de Etanol Disponível (m³/h)": 27.5336,
+        "Vazão de Etanol Disponível (ton/h)": 21.724,
+        "GL do Vinho (% v/v)": 7.67,
+        "INPM do Vinho (% m/m)": 6.04,
+        "Concentração de Etanol no Vinho": 0.0767,
         "Rendimento Fermentativo (%)": 88
       }
     },
     "ColunaAA1": {
       "Coluna AA1": {
-        "S1 (ton/h)": 11.8913,
-        "S2 (ton/h)": 152.5645,
-        "S3 (ton/h)": 195.8857,
-        "Retorno de etanol total (m³/h)": 27.4,
+        "S1 (ton/h)": 11.8766,
+        "S2 (ton/h)": 152.6312,
+        "S3 (ton/h)": 195.3897,
+        "Retorno de etanol total (m³/h)": 27.39,
         "Etanol perdido (m³/h)": 0.14,
         "Balanço verificado (ton/h)": 0
       }
     },
     "ColunaB": {
       "Coluna B": {
-        "S1 (ton/h)": 23.0924,
-        "S2 (ton/h)": 0.269,
-        "S3 (ton/h)": 141.0944,
-        "Vazão de AEHC (m³/h)": 28.5337,
-        "Retorno de etanol total (m³/h)": 27.28,
+        "S1 (ton/h)": 23.0828,
+        "S2 (ton/h)": 0.2689,
+        "S3 (ton/h)": 141.1561,
+        "Vazão de AEHC (m³/h)": 28.522,
+        "Retorno de etanol total (m³/h)": 27.27,
         "Etanol perdido (m³/h)": 0.12,
-        "Total Produzido (m³/dia)": 684.81
+        "Total Produzido (m³/dia)": 684.53
       }
     },
     "Destilaria": {
@@ -453,141 +428,141 @@
       "mix": 5,
       "sacas": 1124.775048231511,
       "melFinal": 2.1479700168043268,
-      "vaporVE": 11.44,
-      "alcool": 1038.69
+      "vaporVE": 12.15,
+      "alcool": 1038.66
     },
     {
       "mix": 10,
-      "sacas": 2278.292218649518,
-      "melFinal": 4.350828534889853,
-      "vaporVE": 18.53,
-      "alcool": 1001
+      "sacas": 2280.208360128617,
+      "melFinal": 4.3544877683086005,
+      "vaporVE": 20.4,
+      "alcool": 1000.97
     },
     {
       "mix": 15,
-      "sacas": 3435.6416720257234,
-      "melFinal": 6.561005519812875,
-      "vaporVE": 25.72,
-      "alcool": 963.36
+      "sacas": 3437.5578135048227,
+      "melFinal": 6.5646647532316225,
+      "vaporVE": 28.73,
+      "alcool": 963.32
     },
     {
       "mix": 20,
-      "sacas": 4587.242700964631,
-      "melFinal": 8.760204804479656,
-      "vaporVE": 32.99,
-      "alcool": 925.68
+      "sacas": 4591.074983922829,
+      "melFinal": 8.767523271317149,
+      "vaporVE": 37.1,
+      "alcool": 925.63
     },
     {
       "mix": 25,
-      "sacas": 5744.592154340835,
-      "melFinal": 10.970381789402676,
-      "vaporVE": 40.25,
-      "alcool": 888.05
+      "sacas": 5748.424437299034,
+      "melFinal": 10.97770025624017,
+      "vaporVE": 45.45,
+      "alcool": 887.98
     },
     {
       "mix": 30,
-      "sacas": 6903.8577491961405,
-      "melFinal": 13.184218007744445,
-      "vaporVE": 47.54,
-      "alcool": 850.44
+      "sacas": 6907.690032154337,
+      "melFinal": 13.19153647458194,
+      "vaporVE": 53.8,
+      "alcool": 850.33
     },
     {
       "mix": 35,
-      "sacas": 8053.542636655949,
-      "melFinal": 15.379758058992474,
-      "vaporVE": 54.92,
-      "alcool": 812.75
+      "sacas": 8061.207202572346,
+      "melFinal": 15.394394992667463,
+      "vaporVE": 62.19,
+      "alcool": 812.63
     },
     {
       "mix": 40,
-      "sacas": 9210.892090032154,
-      "melFinal": 17.5899350439155,
-      "vaporVE": 62.31,
-      "alcool": 775.15
+      "sacas": 9218.55665594855,
+      "melFinal": 17.60457197759049,
+      "vaporVE": 70.55,
+      "alcool": 774.98
     },
     {
       "mix": 45,
-      "sacas": 10360.576977491959,
-      "melFinal": 19.785475095163527,
-      "vaporVE": 69.79,
-      "alcool": 737.49
+      "sacas": 10370.157684887454,
+      "melFinal": 19.80377126225727,
+      "vaporVE": 78.94,
+      "alcool": 737.27
     },
     {
       "mix": 50,
-      "sacas": 11516.010289389069,
-      "melFinal": 21.9919928466678,
-      "vaporVE": 77.26,
-      "alcool": 699.88
+      "sacas": 11529.423279742767,
+      "melFinal": 22.017607480599025,
+      "vaporVE": 87.3,
+      "alcool": 699.62
     },
     {
       "mix": 55,
-      "sacas": 12671.443601286166,
-      "melFinal": 24.19851059817209,
-      "vaporVE": 84.68,
-      "alcool": 662.28
+      "sacas": 12684.856591639867,
+      "melFinal": 24.224125232103308,
+      "vaporVE": 95.67,
+      "alcool": 661.95
     },
     {
       "mix": 60,
-      "sacas": 13830.709196141477,
-      "melFinal": 26.412346816513857,
-      "vaporVE": 91.99,
-      "alcool": 624.68
+      "sacas": 13846.038327974275,
+      "melFinal": 26.44162068386383,
+      "vaporVE": 104.06,
+      "alcool": 624.34
     },
     {
       "mix": 65,
-      "sacas": 14984.226366559487,
-      "melFinal": 28.615205334599366,
-      "vaporVE": 99.34,
-      "alcool": 587.03
+      "sacas": 15001.471639871383,
+      "melFinal": 28.648138435368097,
+      "vaporVE": 114.85,
+      "alcool": 586.66
     },
     {
       "mix": 70,
-      "sacas": 16141.575819935682,
-      "melFinal": 30.825382319522408,
-      "vaporVE": 106.67,
-      "alcool": 549.41
+      "sacas": 16160.737234726686,
+      "melFinal": 30.86197465370987,
+      "vaporVE": 125.38,
+      "alcool": 549.02
     },
     {
       "mix": 75,
-      "sacas": 17289.3445659164,
-      "melFinal": 33.01726313735168,
-      "vaporVE": 114.07,
-      "alcool": 511.69
+      "sacas": 17308.505980707396,
+      "melFinal": 33.05385547153914,
+      "vaporVE": 135.97,
+      "alcool": 511.26
     },
     {
       "mix": 80,
-      "sacas": 18452.4424437299,
-      "melFinal": 35.238417822530955,
-      "vaporVE": 121.36,
-      "alcool": 474.15
+      "sacas": 18473.519999999993,
+      "melFinal": 35.27866939013717,
+      "vaporVE": 146.56,
+      "alcool": 473.69
     },
     {
       "mix": 85,
-      "sacas": 19604.043472668807,
-      "melFinal": 37.43761710719774,
-      "vaporVE": 128.72,
-      "alcool": 436.46
+      "sacas": 19627.037170418003,
+      "melFinal": 37.4815279082227,
+      "vaporVE": 157.23,
+      "alcool": 435.98
     },
     {
       "mix": 90,
-      "sacas": 20757.560643086817,
-      "melFinal": 39.640475625283244,
-      "vaporVE": 136.08,
-      "alcool": 398.6
+      "sacas": 20780.55434083601,
+      "melFinal": 39.68438642630821,
+      "vaporVE": 166.79,
+      "alcool": 398.07
     },
     {
       "mix": 95,
-      "sacas": 21912.99395498392,
-      "melFinal": 41.84699337678753,
-      "vaporVE": 143.42,
-      "alcool": 360.69
+      "sacas": 21937.903794212216,
+      "melFinal": 41.894563411231225,
+      "vaporVE": 176.34,
+      "alcool": 360.15
     },
     {
       "mix": 100,
-      "sacas": 23070.343408360117,
-      "melFinal": 44.05717036171057,
-      "vaporVE": 150.75,
-      "alcool": 322.81
+      "sacas": 23095.253247588418,
+      "melFinal": 44.10474039615426,
+      "vaporVE": 185.84,
+      "alcool": 322.22
     }
   ],
   "safra": {
@@ -595,63 +570,63 @@
       {
         "mes": "Abril",
         "toneladaCana": 266957.5354254268,
-        "sacas": 104832.75001860558,
-        "alcool": 12551.400000000001,
-        "vaporVE": 36787.30381032403,
+        "sacas": 104928.7201257294,
+        "alcool": 12549.500000000002,
+        "vaporVE": 40033.7199560903,
         "vaporGerado": 318880.02593385434,
         "disponMediaPct": 84.5739591490322
       },
       {
         "mes": "Maio",
         "toneladaCana": 293842.0489349044,
-        "sacas": 125108.35392318689,
-        "alcool": 15423.269999999995,
-        "vaporVE": 37896.96972269866,
+        "sacas": 125215.6697986611,
+        "alcool": 15421.269999999999,
+        "vaporVE": 42286.02670924339,
         "vaporGerado": 360990.69116029254,
         "disponMediaPct": 90.08821500254975
       },
       {
         "mes": "Junho",
         "toneladaCana": 287426.31484934245,
-        "sacas": 119557.94352318541,
-        "alcool": 15183.710000000003,
-        "vaporVE": 37770.85016673523,
+        "sacas": 119656.8611331009,
+        "alcool": 15182.060000000001,
+        "vaporVE": 41904.24090513605,
         "vaporGerado": 351894.8531209129,
         "disponMediaPct": 91.05860739868756
       },
       {
         "mes": "Julho",
         "toneladaCana": 297024.12634896085,
-        "sacas": 125550.61173243375,
-        "alcool": 15178.64,
-        "vaporVE": 38623.46910057812,
+        "sacas": 125660.86135106796,
+        "alcool": 15177.060000000001,
+        "vaporVE": 43004.68568732728,
         "vaporGerado": 380211.7483290184,
         "disponMediaPct": 91.06379925017997
       },
       {
         "mes": "Agosto",
         "toneladaCana": 289780.4014828627,
-        "sacas": 119499.67508962001,
-        "alcool": 15525.539999999997,
-        "vaporVE": 36453.47932978218,
+        "sacas": 119606.57393722053,
+        "alcool": 15524.17,
+        "vaporVE": 41108.53086742119,
         "vaporGerado": 372520.4309488896,
         "disponMediaPct": 88.84296582786426
       },
       {
         "mes": "Setembro",
         "toneladaCana": 294525.6291940255,
-        "sacas": 156037.7230985857,
-        "alcool": 16325.840000000004,
-        "vaporVE": 36025.5471595398,
+        "sacas": 156169.4525909719,
+        "alcool": 16322.94,
+        "vaporVE": 41060.217328514205,
         "vaporGerado": 398402.6984618984,
         "disponMediaPct": 93.30771836840238
       },
       {
         "mes": "Outubro",
         "toneladaCana": 270443.94376447704,
-        "sacas": 167375.79762285147,
-        "alcool": 15036.99,
-        "vaporVE": 31795.27046321448,
+        "sacas": 167511.02165941833,
+        "alcool": 15033.940000000002,
+        "vaporVE": 36808.52416600813,
         "vaporGerado": 385881.88603337744,
         "disponMediaPct": 95.19830774912542
       }
@@ -659,9 +634,9 @@
     "totais": {
       "tch": 438.4025041374452,
       "toneladaCana": 1999999.9999999995,
-      "sacas": 917962.8550084688,
-      "alcool": 105225.39,
-      "vaporVE": 255352.88975287255,
+      "sacas": 918749.1605961701,
+      "alcool": 105210.94,
+      "vaporVE": 286205.9456197405,
       "vaporGerado": 2568782.3339882437
     }
   }

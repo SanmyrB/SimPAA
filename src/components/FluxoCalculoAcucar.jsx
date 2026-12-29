@@ -268,8 +268,8 @@ const FluxoCalculoAcucar = ({ resultados, dados }) => {
             saidas: [
               { label: "Temp. Saída", value: tempRegOut, unit: "ºC" },
               {
-                label: "Consumo de Vapor",
-                value: regen?.["Consumo de vapor (t/h)"],
+                label: "Fluido Quente",
+                value: regen?.["Vazão do Fluido Quente (ton/h)"],
                 unit: "t/h",
               },
               {

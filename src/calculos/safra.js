@@ -1,5 +1,6 @@
 import { calVaporEletricidade } from "./PrevVapLib.js";
 import {
+  lerAquecimento,
   lerNumero,
   simularDestilaria,
   simularExtracao,
@@ -88,8 +89,10 @@ function simularDia(fixos, p, tch) {
     polCaldo,
     mix: MIX_ACUCAR,
     temperaturaCaldo: lerNumero(fixos.temperaturaCaldo),
+    ...lerAquecimento(fixos),
     retencaoDecantador: RETENCAO_DECANTADOR,
     brixLodo: p.brixLodo,
+    polFiltrado: p.polFiltrado,
     pressaoVapor: lerNumero(fixos.pressaoVapor),
     tiposVapor: [1, 2, 3, 4, 5, 6].map((i) => fixos[`seqEvap${i}`]),
     brixXarope: lerNumero(fixos.brixXarope),

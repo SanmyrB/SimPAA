@@ -17,6 +17,7 @@ export const LISTA_EVAPORADORES = [3500, 2500, 2000, 2000, 1000, 1000];
 // Parâmetros fixos do processo
 const EXTRACAO_PRIMEIRO_TERNO = 0.7;
 const TEMP_BALAO_FLASH = 99; // ºC
+const QUEDA_PRESSAO_EFEITO = 0.2; // kgf/cm², do escape ao vapor do 1º efeito
 const SOLIDOS_SUSPENSOS_LODO = 50; // kg/m³
 const FRACAO_SOLIDOS_TORTA = 0.3;
 // Etanol no topo e na corrente intermediária de cada coluna, em fração mássica
@@ -102,6 +103,51 @@ export function simularExtracao(e) {
   return Extracao;
 }
 
+const validarAquecimento = (e, tempVegetal) => {
+  if (!["vinhaca", "condensado"].includes(e.fluidoRegeneradores)) {
+    throw new Error("Escolha vinhaça ou condensado para os regeneradores.");
+  }
+  if (!(Number.isInteger(e.numRegeneradores) && e.numRegeneradores > 0)) {
+    throw new Error("A quantidade de regeneradores precisa ser 1 ou mais.");
+  }
+  if (
+    !(
+      e.temperaturaCaldo <= e.tempRegeneradores &&
+      e.tempRegeneradores < e.tempTrocador
+    )
+  ) {
+    throw new Error(
+      "As temperaturas do caldo precisam subir: entrada, regeneradores e trocadores de calor.",
+    );
+  }
+  if (!(e.tempFluidoQuente > e.tempRegeneradores)) {
+    throw new Error(
+      "A vinhaça ou o condensado precisa estar mais quente que o caldo que sai dos regeneradores.",
+    );
+  }
+  if (!(tempVegetal > e.tempTrocador)) {
+    throw new Error(
+      `O vapor do 1º efeito sai a ${Math.round(tempVegetal)} ºC e não leva o caldo a ${e.tempTrocador} ºC. Aumente a pressão do vapor de escape ou diminua a temperatura do caldo.`,
+    );
+  }
+};
+
+// Condensado do vapor que sai de cada efeito. O do último vai para o
+// condensador barométrico, e o do escape volta para a caldeira.
+const vazaoCondensado = (evap) => {
+  const caldo = evap["Vazão de Caldo em Cada Efeito (kg/h)"]; // em t/h
+  return caldo[0] - caldo[caldo.length - 2];
+};
+
+// A tela de açúcar não pede os teores da destilaria: usa os do cenário base,
+// que quase não mudam a massa de vinhaça
+const vazaoVinhaca = (e, Extracao, fabrica) =>
+  simularDestilaria(
+    { etanolVinhaca: 0.058, etanolFlegmaca: 0.058, ...e },
+    Extracao,
+    fabrica,
+  ).ColunaAA1["Coluna AA1"]["S3 (ton/h)"];
+
 /**
  * Fábrica de açúcar: do caldo que sai da moenda até as sacas e o mel final.
  * Sem caldo (mix 0%), ela não roda, e o resultado vem vazio.
@@ -111,17 +157,6 @@ export function simularFabrica(e, Extracao) {
   const caldoFab = ext["Vazão de Caldo para a Fábrica (ton/h)"];
   const brixCaldo = ext["Brix do Caldo Misto (º)"];
   if (caldoFab <= 0) return {};
-
-  const Regeneradores = PrevLib.calcularAquecimento({
-    nome: "Aquecedor",
-    temp_entrada: e.temperaturaCaldo,
-    brix: brixCaldo,
-    vaz_entrada: caldoFab,
-  });
-  const tempRegeneradores = ultimo(
-    Regeneradores?.Aquecedor?.["Lista de Temperaturas (ºC)"],
-    e.temperaturaCaldo,
-  );
 
   const Sulfitacao = PrevLib.calcularSulfitacao(caldoFab);
 
@@ -134,21 +169,17 @@ export function simularFabrica(e, Extracao) {
     (Caleacao?.Caleacao?.["Vazão Caldo Saída (kg/h)"] || 0) / 1000;
   const brixCaleado = Caleacao?.Caleacao?.["Brix Saída (°Bx)"] || 0;
 
-  const TrocadorCalor = PrevLib.calcularAquecimento({
-    nome: "TrocadorCalor",
-    temp_entrada: tempRegeneradores,
-    brix: brixCaleado,
-    vaz_entrada: vazCaleado,
-  });
-  const tempTrocador = ultimo(
-    TrocadorCalor?.TrocadorCalor?.["Lista de Temperaturas (ºC)"],
-    tempRegeneradores,
+  // Os trocadores levam o caldo a `tempTrocador`, com vapor do 1º efeito
+  const pressaoEscape = e.pressaoVapor + 1; // manométrica → absoluta
+  const tempVegetal = PrevLib.temperaturaDoVapor(
+    pressaoEscape - QUEDA_PRESSAO_EFEITO,
   );
+  validarAquecimento(e, tempVegetal);
 
   const Flash = PrevLib.calcularBalaoFlash(
     vazCaleado,
     brixCaleado,
-    tempTrocador,
+    e.tempTrocador,
     TEMP_BALAO_FLASH,
   );
 
@@ -179,26 +210,57 @@ export function simularFabrica(e, Extracao) {
   );
   const peneira = PeneiraRotativa?.["Peneira Rotativa"];
 
-  const Evaporadores = PrevLib.calcularEvaporadores({
+  const dadosEvaporadores = {
     brix_inicial: peneira?.["Brix de Saída da Peneira Rotativa (º)"] || 0,
     vaz_caldo:
       peneira?.["Vazão de Caldo na Saída da Peneira Rotativa (ton/h)"] || 0,
     temp_inicial: TEMP_BALAO_FLASH,
-    press_vapor: e.pressaoVapor + 1, // manométrica → absoluta
+    press_vapor: pressaoEscape,
     listaEvap: e.listaEvaporadores ?? LISTA_EVAPORADORES,
     alvo_brix_final: [e.brixXarope - 1, e.brixXarope + 1],
     ...montarSistemaVapor(e.tiposVapor),
-  });
-  const evap = Evaporadores.Evaporadores;
+  };
+  // Primeiro sem a sangria: o xarope não depende dela
+  const semSangria =
+    PrevLib.calcularEvaporadores(dadosEvaporadores).Evaporadores;
 
   const Cozedores = PrevLib.calcularCozedores(
-    ultimo(evap["Vazão de Caldo em Cada Efeito (kg/h)"], 0),
-    evap["Brix Final (º)"],
+    ultimo(semSangria["Vazão de Caldo em Cada Efeito (kg/h)"], 0),
+    semSangria["Brix Final (º)"],
     e.polXarope,
     e.brixMel,
     e.purezaMel,
     ext["Disponibilidade Geral (h)"],
   );
+
+  const Regeneradores = PrevLib.calcularRegeneradores({
+    vaz_entrada: caldoFab,
+    brix: brixCaldo,
+    temp_entrada: e.temperaturaCaldo,
+    temp_alvo: e.tempRegeneradores,
+    num_equip: e.numRegeneradores,
+    vaz_quente:
+      e.fluidoRegeneradores === "condensado"
+        ? vazaoCondensado(semSangria)
+        : vazaoVinhaca(e, Extracao, { FiltroPrensa, Cozedores }),
+    temp_quente: e.tempFluidoQuente,
+  });
+  const tempRegeneradores = ultimo(
+    Regeneradores.Aquecedor["Lista de Temperaturas (ºC)"],
+  );
+
+  const TrocadorCalor = PrevLib.calcularTrocadores({
+    vaz_entrada: vazCaleado,
+    brix: brixCaleado,
+    temp_entrada: tempRegeneradores,
+    temp_alvo: e.tempTrocador,
+    temp_vapor: tempVegetal,
+  });
+
+  const Evaporadores = PrevLib.calcularEvaporadores({
+    ...dadosEvaporadores,
+    sangria: TrocadorCalor.TrocadorCalor["Consumo de vapor (t/h)"],
+  });
 
   return {
     Regeneradores,
@@ -214,7 +276,7 @@ export function simularFabrica(e, Extracao) {
     Cozedores,
     SistemaEvaporadores: Evaporadores.SistemaEvaporadores,
     tempRegeneradores,
-    tempTrocador,
+    tempTrocador: e.tempTrocador,
   };
 }
 
@@ -310,6 +372,24 @@ export function lerNumero(campo) {
   return valor;
 }
 
+/** Campos do aquecimento do caldo, iguais em todas as telas. */
+export const lerAquecimento = (dados) => ({
+  tempRegeneradores: lerNumero(dados.tempRegeneradores),
+  numRegeneradores: lerNumero(dados.numRegeneradores),
+  fluidoRegeneradores: dados.fluidoRegeneradores,
+  tempFluidoQuente: lerNumero(dados.tempFluidoQuente),
+  tempTrocador: lerNumero(dados.tempTrocador),
+});
+
+/** Valores com que as telas abrem o aquecimento do caldo. */
+export const AQUECIMENTO_PADRAO = {
+  tempRegeneradores: 50, // ºC (Rein, p. 253)
+  numRegeneradores: 4, // TCC, p. 93
+  fluidoRegeneradores: "vinhaca",
+  tempFluidoQuente: 85, // ºC (Rein, p. 253)
+  tempTrocador: 105, // ºC (Hugot, p. 513; Rein, p. 251)
+};
+
 /** Converte os campos das telas de açúcar, etanol e mix nas entradas acima. */
 export function lerFormulario(dados) {
   const n = (campo) => lerNumero(dados[campo]);
@@ -327,6 +407,7 @@ export function lerFormulario(dados) {
       ? { mix: n("mixFabrica") }
       : { vazCaldoFab: n("vazaoCaldoPrimario") }),
     temperaturaCaldo: n("temperaturaCaldoPrimario"),
+    ...lerAquecimento(dados),
     retencaoDecantador: n("retenDecant"),
     brixLodo: n("brixLodo"),
     polFiltrado: n("polFiltrado"),

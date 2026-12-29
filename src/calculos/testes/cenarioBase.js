@@ -1,5 +1,8 @@
+import { AQUECIMENTO_PADRAO } from "../simulacao.js";
+
 // Valores que as telas abrem preenchidas: o cenário base do TCC.
 export const FORMULARIO = {
+  ...AQUECIMENTO_PADRAO,
   toneladaCana: 15000,
   umidadeBagaço: 52.2,
   fibraCana: 12.29,
@@ -33,6 +36,7 @@ export const FORMULARIO = {
 };
 
 export const SAFRA_FIXOS = {
+  ...AQUECIMENTO_PADRAO,
   extracaoMoenda: 96,
   temperaturaCaldo: 27,
   pressaoVapor: 1.5,

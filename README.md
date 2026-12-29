@@ -62,7 +62,65 @@ Depois de mudar um cálculo, `npm run referencia` regrava esse arquivo com os re
 
 Toda mudança no sistema é registrada aqui, da mais nova para a mais antiga. O ponto de partida é a branch `v1.0`.
 
+### Mudanças com base em Rein e Hugot
+
+A marca 📖 mostra, em cada mudança abaixo, o que veio destes dois livros:
+
+- **Hugot:** E. Hugot, *Manual da Engenharia Açucareira*, volumes 1 e 2.
+- **Rein:** P. Rein, *Engenharia do Açúcar de Cana*.
+
+| Mudança | Hugot | Rein |
+|---|---|---|
+| Aquecimento do caldo e demanda de vapor | vol. 1, p. 505 a 514 | p. 250, 253 e 260 |
+| Calor latente do vapor | vol. 1, p. 504 e 512 | |
+| Massa do bagaço | vol. 2, p. 948 e 950 | p. 154 |
+| Extração da moenda e caldo diluído | vol. 1, p. 318 | p. 44, 45, 154, 155 e 838 |
+| Embebição em 250% da fibra | vol. 1, p. 272 | p. 154 |
+| Etanol na vinhaça e na flegmaça | | p. 841 |
+| Corrente intermediária da coluna B | | p. 841 |
+| Erros de cálculo: retenção do decantador | vol. 1, p. 496 | |
+| Erros de cálculo: vapor dos evaporadores | vol. 2, p. 555 | p. 318 |
+| Erros de cálculo: massa e volume do caldo | vol. 1, p. 513 | |
+
+### 29/12/2026: aquecimento do caldo e demanda de vapor
+
+📖 **Base nos livros:** Hugot (vol. 1, p. 505 a 514): área, coeficiente e vapor dos aquecedores, com sangria do múltiplo efeito. Rein (p. 253): regenerador líquido-líquido, com caldo de 30 a 50 °C e condensado de 85 a 40 °C. Rein (p. 250 e 260): caldo a 102 a 104 °C antes do balão flash, e no máximo 105 °C.
+
+**Resultados:** no cenário base, o vapor de escape passa de 80,3 para 90,7 t/h, porque o aquecimento do caldo agora entra na conta. O açúcar vai de 11.974 para 11.989 sacas por dia, e o etanol segue em 685 m³.
+
+- **Antes:** a temperatura do caldo saía da geometria fixa dos equipamentos. Os regeneradores levavam o caldo de 27 a 36 °C, os trocadores a 99 °C, e o balão flash não evaporava nada. O vapor dos trocadores não entrava em nenhum balanço, e a evaporação desviava uma sangria fixa, sem ligação com ele.
+- **Trocadores de calor** (`calcularTrocadores`): a temperatura de saída é digitada, com 105 °C de padrão. O programa calcula o vapor e a área para chegar nela, e quantos dos 8 trocadores do TCC (Tabela 6) entram em uso. O vapor vem do 1º efeito, na temperatura que a pressão de escape dá: 125 °C no cenário base.
+- **Regeneradores** (`calcularRegeneradores`): a vinhaça ou o condensado aquece o caldo, no lugar do vapor a 75 °C (melhoria sugerida no TCC, p. 93). São digitadas a temperatura de saída (50 °C), a quantidade (4) e a temperatura do fluido quente (85 °C). Se o fluido não tiver calor bastante, o caldo sai mais frio, a tela avisa e o vapor completa.
+- **Fluido disponível:** a vinhaça é a que a destilaria produz. O condensado é o do vapor dos efeitos, menos o último, que vai para o condensador barométrico.
+- **Sangria** (`calcularEvaporadores`): é o vapor que os trocadores pedem, tirado do 1º efeito. A água total evaporada é a mesma, e muda só onde ela evapora: o 1º efeito evapora mais, e os seguintes, menos. As sangrias fixas (100/350 no 1º efeito e 14/350 no 2º) saíram.
+- **Telas:** os cinco campos ficam em "Aquecimento do Caldo" (`CamposAquecimento.jsx`), nas telas de açúcar, etanol, mix e safra. A de açúcar ganhou os cartões do fluido quente, da área e da demanda de vapor.
+- **Avisos:** temperaturas que não sobem, fluido mais frio que o caldo e vapor que não chega à temperatura pedida.
+
+| Cenário base | Antes | Depois |
+|---|---|---|
+| Caldo na saída dos regeneradores | 36,3 °C | 50 °C |
+| Caldo na saída dos trocadores | 99 °C | 105 °C |
+| Vapor dos trocadores (t/h) | 39,3, fora do balanço | 35,5, dentro do balanço |
+| Água evaporada no balão flash (t/h) | 0 | 3,5 |
+| Vapor de escape (t/h) | 80,3 | 90,7 |
+| Açúcar (sacas/dia) | 11.974 | 11.989 |
+| Etanol (m³/dia) | 684,8 | 684,5 |
+| Safra de 2 milhões de t, média de 20 sorteios: vapor VE (t) | 252.434 | 284.134 |
+
+**Quanto o regenerador economiza:** sem ele (27 °C na saída), os trocadores pediriam 50,4 t/h, e o vapor de escape seria 101,8 t/h.
+
+**Limites conhecidos:**
+
+- O caldo da destilaria não passa pelo aquecimento. O caminho dele será revisto depois.
+- Os quatro regeneradores precisariam de 75 m² cada, e os da Tabela 6 têm 26 m². A tela mostra a área necessária.
+- O coeficiente do regenerador (1 kW/m²K) vale para velocidade acima de 1,5 m/s (Rein, p. 253). No cenário base ela é de 0,96 m/s.
+- Com muito caldo indo para a fábrica, falta vinhaça: com mix de 100%, o caldo sai dos regeneradores a 34 °C.
+
+Dezenove testes novos conferem a área com o exemplo de Hugot, o balanço de calor do regenerador, a sangria e os avisos.
+
 ### 29/12/2026: calor latente do vapor
+
+📖 **Base nos livros:** Hugot (vol. 1, p. 504 e 512).
 
 **Resultados:** o vapor dos trocadores de calor passa de 35,5 para 39,3 t/h, 11% a mais. Ele só aparecia nos detalhes, então açúcar e etanol não mudam. A parte seguinte do aquecimento o leva para o balanço.
 
@@ -72,6 +130,8 @@ Toda mudança no sistema é registrada aqui, da mais nova para a mais antiga. O 
 Três testes novos, um deles com o aquecedor de Hugot: 6,5 t/h de vapor levam 100 t/h de caldo de 30 a 67 °C.
 
 ### 29/12/2026: massa do bagaço
+
+📖 **Base nos livros:** Hugot (vol. 2, p. 948 e 950) e Rein (p. 154).
 
 **Resultados:** no cenário base, o bagaço passa de 147,15 para 168,26 t/h, e a sobra depois das duas caldeiras, de 25,10 para 46,21 t/h. O vapor de escape cai de 85,4 para 80,3 t/h, porque sai mais água no bagaço e menos no caldo. Açúcar e etanol quase não mudam.
 
@@ -106,6 +166,8 @@ Três testes novos, um deles com o aquecedor de Hugot: 6,5 t/h de vapor levam 10
 Nove testes novos conferem a massa do bagaço, a faixa de Hugot, a sobra das caldeiras e os avisos. Em 1.600 casos sorteados, com a mesma massa de bagaço, todos os resultados saem iguais aos de antes.
 
 ### 28/12/2026: extração da moenda e caldo diluído pela embebição
+
+📖 **Base nos livros:** Rein (p. 44, 45, 154, 155 e 838) e Hugot (vol. 1, p. 318).
 
 **Resultados:** no cenário base, o açúcar passa de 16.184 para 11.934 sacas por dia, e o etanol, de 895 para 686 m³. A diferença era produção que a cana não tinha. O vapor de escape sobe de 64,1 para 85,4 t/h, porque há mais água para evaporar.
 
@@ -152,6 +214,8 @@ Dez testes novos conferem os dois exemplos de Rein, a diluição, os avisos e o 
 
 ### 28/12/2026: embebição em 250% da fibra
 
+📖 **Base nos livros:** Hugot (vol. 1, p. 272) e Rein (p. 154).
+
 **Resultados:** o cenário base passou de 13.716 para 16.184 sacas e de 758 para 895 m³ de etanol por dia. Esse ganho não existe em uma usina e foi corrigido na mudança acima.
 
 - **Mudança:** `embebi_fibra` passa de 117,17% para 250%. No cenário base são 192 t/h de água, em vez de 90. Hugot (p. 272) mostra 150% e 292% em usinas de Java e do Havaí, e o exemplo de Rein (p. 154) usa 280%.
@@ -187,6 +251,8 @@ Dez testes novos conferem os dois exemplos de Rein, a diluição, os avisos e o 
 Cinco testes novos conferem os 90 t/h do cenário base, a produção por tonelada em 500, 5.000 e 30.000 t por dia e o aviso de moagem zero.
 
 ### 28/12/2026: destilação, etanol na vinhaça e na flegmaça
+
+📖 **Base nos livros:** Rein (p. 841).
 
 **Resultados:** só o etanol muda. No cenário base, passa de 672 para 758 m³ por dia. A eficiência da destilaria agora é calculada, e com os valores que a tela abre ela é de 99%.
 
@@ -243,6 +309,8 @@ Dez testes novos conferem a eficiência, os avisos e o efeito dos dois campos na
 Quatro testes novos, em mix de 0%, 5%, 52% e 100%, conferem que o etanol que sai de uma coluna é o que entra na outra, e que a soma das saídas é o etanol do vinho.
 
 ### 28/12/2026: destilação, corrente intermediária da coluna B
+
+📖 **Base nos livros:** Rein (p. 841).
 
 **Resultados:** o etanol muda. No cenário base, passa de 546 para 578 m³ por dia. O açúcar e o vapor não mudam. A destilação está sendo revista por partes, e esta é a primeira.
 
@@ -308,7 +376,7 @@ Cada item traz o motivo, a correção e o antes e depois só daquela mudança. A
 
 - **Erro:** as duas telas usavam 0,17 fixo, mas `calcularDecantador` recebe a retenção em % e divide por 100. Só 0,17% do caldo virava lodo, em vez de 17%. A tela de mix também ignorava o valor digitado em "Retenção do Decantador".
 - **Correção:** a tela de mix usa o valor do formulário (`oscilacaoMix.js`), e a safra usa 17 (`safra.js`).
-- **Base:** TCC, equação 31 (p. 51) e Tabela 12 (p. 79). Hugot (*Manual da Engenharia Açucareira*, vol. 1, p. 496) cita cerca de 10% de lodo no clarificador primário e 25% no secundário.
+- 📖 **Base:** TCC, equação 31 (p. 51) e Tabela 12 (p. 79). Hugot (*Manual da Engenharia Açucareira*, vol. 1, p. 496) cita cerca de 10% de lodo no clarificador primário e 25% no secundário.
 
 | Resultado | Antes | Depois |
 |---|---|---|
@@ -327,7 +395,7 @@ Em `simulacao.js`, duas constantes do filtro prensa ganharam o nome que têm na 
 
 - **Erro:** as telas de mix e de safra escondiam o problema e mostravam zero ou um número sem sentido. Acontecia com todos os evaporadores parados, com vapor que não vem de um evaporador anterior (o próprio vapor, por exemplo) e com campo vazio. Nas telas de açúcar e de etanol, o vapor impossível aparecia como "Maximum call stack size exceeded".
 - **Correção:** `montarSistemaVapor`, em `simulacao.js`, confere a sequência de vapor e diz quais são as opções. `lerFormulario` recusa campo vazio. Saíram os `try/catch` de `oscilacaoMix.js` e `safra.js` que transformavam o erro em zero, e o aviso aparece nas quatro telas.
-- **Base:** no múltiplo efeito, o vapor de um corpo aquece o seguinte (Hugot, vol. 2, p. 555; Rein, *Engenharia do Açúcar de Cana*, p. 318; TCC, equação 38, p. 55).
+- 📖 **Base:** no múltiplo efeito, o vapor de um corpo aquece o seguinte (Hugot, vol. 2, p. 555; Rein, *Engenharia do Açúcar de Cana*, p. 318; TCC, equação 38, p. 55).
 
 | Tela de mix, em 52% | Antes | Depois |
 |---|---|---|
@@ -399,7 +467,7 @@ Com isso, as telas de açúcar, de etanol e de mix abrem com os mesmos dados.
 
 - **Erro:** a passagem de t/h para m³/h multiplicava pela massa específica em vez de dividir. Os 567,85 t/h de caldo da moenda apareciam como 607 m³/h, e são 531. Esse volume entrava na fábrica como se fosse massa. O mel final também saía multiplicado pela massa específica.
 - **Correção:** em `PrevAcucarLib.js`, `calcularMoenda` divide e devolve também o caldo para a fábrica em t/h, que é o valor usado em `simularFabrica`; `calcularCozedores` devolve o mel em t/h.
-- **Base:** massa específica do caldo (TCC, equação 16, p. 48) e mel final em massa (equação 67, p. 60). Hugot (vol. 1, p. 513) faz a mesma passagem: 100.000 kg/h ÷ 1,05 = 95.240 l/h.
+- 📖 **Base:** massa específica do caldo (TCC, equação 16, p. 48) e mel final em massa (equação 67, p. 60). Hugot (vol. 1, p. 513) faz a mesma passagem: 100.000 kg/h ÷ 1,05 = 95.240 l/h.
 - **Conferência:** antes, saía no açúcar e no mosto 15% mais sacarose do que entrava no caldo (92,56 contra 80,69 t/h). Depois, saem 80,60 t/h.
 
 | Resultado | Antes | Depois |
