@@ -5,6 +5,16 @@ import {
   simularFabrica,
 } from "./simulacao.js";
 
+/** A usina com o mix de 0% a 100%, de 5 em 5. */
+export const simularOscilacao = (dados) =>
+  Array.from({ length: 21 }, (_, i) => simularPontoMix(dados, i * 5));
+
+/** Receita de cada ponto, em R$ por dia. Sem os dois preços, null. */
+export function calcularReceitas(pontos, precoSaca, precoEtanol) {
+  if (!(precoSaca > 0 && precoEtanol > 0)) return null;
+  return pontos.map((p) => p.sacas * precoSaca + p.alcool * precoEtanol);
+}
+
 /** Produção para um valor de mix (% do caldo que vai para a fábrica). */
 export function simularPontoMix(dados, mix) {
   const entradas = lerFormulario({

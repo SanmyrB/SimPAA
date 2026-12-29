@@ -128,6 +128,17 @@ export const GRUPOS = [
   caldeira(4),
 ];
 
+// A Oscilação de Mix varia o mix sozinha e não calcula as caldeiras, nem a cinza
+export const GRUPOS_DO_MIX = GRUPOS.filter(
+  ({ id }) => !["mix", "cald3", "cald4"].includes(id),
+).map((grupo) =>
+  grupo.id === "cana"
+    ? { ...grupo, colunas: 4, campos: grupo.campos.filter(([c]) => c !== "cinzaBagaco") }
+    : grupo.id === "disponibilidade"
+      ? { ...grupo, metade: false } // sem o mix, fica sozinha na linha
+      : grupo,
+);
+
 /** Campos de um grupo que valem para esses dados. */
 export const camposAtivos = (grupo, dados) =>
   grupo.id === "mix"
@@ -135,8 +146,8 @@ export const camposAtivos = (grupo, dados) =>
     : grupo.campos;
 
 /** Para o primeiro campo vazio ou fora do limite. O erro leva o nome dele em `campo`. */
-export function conferir(dados) {
-  for (const grupo of GRUPOS) {
+export function conferir(dados, grupos = GRUPOS) {
+  for (const grupo of grupos) {
     for (const [campo, nome, unidade] of camposAtivos(grupo, dados)) {
       const valor = parseFloat(dados[campo]);
       const rotulo = `${nome} (${grupo.nome.toLowerCase()})`;
@@ -151,8 +162,8 @@ export function conferir(dados) {
 }
 
 /** Dados de entrada por grupo: [grupo, [[nome, valor, unidade], ...]] */
-export const listarEntradas = (dados) =>
-  GRUPOS.map((grupo) => {
+export const listarEntradas = (dados, grupos = GRUPOS) =>
+  grupos.map((grupo) => {
     const linhas = camposAtivos(grupo, dados).map(([campo, nome, unidade]) => [
       nome,
       parseFloat(dados[campo]),

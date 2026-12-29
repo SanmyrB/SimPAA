@@ -29,11 +29,13 @@ const Escolha = ({ nome, opcoes, ...props }) => (
 );
 
 /**
- * Dados de entrada da usina inteira. `aoCalcular` recebe os dados e lança um
+ * Dados de entrada da usina, ou só dos `grupos` pedidos. `aoCalcular` recebe os dados e lança um
  * erro se eles não servem; com `campo` no erro, o cursor vai para ele.
  */
 export default function FormularioDaUsina({
   dados,
+  grupos = GRUPOS,
+  botao = "Calcular produção",
   aberto,
   calculada,
   aoMudar,
@@ -96,7 +98,7 @@ export default function FormularioDaUsina({
       </button>
       {aberto && (
         <form id={id} className="formulario" noValidate onSubmit={enviar}>
-          {GRUPOS.map((grupo) => (
+          {grupos.map((grupo) => (
             <fieldset key={grupo.id} className={grupo.metade ? "metade" : ""}>
               <legend>{grupo.nome}</legend>
               <div className="campos" style={{ "--colunas": grupo.colunas }}>
@@ -156,7 +158,7 @@ export default function FormularioDaUsina({
                 Cancelar
               </button>
             )}
-            <button className="acao">Calcular produção</button>
+            <button className="acao">{botao}</button>
           </footer>
         </form>
       )}

@@ -1,7 +1,7 @@
 // O que vai para o Excel e para o JSON: a simulação inteira.
 import { EVAPORADORES_NOMES } from "../calculos/simulacao.js";
 import { EQUIPAMENTOS, INDICES, RESUMO } from "./equipamentos.js";
-import { listarEntradas } from "./formulario.js";
+import { GRUPOS_DO_MIX, listarEntradas } from "./formulario.js";
 import { listarValores } from "./valores.js";
 
 const ler = (itens, r) =>
@@ -10,6 +10,14 @@ const ler = (itens, r) =>
     valor(r),
     typeof unidade === "function" ? unidade(r) : unidade,
   ]);
+
+const abaDeEntradas = (dados, grupos) => [
+  "Entradas",
+  [
+    ["Grupo", "Dado", "Valor", "Unidade"],
+    ...listarEntradas(dados, grupos).flatMap(([grupo, l]) => l.map((x) => [grupo, ...x])),
+  ],
+];
 
 /** Evaporadores efeito por efeito: [títulos, linhas] */
 function efeitos({ evaporadores: e, sistemaVapor: s }) {
@@ -60,13 +68,7 @@ export function abasDaUsina(dados, r) {
   const [titulos, linhas] = efeitos(r);
   return [
     ["Resumo", [["Resultado", "Valor", "Unidade"], ...ler([...RESUMO, ...INDICES], r)]],
-    [
-      "Entradas",
-      [
-        ["Grupo", "Dado", "Valor", "Unidade"],
-        ...listarEntradas(dados).flatMap(([grupo, l]) => l.map((x) => [grupo, ...x])),
-      ],
-    ],
+    abaDeEntradas(dados),
     ["Resultados", [["Equipamento", "Resultado", "Valor", "Unidade"], ...equipamentos]],
     ["Evaporadores", [titulos, ...linhas]],
     ["Todos os valores", [["Equipamento", "Valor calculado", "Etapa", "Valor"], ...valores]],
@@ -81,15 +83,22 @@ const emObjeto = (linhas) =>
     ]),
   );
 
+const entradasEmObjeto = (dados, grupos) =>
+  Object.fromEntries(
+    listarEntradas(dados, grupos).map(([grupo, l]) => [grupo, emObjeto(l)]),
+  );
+
+const capa = (simulacao) => ({
+  sistema: "SimPAA - Simulador de Produção de Açúcar e Álcool",
+  simulacao,
+  geradoEm: new Date().toISOString(),
+});
+
 export function objetoDaUsina(dados, r) {
   const [titulos, linhas] = efeitos(r);
   return {
-    sistema: "SimPAA - Simulador de Produção de Açúcar e Álcool",
-    simulacao: "Usina completa",
-    geradoEm: new Date().toISOString(),
-    entradas: Object.fromEntries(
-      listarEntradas(dados).map(([grupo, l]) => [grupo, emObjeto(l)]),
-    ),
+    ...capa("Usina completa"),
+    entradas: entradasEmObjeto(dados),
     totais: emObjeto(ler(RESUMO, r)),
     indices: emObjeto(ler(INDICES, r)),
     resultados: Object.fromEntries(
@@ -101,5 +110,39 @@ export function objetoDaUsina(dados, r) {
     todosOsValores: Object.fromEntries(
       EQUIPAMENTOS.map((q) => [q.nome, Object.fromEntries(listarValores(q.tudo?.(r)))]),
     ),
+  };
+}
+
+// ---------- Oscilação de Mix ----------
+const tabelaDoMix = (pontos, receitas) => [
+  [
+    "Mix para o açúcar (%)",
+    "Açúcar (sacas/dia)",
+    "Etanol (m³/dia)",
+    "Mel final (t/h)",
+    "Vapor VE (t/h)",
+    ...(receitas ? ["Receita (R$/dia)"] : []),
+  ],
+  ...pontos.map((p, i) => [
+    p.mix,
+    p.sacas,
+    p.alcool,
+    p.melFinal,
+    p.vaporVE,
+    ...(receitas ? [receitas[i]] : []),
+  ]),
+];
+
+export const abasDoMix = (dados, pontos, receitas) => [
+  ["Mix", tabelaDoMix(pontos, receitas)],
+  abaDeEntradas(dados, GRUPOS_DO_MIX),
+];
+
+export function objetoDoMix(dados, pontos, receitas) {
+  const [titulos, ...linhas] = tabelaDoMix(pontos, receitas);
+  return {
+    ...capa("Oscilação de Mix"),
+    entradas: entradasEmObjeto(dados, GRUPOS_DO_MIX),
+    pontos: linhas.map((l) => Object.fromEntries(titulos.map((t, i) => [t, l[i]]))),
   };
 }

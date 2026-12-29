@@ -21,7 +21,7 @@ const Simulacao = lazy(() => import("../pages/Simulacao"));
 const PrevAcucar = lazy(() => import("../pages/PrevAcucar"));
 const PrevVap = lazy(() => import("../pages/prevVap"));
 const PrevDest = lazy(() => import("../pages/prevDest"));
-const OscilMix = lazy(() => import("../pages/oscilMix"));
+const OscilMix = lazy(() => import("../pages/Mix"));
 const PlanSafra = lazy(() => import("../pages/planSafra"));
 
 // Tudo que fica em /home: só abre com a sessão completa e o perfil lido.

@@ -87,6 +87,24 @@ A marca 📖 mostra, em cada mudança abaixo, o que veio destes dois livros:
 | Erros de cálculo: vapor dos evaporadores | vol. 2, p. 555 | p. 318 |
 | Erros de cálculo: massa e volume do caldo | vol. 1, p. 513 | |
 
+### 29/12/2026: Oscilação de Mix no visual novo, com receita e exportação
+
+**Resultado:** a tela mantém os cinco gráficos e a tabela com mapa de calor, e ganha a escolha de um mix, a receita e a exportação. As fórmulas não mudam: em cada mix, açúcar, etanol e vapor são os mesmos da Simulação da Usina.
+
+| | Antes | Agora |
+|---|---|---|
+| Tabela, coluna do açúcar | dizia "↓ melhor", mas a cor tratava mais açúcar como melhor | "↑ melhor", igual à cor |
+| Gráficos (`GraficosDoMix.jsx`) | altura dependia da largura da tela | dois por linha, na mesma altura, com o mix escolhido em destaque |
+| Um mix específico | procurar a linha na tabela | uma régua mostra os números dele e o marca nos gráficos e na tabela |
+| Dados de entrada | digitados de novo | podem vir da Simulação da Usina, e continuam ao trocar de tela |
+| Campo vazio ou fora do limite | "Há um campo vazio nos dados de entrada", ou a conta seguia | a mensagem diz qual é, e o cursor vai para ele |
+| Exportar | não havia | Excel e JSON, com os 21 pontos e os dados de entrada |
+
+- **Troca de tela** (`Home.jsx`): cada tela abre no começo. Antes, ficava na rolagem da anterior.
+- **Receita por mix** (`calcularReceitas`): com os preços da saca e do etanol, mostra a receita por dia de cada mix e o que rende mais. Não entram custos.
+- **Peças divididas com a Simulação da Usina:** o formulário (`FormularioDaUsina.jsx`) e a exportação (`Exportar.jsx`) são os mesmos.
+- **Testes** (`telaMix.test.js`): os 21 pontos contra a Simulação da Usina, a receita e a exportação.
+
 ### 29/12/2026: Simulação da Usina, uma tela só para açúcar, álcool e vapor
 
 **Resultado:** um formulário calcula a usina inteira, e o resultado sai em Excel ou JSON. As fórmulas não mudam: no cenário base, os números são os mesmos das três telas de antes.

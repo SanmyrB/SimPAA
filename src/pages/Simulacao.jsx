@@ -2,11 +2,12 @@ import { useMemo, useRef, useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import { simularUsina } from "../calculos/usina";
 import CartoesDeEquipamentos from "../components/CartoesDeEquipamentos";
-import ExportarUsina from "../components/ExportarUsina";
+import Exportar from "../components/Exportar";
 import FormularioDaUsina from "../components/FormularioDaUsina";
 import Medidas from "../components/Medidas";
 import Sensibilidade from "../components/Sensibilidade";
 import { buscarEquipamentos, INDICES, PARTES, RESUMO } from "../usina/equipamentos";
+import { abasDaUsina, objetoDaUsina } from "../usina/exportar";
 import { conferir } from "../usina/formulario";
 
 const Simulacao = () => {
@@ -103,7 +104,12 @@ const Simulacao = () => {
             )}
           </div>
 
-          <ExportarUsina dados={dados} resultado={resultado} />
+          <Exportar
+            nome="usina"
+            texto="Vai a simulação inteira: dados de entrada, resultados, evaporadores efeito por efeito, índices e todos os valores calculados."
+            criarAbas={() => abasDaUsina(dados, resultado)}
+            criarObjeto={() => objetoDaUsina(dados, resultado)}
+          />
         </section>
       )}
     </div>

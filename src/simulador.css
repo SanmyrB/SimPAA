@@ -169,6 +169,22 @@
   .equip { scroll-margin-top: 1rem; }
   .indices .medidas { margin-top: 1rem; }
   .tela.alta { height: 360px; }
+  .regua input { display: block; width: 100%; margin: 1rem 0; accent-color: var(--color-azul); cursor: pointer; }
+  .graficos.soltos { margin-top: 0; }
+  .soltos .grafico, .grafico.folha { padding: 1.1rem; background: #fff; border: 1px solid var(--color-linha); border-radius: 8px; }
+  .precos { display: grid; grid-template-columns: repeat(2, minmax(0, 260px)); gap: 1rem; margin: 1rem 0; }
+  .precos .caixa i { right: 0.6rem; }
+  .tabela { overflow-x: auto; padding: 0; }
+  .tabela table { width: 100%; border-collapse: collapse; font-size: 0.92rem; font-variant-numeric: tabular-nums; }
+  .tabela thead { background: #374151; color: #fff; }
+  .tabela th, .tabela td { padding: 0.5rem 0.9rem; text-align: right; white-space: nowrap; }
+  .tabela th:first-child { text-align: left; }
+  .tabela thead th { vertical-align: top; font-weight: 600; }
+  .tabela small { display: block; font-weight: 400; }
+  .tabela tbody tr { border-top: 1px solid var(--color-cinza); }
+  .tabela .visto th { background: var(--color-laranja); }
+  .legenda { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding: 0.8rem 0.9rem; font-size: 0.84rem; }
+  .legenda i { padding: 0.2rem 0.7rem; border-radius: 4px; font-style: normal; }
   .exportar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.4rem; margin-top: 1.25rem; }
   .exportar .apoio { margin-top: 0.5rem; }
 
@@ -270,6 +286,7 @@
   .simulador .campos { --colunas: 2 !important; }
   .simulador .vapores .campos { --colunas: 3 !important; }
   .simulador .exportar { grid-template-columns: minmax(0, 1fr); }
+  .simulador .precos { grid-template-columns: 1fr 1fr; }
   .simulador .equip > header { align-items: start; }
   .simulador .equip > header svg { width: 84px; height: 62px; }
   .simulador .rede ol { width: 700px; }

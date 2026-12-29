@@ -6,3 +6,11 @@ export const numero = (valor, casas = 2) =>
         maximumFractionDigits: casas,
       })
     : "N/A";
+
+/** Dinheiro, sem centavos: R$ 1.234 */
+export const reais = (valor) =>
+  valor.toLocaleString("pt-BR", {
+    style: "currency",
+    currency: "BRL",
+    maximumFractionDigits: 0,
+  });
