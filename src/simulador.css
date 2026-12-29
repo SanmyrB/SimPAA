@@ -427,6 +427,28 @@
   .pe { display: block; padding: 1rem; background: #fff; border-top: 1px solid var(--color-linha); }
   .simulador > .topo:first-child { padding-right: 0; }
   .simulador .sorteados dl { grid-template-columns: 1fr 1fr; }
+  /* Início: a usina em pé, o equipamento escolhido e os dados recolhidos */
+  .simulador.inicio .acoes { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+  .simulador.inicio .acoes .acao { display: grid; place-items: center; padding-inline: 0.5rem; font-size: 0.875rem; text-align: center; }
+  .simulador .painel { overflow: clip; } /* com hidden, a faixa não acompanharia a tela */
+  .simulador .em-pe { min-width: 0; padding: 0.5rem 0 0; }
+  .simulador .em-pe .nome { font-size: 17px; }
+  .simulador .em-pe .valor { font-size: 13px; }
+  .simulador .em-pe .cano { stroke-width: 5; }
+  .simulador .em-pe .cano.fino { stroke-width: 3; }
+  .simulador .em-pe .corre .cano { stroke-width: 1.8; }
+  .simulador .fluxos { padding: 0.25rem 1rem 0.5rem; }
+  .simulador .escolhido { position: sticky; z-index: 2; bottom: var(--barra); display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; width: 100%; min-height: 52px; padding: 0 1rem; background: var(--color-laranja); color: var(--color-azul-fundo); font-size: 0.9375rem; line-height: 1.3; text-align: left; cursor: pointer; }
+  .simulador .escolhido:focus-visible { outline-color: #fff; outline-offset: -4px; }
+  .simulador .escolhido b { display: block; font: 700 1.125rem/1.1 var(--font-titulo); }
+  .simulador .escolhido span:last-child { display: flex; flex: none; align-items: center; gap: 0.25rem; font-weight: 600; }
+  .simulador details.sorteados { padding-block: 0; }
+  .simulador .sorteados summary { display: flex; justify-content: space-between; align-items: center; min-height: 56px; color: var(--color-azul); list-style: none; cursor: pointer; }
+  .simulador .sorteados summary::-webkit-details-marker { display: none; }
+  .simulador .sorteados[open] summary svg { transform: rotate(180deg); }
+  .simulador .sorteados summary + dl { margin-top: 0; }
+  .simulador .sorteados > .acao { margin: 1rem 0 1.25rem; }
+  .simulador.inicio .cartoes { scroll-margin-top: 1rem; }
   .simulador .medidas { --colunas: 2 !important; }
   .simulador .medidas:not(.resumo) > :last-child:nth-child(odd) { grid-column: 1 / -1; }
   .simulador .alternar { grid-column: 1 / -1; }

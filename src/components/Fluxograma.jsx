@@ -1,11 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
-import { CANOS, CHAO, DESENHOS, PECAS } from "../usina/desenhos";
+import { useCelular } from "../hooks/useCelular";
+import { DESENHOS, PECAS } from "../usina/desenhos";
 import { PECAS_DA_USINA } from "../usina/equipamentos";
+import { DEITADO, EM_PE } from "../usina/fluxograma";
 
-/** A usina desenhada, com o número de cada equipamento. Clicar numa peça a escolhe. */
+/** A usina desenhada, com o número de cada equipamento. Tocar numa peça a escolhe. */
 export default function Fluxograma({ resultado, escolhida, aoEscolher }) {
   const caixa = useRef(null);
+  const celular = useCelular();
+  const arranjo = celular ? EM_PE : DEITADO;
   const [parado, setParado] = useState(false);
   const [longe, setLonge] = useState(false);
 
@@ -26,20 +30,17 @@ export default function Fluxograma({ resultado, escolhida, aoEscolher }) {
     <div ref={caixa} className={parado || longe ? "parado" : undefined}>
       <div className="rola">
         <svg
-          className="usina"
-          viewBox="0 66 1340 600"
+          className={celular ? "usina em-pe" : "usina"}
+          viewBox={arranjo.viewBox}
           role="group"
           aria-label="Fluxo da usina"
         >
-          <g dangerouslySetInnerHTML={{ __html: CHAO + CANOS }} />
-          <g className="corre" dangerouslySetInnerHTML={{ __html: CANOS }} />
-          <g
-            transform="translate(14 250)"
-            dangerouslySetInnerHTML={{ __html: DESENHOS.cana }}
-          />
-          {Object.entries(PECAS).map(([id, p]) => {
-            const [x, y, largura, altura] = p.caixa;
-            const meio = x + largura / 2;
+          <g dangerouslySetInnerHTML={{ __html: arranjo.chao + arranjo.canos }} />
+          <g className="corre" dangerouslySetInnerHTML={{ __html: arranjo.canos }} />
+          <g transform={arranjo.cana} dangerouslySetInnerHTML={{ __html: DESENHOS.cana }} />
+          {arranjo.pecas.map(({ id, lugar, meio, nomeEm, valorEm, alvo }) => {
+            const { nome, peca = id } = PECAS[id];
+            const [x, y, width, height] = alvo;
             const valor = PECAS_DA_USINA[id].valor(resultado);
             return (
               <g
@@ -47,20 +48,17 @@ export default function Fluxograma({ resultado, escolhida, aoEscolher }) {
                 className="peca"
                 role="button"
                 tabIndex={0}
-                aria-label={`${p.nome}: ${valor}`}
+                aria-label={`${nome}: ${valor}`}
                 aria-pressed={id === escolhida}
                 onClick={() => aoEscolher(id)}
                 onKeyDown={(e) => teclar(e, id)}
               >
-                <rect className="alvo" x={x} y={y} width={largura} height={altura + 44} rx="8" />
-                <g
-                  transform={`translate(${p.x} ${p.y})`}
-                  dangerouslySetInnerHTML={{ __html: DESENHOS[p.peca ?? id] }}
-                />
-                <text className="nome" x={meio} y={p.y + 23} textAnchor="middle">
-                  {p.nome}
+                <rect className="alvo" x={x} y={y} width={width} height={height} rx="8" />
+                <g transform={lugar} dangerouslySetInnerHTML={{ __html: DESENHOS[peca] }} />
+                <text className="nome" x={meio} y={nomeEm} textAnchor="middle">
+                  {nome}
                 </text>
-                <text className="valor" x={meio} y={p.y + 43} textAnchor="middle">
+                <text className="valor" x={meio} y={valorEm} textAnchor="middle">
                   {valor}
                 </text>
               </g>

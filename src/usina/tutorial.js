@@ -31,7 +31,7 @@ export const TUTORIAL = {
     [
       ".sorteados",
       "Uma usina de exemplo",
-      "A cada visita, o sistema sorteia os dados de uma usina e faz as contas. O botão leva estes dados para a simulação.",
+      "A cada visita, o sistema sorteia os dados de uma usina e faz as contas. Com um botão, estes dados vão para a simulação.",
     ],
     [
       ".painel",

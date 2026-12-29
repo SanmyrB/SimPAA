@@ -101,6 +101,14 @@ A marca 📖 mostra, em cada mudança abaixo, o que veio destes dois livros:
 | Erros de cálculo: vapor dos evaporadores | vol. 2, p. 555 | p. 318 |
 | Erros de cálculo: massa e volume do caldo | vol. 1, p. 513 | |
 
+### 29/12/2026: Fluxograma em pé no celular
+
+**Resultado:** a usina aparece inteira na largura do celular. Antes só se via cerca de um terço dela, abaixo de 14 dados sorteados. No computador nada muda, e nenhum cálculo muda.
+
+- **Desenho** (`usina/fluxograma.js`, `Fluxograma.jsx`): a cana desce e se divide em açúcar, à esquerda, e etanol, à direita. As peças, os números e as ligações são os mesmos do computador, e um teste confere isso.
+- **Equipamento escolhido** (`Inicio.jsx`): uma faixa acompanha a tela com o nome e o número dele, e "Ver detalhes" leva aos resultados. Sem ela, tocar numa peça parecia não fazer nada, porque os detalhes ficam mais abaixo.
+- **Dados sorteados:** ficam depois do desenho, num quadro que abre e fecha.
+
 ### 29/12/2026: SimPAA no celular
 
 **Resultado:** as telas ficam sempre à mão e os formulários ficam curtos. No computador quase nada muda, e nenhum cálculo muda. Medido em 390 × 844:
@@ -121,7 +129,7 @@ A marca 📖 mostra, em cada mudança abaixo, o que veio destes dois livros:
 
 - **Testes** (`vite.config.js`): mais tempo para os demorados. Com o computador ocupado, eles paravam por tempo, sem haver erro.
 
-Falta para o celular: fluxograma na vertical, telas de equipamento mais curtas, régua do Mix fixa e primeira coluna presa nas tabelas.
+Falta para o celular: telas de equipamento mais curtas, régua do Mix fixa e primeira coluna presa nas tabelas.
 
 ### 29/12/2026: Limites do modelo na tela e proteção contra tela em branco
 
