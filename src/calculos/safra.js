@@ -1,4 +1,8 @@
-import { calEntalpiasVapor, calVaporEletricidade } from "./PrevVapLib.js";
+import {
+  calEficienciaCaldeira,
+  calEntalpiasVapor,
+  calVaporEletricidade,
+} from "./PrevVapLib.js";
 import {
   lerAquecimento,
   lerNumero,
@@ -27,6 +31,11 @@ export const CALDEIRAS_PADRAO = {
   pressaoVaporCal2: 42,
   tempSupCal2: 400,
   tempAguaAlim: 105,
+  tempGasesCal1: 250, // ºC, na chaminé
+  excessoArCal1: 40, // %
+  tempGasesCal2: 180,
+  excessoArCal2: 30,
+  cinzaBagaco: 2, // % (Rein, p. 710)
 };
 const RETENCAO_DECANTADOR = 17; // % do caldo que sai como lodo (TCC, eq. 31)
 
@@ -144,11 +153,20 @@ function simularDia(fixos, p, tch) {
     fabrica,
   );
 
+  const bagaco = {
+    umidade_pct: p.umidadeBagaco,
+    cinzas_pct: lerNumero(fixos.cinzaBagaco),
+    brix_pct: Extracao.Extração["Brix do Bagaço (%)"],
+  };
   const vaporCaldeira = (caldeira, vazBagaco) =>
     calVaporEletricidade({
-      umidade_pct: p.umidadeBagaco,
+      ...bagaco,
       vazBagaco,
-      efiCaldeira: lerNumero(fixos.efiCaldeira),
+      efiCaldeira: calEficienciaCaldeira({
+        ...bagaco,
+        T_gases_C: lerNumero(fixos[`tempGasesCal${caldeira}`]),
+        excesso_ar_pct: lerNumero(fixos[`excessoArCal${caldeira}`]),
+      }).efiCaldeira_pct,
       DELTA_H_MJ_KG: energiaDoVapor(fixos, caldeira),
     }).Caldeira.vazaoVapor_kg_s * 3.6; // kg/s → ton/h
 

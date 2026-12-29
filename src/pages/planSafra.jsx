@@ -72,12 +72,16 @@ const GraficoBarra = ({ titulo, labels, datasets, unidade }) => {
 };
 
 const CAMPOS_CALDEIRAS = [
-  ["efiCaldeira", "Eficiência das Caldeiras (%)"],
   ["pressaoVaporCal1", "Pressão do Vapor da Caldeira 1 (bar)"],
   ["tempSupCal1", "Temperatura do Vapor da Caldeira 1 (ºC)"],
   ["pressaoVaporCal2", "Pressão do Vapor da Caldeira 2 (bar)"],
   ["tempSupCal2", "Temperatura do Vapor da Caldeira 2 (ºC)"],
   ["tempAguaAlim", "Temperatura da Água de Alimentação (ºC)"],
+  ["tempGasesCal1", "Temperatura dos Gases da Caldeira 1 (ºC)"],
+  ["excessoArCal1", "Excesso de Ar da Caldeira 1 (%)"],
+  ["tempGasesCal2", "Temperatura dos Gases da Caldeira 2 (ºC)"],
+  ["excessoArCal2", "Excesso de Ar da Caldeira 2 (%)"],
+  ["cinzaBagaco", "Cinza do Bagaço (%)"],
 ];
 
 // ─── Página principal ─────────────────────────────────────────────────────────
@@ -96,7 +100,6 @@ const PlanSafra = () => {
     ...AQUECIMENTO_PADRAO,
     pressaoVapor: 1.5,
     brixXarope: 65,
-    efiCaldeira: 82,
     ...CALDEIRAS_PADRAO,
     etanolVinhaca: 0.058,
     etanolFlegmaca: 0.058,

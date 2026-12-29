@@ -32,6 +32,7 @@ const prevVap = () => {
   const [dados, setDados] = useState({
     toneladaCana: 15000,
     umidadeBagaço: 52.2,
+    cinzaBagaco: 2,
     fibraCana: 12.29,
     disponibilidadeIndustrial: 100,
     disponibilidadeAgricola: 100,
@@ -42,7 +43,7 @@ const prevVap = () => {
     pressaoVaporCald3: 22,
     tempSupCald3: 307,
     tempAguaAlimCald3: 105,
-    // Caldeira 1 — combustão (Siegert)
+    // Caldeira 1 — combustão
     tempGasesCald3: 250,
     excessoArCald3: 40,
     // Caldeira 1 — balanço de vapor
@@ -52,7 +53,7 @@ const prevVap = () => {
     pressaoVaporCald4: 42,
     tempSupCald4: 400,
     tempAguaAlimCald4: 105,
-    // Caldeira 2 — combustão (Siegert)
+    // Caldeira 2 — combustão
     tempGasesCald4: 180,
     excessoArCald4: 30,
     // Caldeira 2 — balanço de vapor
@@ -108,7 +109,10 @@ const prevVap = () => {
 
         {menuAberto && (
           <div className="bg-white w-full rounded-md shadow p-6 border border-gray-800">
-            <FormSection title="Entrada de Cana">
+            <FormSection
+              title="Entrada de Cana"
+              className="[&>div]:md:grid-cols-4"
+            >
               <Input
                 label="Tonelada de Cana do dia"
                 type="number"
@@ -127,6 +131,15 @@ const prevVap = () => {
                 value={dados.umidadeBagaço}
                 onChange={(e) =>
                   handleInputChange("umidadeBagaço", e.target.value)
+                }
+              />
+              <Input
+                label="Cinza do Bagaço (%)"
+                type="number"
+                min="0"
+                value={dados.cinzaBagaco}
+                onChange={(e) =>
+                  handleInputChange("cinzaBagaco", e.target.value)
                 }
               />
               <Input
@@ -205,6 +218,24 @@ const prevVap = () => {
             </div>
             <div>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-4">
+                <Input
+                  label="Temperatura dos Gases da Caldeira 3 (°C)"
+                  type="number"
+                  min="0"
+                  value={dados.tempGasesCald3}
+                  onChange={(e) =>
+                    handleInputChange("tempGasesCald3", e.target.value)
+                  }
+                />
+                <Input
+                  label="Temperatura dos Gases da Caldeira 4 (°C)"
+                  type="number"
+                  min="0"
+                  value={dados.tempGasesCald4}
+                  onChange={(e) =>
+                    handleInputChange("tempGasesCald4", e.target.value)
+                  }
+                />
                 <Input
                   label="Excesso de Ar para a Caldeira 3 (%)"
                   type="number"
@@ -403,10 +434,17 @@ const prevVap = () => {
                       onInfoClick={() => setModalAberto(modal)}
                       infoTooltip={`Ver detalhes da ${label}`}
                     />
-                    <div className="grid grid-cols-3 gap-3">
+                    <div className="grid grid-cols-2 gap-3">
                       <MetricCard
-                        title="Eficiência da Caldeira"
-                        value={c?.Siegert?.efiCaldeira_pct}
+                        title="Eficiência (sobre o PCS)"
+                        value={c?.Eficiencia?.efiCaldeira_pct}
+                        unit="%"
+                        icon={Gauge}
+                        precision={1}
+                      />
+                      <MetricCard
+                        title="Eficiência (sobre o PCI)"
+                        value={c?.Eficiencia?.efiCaldeiraPCI_pct}
                         unit="%"
                         icon={Gauge}
                         precision={1}
@@ -462,18 +500,24 @@ const prevVap = () => {
             onClose={() => setModalAberto(null)}
           />
         )}
-        {modalAberto === "Caldeira1" && (
+        {modalAberto === "Caldeira3" && (
           <ModalDetalhes
-            titulo="Detalhes da Caldeira 1"
-            dados={resultados?.VaporEletricidadeCald1?.Caldeira}
+            titulo="Detalhes da Caldeira 3"
+            dados={{
+              ...resultados?.VaporEletricidadeCald1?.Eficiencia,
+              ...resultados?.VaporEletricidadeCald1?.Caldeira,
+            }}
             onClose={() => setModalAberto(null)}
           />
         )}
 
-        {modalAberto === "Caldeira2" && (
+        {modalAberto === "Caldeira4" && (
           <ModalDetalhes
-            titulo="Detalhes da Caldeira 2"
-            dados={resultados?.VaporEletricidadeCald2?.Caldeira}
+            titulo="Detalhes da Caldeira 4"
+            dados={{
+              ...resultados?.VaporEletricidadeCald2?.Eficiencia,
+              ...resultados?.VaporEletricidadeCald2?.Caldeira,
+            }}
             onClose={() => setModalAberto(null)}
           />
         )}

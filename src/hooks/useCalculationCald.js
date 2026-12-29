@@ -17,6 +17,9 @@ export const usePrevVapCalculation = (dados) => {
       "disponibilidadeClimatica",
       "vazBagacoCald3",
       "vazBagacoCald4",
+      "cinzaBagaco",
+      "tempGasesCald3",
+      "tempGasesCald4",
     ];
 
     for (const campo of camposObrigatorios) {
@@ -64,14 +67,18 @@ export const usePrevVapCalculation = (dados) => {
         mix: 52,
       });
 
-      // =============== CÁLCULO DOS PODERES CALORÍFICOS ===============
-      const PoderesCalorificos = PrevLibVap.calPoderesCalorificos({
+      const bagaco = {
         umidade_pct: parseFloat(dados.umidadeBagaço),
-      });
+        cinzas_pct: parseFloat(dados.cinzaBagaco),
+        brix_pct: Extracao.Extração["Brix do Bagaço (%)"],
+      };
+
+      // =============== CÁLCULO DOS PODERES CALORÍFICOS ===============
+      const PoderesCalorificos = PrevLibVap.calPoderesCalorificos(bagaco);
 
       // =============== CÁLCULO DO VAPOR E ELETRICIDADE PARA CALDEIRA 1 ===============
       const VaporEletricidadeCald1 = PrevLibVap.simularCaldeira({
-        umidade_pct: parseFloat(dados.umidadeBagaço),
+        ...bagaco,
         vazBagaco: parseFloat(dados.vazBagacoCald3),
         P_vapor_bar: parseFloat(dados.pressaoVaporCald3 || 32),
         T_sup_C: parseFloat(dados.tempSupCald3 || 300),
@@ -84,7 +91,7 @@ export const usePrevVapCalculation = (dados) => {
 
       // =============== CÁLCULO DO VAPOR E ELETRICIDADE PARA CALDEIRA 2 ===============
       const VaporEletricidadeCald2 = PrevLibVap.simularCaldeira({
-        umidade_pct: parseFloat(dados.umidadeBagaço),
+        ...bagaco,
         vazBagaco: parseFloat(dados.vazBagacoCald4),
         P_vapor_bar: parseFloat(dados.pressaoVaporCald4 || 42),
         T_sup_C: parseFloat(dados.tempSupCald4 || 400),

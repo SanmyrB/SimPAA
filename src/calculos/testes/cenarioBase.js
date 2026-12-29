@@ -42,7 +42,6 @@ export const SAFRA_FIXOS = {
   temperaturaCaldo: 27,
   pressaoVapor: 1.5,
   brixXarope: 65,
-  efiCaldeira: 82,
   ...CALDEIRAS_PADRAO,
   etanolVinhaca: 0.058, // °INPM
   etanolFlegmaca: 0.058, // °INPM

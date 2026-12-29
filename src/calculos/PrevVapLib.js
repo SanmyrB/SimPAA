@@ -1,20 +1,32 @@
+/**
+ * Poder calorífico do bagaço, com as fórmulas de Rein (eq. 27.1 e 27.2, p. 711
+ * e 712; a 27.1 é a 28.3, p. 768). Foram medidas em bagaço, com erro de 2%.
+ *
+ * @param {number} umidade_pct
+ * @param {number} cinzas_pct % do bagaço úmido (Rein: de 1,8 a 11)
+ * @param {number} brix_pct sólidos do caldo que ficaram no bagaço, % do úmido
+ */
 export function calPoderesCalorificos({
   umidade_pct,
-  C = 44.6,
-  H = 5.8,
-  O = 44.5,
-  S = 0.1,
-  cinzas_pct = 0.6,
+  cinzas_pct = 2,
+  brix_pct = 2,
 }) {
-  const pcsSeco_kj_kg = 338 * C + 1442 * (H - O / 8) + 94 * S;
-  const pciSeco_kj_kg = pcsSeco_kj_kg - 2442 * 9 * (H / 100);
-
-  const umidade = umidade_pct / 100;
-  const cinzas = cinzas_pct / 100;
-
-  const pcsUmido_MJ_kg = (pcsSeco_kj_kg / 1000) * (1 - umidade - cinzas);
+  if (!(umidade_pct >= 0 && umidade_pct <= 60 && cinzas_pct >= 0 && cinzas_pct <= 15)) {
+    throw new Error(
+      "Confira o bagaço das caldeiras: umidade de 0 a 60% e cinza de 0 a 15%.",
+    );
+  }
+  const pcsUmido_MJ_kg =
+    (196.05 * (100 - umidade_pct - cinzas_pct) - 31.15 * brix_pct) / 1000;
   const pciUmido_MJ_kg =
-    (pciSeco_kj_kg / 1000) * (1 - umidade - cinzas) - 2.442 * umidade;
+    (18260 - 207.01 * umidade_pct - 182.6 * cinzas_pct - 31.14 * brix_pct) /
+    1000;
+
+  // Os mesmos valores por kg de bagaço seco, sem a água para evaporar
+  const umidade = umidade_pct / 100;
+  const pcsSeco_kj_kg = (pcsUmido_MJ_kg * 1000) / (1 - umidade);
+  const pciSeco_kj_kg =
+    ((pciUmido_MJ_kg + 2.442 * umidade) * 1000) / (1 - umidade);
 
   return {
     pcsSeco_kj_kg,
@@ -24,18 +36,24 @@ export function calPoderesCalorificos({
   };
 }
 
+/** efiCaldeira: sobre o PCS, como em calEficienciaCaldeira. */
 export function calVaporEletricidade({
   umidade_pct,
-  cinzas_pct = 0.6,
+  cinzas_pct,
+  brix_pct,
   vazBagaco,
   efiCaldeira,
   DELTA_H_MJ_KG,
   efiEletricaCogeracao = 0.24,
   efiEletricaCondensacao = 0.3,
 }) {
-  const { pciUmido_MJ_kg } = calPoderesCalorificos({ umidade_pct, cinzas_pct });
+  const { pcsUmido_MJ_kg } = calPoderesCalorificos({
+    umidade_pct,
+    cinzas_pct,
+    brix_pct,
+  });
   const vazBagaco_kg_s = (vazBagaco * 1000) / 3600;
-  const energiaCombustivel = vazBagaco_kg_s * pciUmido_MJ_kg;
+  const energiaCombustivel = vazBagaco_kg_s * pcsUmido_MJ_kg;
   const energiaVapor = energiaCombustivel * (efiCaldeira / 100);
   const vazaoVapor_kg_s = energiaVapor / DELTA_H_MJ_KG;
 
@@ -107,34 +125,74 @@ export function calEntalpiasVapor({ P_vapor_bar, T_sup_C, T_agua_alim_C }) {
   return { T_sat_C, h_sup_kj_kg, h_agua_alim_kj_kg, DELTA_H_MJ_KG };
 }
 
-export function calEficienciaSiegert({
+// Perdas que quase não dependem dos dados da tela, em % do PCS (Rein, Tabela 27.6)
+const PERDAS_FIXAS = {
+  perda_umidade_ar_pct: 0.13,
+  perda_inqueimados_pct: 2.62, // 2,51 de carbono e 0,11 de CO
+  perda_radiacao_pct: 0.47,
+  perda_outras_pct: 1,
+};
+
+/**
+ * Eficiência pelo método indireto de Rein (p. 716 e 717): 100% menos as perdas,
+ * todas em % do PCS. A água do bagaço e a que o hidrogênio forma são a maior.
+ */
+export function calEficienciaCaldeira({
+  umidade_pct,
+  cinzas_pct = 2,
+  brix_pct = 2,
   T_gases_C,
   excesso_ar_pct,
   T_ar_entrada_C = 25,
-  perda_inqueimados_pct = 1.5,
-  perda_rad_conv_pct = 1.0,
 }) {
+  if (!(T_gases_C >= 100 && T_gases_C <= 400 && excesso_ar_pct >= 0 && excesso_ar_pct <= 150)) {
+    throw new Error(
+      "Confira a combustão das caldeiras: gases de 100 a 400 °C e excesso de ar de 0 a 150%.",
+    );
+  }
+  const PC = calPoderesCalorificos({ umidade_pct, cinzas_pct, brix_pct });
+  const pcs_kj_kg = PC.pcsUmido_MJ_kg * 1000;
+
+  // Composição por kg de bagaço úmido (Rein, Tabela 27.1)
+  const combustivel = 1 - (umidade_pct + cinzas_pct) / 100;
+  const C = 0.4789 * combustivel;
+  const H = 0.0592 * combustivel;
+  const S = 0.0005 * combustivel;
+  const O = 0.4581 * combustivel;
+
+  // Ar e gases, em kg por kg de bagaço (Rein, Tabela 27.4)
   const lambda = 1 + excesso_ar_pct / 100;
-
   const O2_pct = 21 * (1 - 1 / lambda);
+  const ar = (((C * 32) / 12 + H * 8 + S - O) / 0.2315) * lambda;
+  const agua = umidade_pct / 100 + 9 * H;
+  const gasSeco = combustivel + ar - 9 * H;
 
-  const A2 = 0.68;
+  // Calor do gás seco e entalpia da água, em kJ/kg (Rein, Tabela 27.7)
+  const x = excesso_ar_pct;
+  const k1 = -1.86e-9 * x ** 2 - 5.7e-7 * x + 1.4104e-4;
+  const k2 = -1.45e-6 * x ** 2 + 4.3002e-4 * x + 0.9332776;
+  const calorGas = (T) => (k1 * T + k2) * T;
+  const h_agua_gases = 0.00026 * T_gases_C ** 2 + 1.84762 * T_gases_C + 2498.95;
 
-  // Perda por gases de exaustão — fórmula de Siegert
-  const q_exaustao_pct = ((T_gases_C - T_ar_entrada_C) * A2) / (21 - O2_pct);
-
-  console.log(q_exaustao_pct);
-
+  const perdas = {
+    perda_umidade_pct:
+      ((agua * (h_agua_gases - 4.187 * T_ar_entrada_C)) / pcs_kj_kg) * 100,
+    perda_gas_seco_pct:
+      ((gasSeco * (calorGas(T_gases_C) - calorGas(T_ar_entrada_C))) /
+        pcs_kj_kg) *
+      100,
+    ...PERDAS_FIXAS,
+  };
   const efiCaldeira_pct =
-    100 - q_exaustao_pct - perda_inqueimados_pct - perda_rad_conv_pct;
+    100 - Object.values(perdas).reduce((soma, perda) => soma + perda, 0);
 
   return {
+    efiCaldeira_pct,
+    efiCaldeiraPCI_pct:
+      (efiCaldeira_pct * PC.pcsUmido_MJ_kg) / PC.pciUmido_MJ_kg,
+    ...perdas,
     lambda,
     O2_pct,
-    q_exaustao_pct,
-    perda_inqueimados_pct,
-    perda_rad_conv_pct,
-    efiCaldeira_pct,
   };
 }
 
@@ -183,18 +241,16 @@ export function balancaoVapor({
 export function simularCaldeira({
   // Combustível
   umidade_pct,
-  cinzas_pct = 0.6,
+  cinzas_pct,
+  brix_pct,
   vazBagaco,
   // Ciclo a vapor
   P_vapor_bar,
   T_sup_C,
   T_agua_alim_C,
-  // Combustão (Siegert)
+  // Combustão
   T_gases_C,
   excesso_ar_pct,
-  T_ar_entrada_C = 25,
-  perda_inqueimados_pct = 1.5,
-  perda_rad_conv_pct = 1.0,
   // Balanço de vapor
   purga_pct,
   retorno_condensado_pct = 75,
@@ -207,21 +263,19 @@ export function simularCaldeira({
   // 1. Entalpias → DELTA_H calculado internamente
   const Entalpias = calEntalpiasVapor({ P_vapor_bar, T_sup_C, T_agua_alim_C });
 
-  // 2. Eficiência da caldeira calculada por Siegert
-  const Siegert = calEficienciaSiegert({
+  // 2. Eficiência da caldeira, pelas perdas
+  const bagaco = { umidade_pct, cinzas_pct, brix_pct };
+  const Eficiencia = calEficienciaCaldeira({
+    ...bagaco,
     T_gases_C,
     excesso_ar_pct,
-    T_ar_entrada_C,
-    perda_inqueimados_pct,
-    perda_rad_conv_pct,
   });
 
   // 3. Vapor e eletricidade com parâmetros calculados
   const { Caldeira: CaldeiraBase } = calVaporEletricidade({
-    umidade_pct,
-    cinzas_pct,
+    ...bagaco,
     vazBagaco,
-    efiCaldeira: Siegert.efiCaldeira_pct,
+    efiCaldeira: Eficiencia.efiCaldeira_pct,
     DELTA_H_MJ_KG: Entalpias.DELTA_H_MJ_KG,
     efiEletricaCogeracao,
     efiEletricaCondensacao,
@@ -237,11 +291,9 @@ export function simularCaldeira({
     P_vapor_bar,
   });
 
-  console.log(Balanco.vazaoAguaAlimentacao_kg_s);
-
   return {
     Entalpias,
-    Siegert,
+    Eficiencia,
     Caldeira: {
       ...CaldeiraBase,
       vazaoVaporProcesso_kg_s: Balanco.vazaoVaporProcesso_kg_s,

@@ -71,6 +71,7 @@ A marca 📖 mostra, em cada mudança abaixo, o que veio destes dois livros:
 
 | Mudança | Hugot | Rein |
 |---|---|---|
+| Poder calorífico do bagaço e eficiência das caldeiras | vol. 2, p. 957 e 974 | p. 710 a 712, 716, 717, 719 e 768 |
 | Vapor gerado na safra | vol. 2, p. 973 e 974 | p. 768 |
 | Aquecimento do caldo e demanda de vapor | vol. 1, p. 505 a 514 | p. 250, 253 e 260 |
 | Calor latente do vapor | vol. 1, p. 504 e 512 | |
@@ -82,6 +83,47 @@ A marca 📖 mostra, em cada mudança abaixo, o que veio destes dois livros:
 | Erros de cálculo: retenção do decantador | vol. 1, p. 496 | |
 | Erros de cálculo: vapor dos evaporadores | vol. 2, p. 555 | p. 318 |
 | Erros de cálculo: massa e volume do caldo | vol. 1, p. 513 | |
+
+### 29/12/2026: poder calorífico do bagaço e eficiência das caldeiras
+
+📖 **Base nos livros:** Rein (p. 710 a 712): composição e poder calorífico do bagaço, eq. 27.1 e 27.2. Rein (p. 716 e 717): perdas da caldeira, Tabelas 27.4, 27.6 e 27.7. Conferência com Rein (p. 719) e com Hugot (vol. 2, p. 957 e 974).
+
+**Resultados:** no cenário base, o vapor de processo passa de 210 para 250 t/h, e a energia em cogeração, de 39 para 47 MW. Na safra, o vapor gerado passa de 573.405 para 737.379 t. Açúcar, etanol e vapor consumido não mudam.
+
+- **Poder calorífico, antes:** a fórmula de Dulong dava 5,40 MJ/kg de bagaço úmido, cerca de 23% abaixo dos dois livros. O TCC já apontava esse desvio (p. 89 e 90).
+- **Poder calorífico, agora** (`calPoderesCalorificos`): são as fórmulas de Rein, medidas em bagaço. Dão 7,02 MJ/kg, e a de Hugot dá 7,10. Contam a umidade, a cinza e os sólidos do caldo que a moenda não extraiu, que saem de `calcularMoenda`.
+- **Eficiência, antes:** a fórmula de Siegert não contava direito a água do bagaço, que é a maior perda. Dava 87,3% e 91,0%.
+- **Eficiência, agora** (`calEficienciaCaldeira`): é 100% menos seis perdas. A da água e a dos gases secos são calculadas. As outras quatro são as da Tabela 27.6 de Rein: 2,62% de bagaço não queimado, 0,47% de radiação, 0,13% da umidade do ar e 1% não contabilizado.
+- **Duas bases:** a tela mostra a eficiência sobre o PCS, que Rein usa, e sobre o PCI, que se compara com a do TCC. A energia útil é a mesma nas duas.
+- **Tela de vapor** (`prevVap.jsx`): três campos novos, a cinza do bagaço (2%) e a temperatura dos gases de cada caldeira (250 e 180 °C, antes fixa no código). Os detalhes das caldeiras 3 e 4, que não abriam, agora abrem e mostram cada perda.
+- **Tela de safra** (`planSafra.jsx`): a eficiência digitada (82%) saiu. Entraram a temperatura dos gases e o excesso de ar de cada caldeira e a cinza do bagaço.
+- **Avisos novos:** umidade acima de 60%, cinza acima de 15%, gases fora de 100 a 400 °C e excesso de ar fora de 0 a 150%.
+
+| Cenário base | Antes | Depois |
+|---|---|---|
+| Poder calorífico inferior, bagaço úmido (MJ/kg) | 5,40 | 7,02 |
+| Eficiência sobre o PCI, caldeiras 3 e 4 (%) | 87,3 e 91,0 | 78,3 e 84,1 |
+| Eficiência sobre o PCS, caldeiras 3 e 4 (%) | não havia | 61,7 e 66,3 |
+| Vapor de processo (t/h) | 210,4 | 249,9 |
+| Vapor por kg de bagaço (kg) | 1,8 | 2,1 |
+| Energia em cogeração (MW) | 39,4 | 46,8 |
+| Energia em condensação (MW) | 49,2 | 58,5 |
+| Vapor gerado na safra, média de 20 sorteios (t) | 573.405 | 737.379 |
+
+A menor sobra de vapor num mês da safra, nos 20 sorteios, passa de 29.703 para 49.676 t.
+
+**Conferência com os livros:**
+
+| Valor | Livro | Programa |
+|---|---|---|
+| Eficiência do exemplo de Rein (p. 716), sobre o PCS | 68,06% | 67,8% |
+| Vapor por kg de bagaço, seis casos de Rein (p. 719) | 1,94 a 2,38 kg | até 3% de diferença |
+| Vapor por kg de bagaço no cenário base, Rein (p. 768) | 1,9 a 2,4 kg | 2,1 kg |
+| Calor útil, dois casos de Hugot (vol. 2, p. 974) | 1.408 e 1.500 kcal/kg | até 10% de diferença |
+
+**Limite conhecido:** a cinza é digitada, e muda o resultado. Com 4% em vez de 2%, o vapor de processo cai de 250 para 236 t/h. Rein mostra valores de 1,8 a 11% (p. 712).
+
+Os testes novos estão em `caldeira.test.js`.
 
 ### 29/12/2026: vapor gerado na safra
 

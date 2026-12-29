@@ -701,9 +701,11 @@ describe("planejamento de safra", () => {
     const { caldeira1, caldeira2 } = CALDEIRAS;
     const fixo = (valor) => ({ min: valor, max: valor });
     const { totais } = await gerarSafra(
-      { ...SAFRA_FIXOS, efiCaldeira: 80 },
+      SAFRA_FIXOS,
       {
         ...SAFRA_FAIXAS,
+        fibraCana: fixo(FORMULARIO.fibraCana),
+        brixCaldoPrimario: fixo(FORMULARIO.brixCaldoPrimario),
         disponibilidadeGeral: fixo(100),
         umidadeBagaco: fixo(caldeira1.umidade_pct),
         vazBagCal1: fixo(caldeira1.vazBagaco),
@@ -712,21 +714,20 @@ describe("planejamento de safra", () => {
       2e6,
       () => {},
     );
-    // a safra digita a eficiência; a tela de vapor a calcula
+    const brix_pct = Extracao.Extração["Brix do Bagaço (%)"];
     const esperado = [caldeira1, caldeira2]
-      .map(simularCaldeira)
-      .map((c) => (c.Caldeira.vazaoVapor_kg_s * 3.6 * 80) / c.Siegert.efiCaldeira_pct)
+      .map((c) => simularCaldeira({ ...c, brix_pct }).Caldeira.vazaoVapor_kg_s * 3.6)
       .reduce((a, b) => a + b);
     expect(totais.vaporGerado / 210 / 24).toBeCloseTo(esperado, 6);
   });
   // Hugot (p. 974): 2 a 2,7; Rein (p. 768): 1,9 a 2,4; TCC: 1,72
-  it("cada kg de bagaço dá de 1,5 a 2,7 kg de vapor", async () => {
+  it("cada kg de bagaço dá de 1,9 a 2,4 kg de vapor", async () => {
     const vazao = { min: 37.5, max: 37.5 };
     const faixas = { ...SAFRA_FAIXAS, vazBagCal1: vazao, vazBagCal2: vazao };
     const { totais } = await gerarSafra(SAFRA_FIXOS, faixas, 2e6, () => {}, sorteioFixo(1));
     const razao = totais.vaporGerado / (75 * (totais.toneladaCana / totais.tch));
-    expect(razao).toBeGreaterThan(1.5);
-    expect(razao).toBeLessThan(2.7);
+    expect(razao).toBeGreaterThan(1.9);
+    expect(razao).toBeLessThan(2.4);
   });
   it("vapor mais quente leva mais energia, e sai em menor quantidade", async () => {
     const frio = (await rodar(1)).totais;
@@ -740,7 +741,10 @@ describe("planejamento de safra", () => {
     ["tempSupCal1", 200],
     ["tempSupCal2", 600],
     ["tempAguaAlim", 200],
-  ])("%s de %i, fora da tabela de vapor, dá aviso", async (campo, valor) => {
+    ["tempGasesCal1", 60],
+    ["excessoArCal2", 300],
+    ["cinzaBagaco", 40],
+  ])("%s de %i, fora do que o cálculo aceita, dá aviso", async (campo, valor) => {
     await expect(rodar(1, { ...SAFRA_FIXOS, [campo]: valor })).rejects.toThrow("caldeiras");
   });
   it("meta vazia dá aviso", async () => {

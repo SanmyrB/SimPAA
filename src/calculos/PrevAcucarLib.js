@@ -133,6 +133,7 @@ export function calcularMoenda({
       "Tonelada de Cana por hora": roundTo(tch, 2),
       "Disponibilidade Geral (h)": roundTo(disponi_h, 2),
       "Vazão de Bagaço (ton/h)": roundTo(vaz_bagac, 2),
+      "Brix do Bagaço (%)": (solidos_bagac / vaz_bagac) * 100,
       "Vazão de Caldo Misto (ton/h)": roundTo(vaz_caldo_misto, 2),
       "Vazão de Caldo Misto (m³/h)": roundTo(vaz_caldo_misto_m, 2),
       "Brix do Caldo Misto (º)": brix_misto,

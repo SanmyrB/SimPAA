@@ -5,6 +5,7 @@
         "Tonelada de Cana por hora": 625,
         "Disponibilidade Geral (h)": 24,
         "Vazão de Bagaço (ton/h)": 168.26,
+        "Brix do Bagaço (%)": 2.1479259958666943,
         "Vazão de Caldo Misto (ton/h)": 648.77,
         "Vazão de Caldo Misto (m³/h)": 615.05,
         "Brix do Caldo Misto (º)": 13.369275856745984,
@@ -573,7 +574,7 @@
         "sacas": 104928.7201257294,
         "alcool": 12549.500000000002,
         "vaporVE": 40033.7199560903,
-        "vaporGerado": 71320.07017416571,
+        "vaporGerado": 91711.57385498333,
         "disponMediaPct": 84.5739591490322
       },
       {
@@ -582,7 +583,7 @@
         "sacas": 125215.6697986611,
         "alcool": 15421.269999999999,
         "vaporVE": 42286.02670924339,
-        "vaporGerado": 80783.24154663687,
+        "vaporGerado": 103860.31744503032,
         "disponMediaPct": 90.08821500254975
       },
       {
@@ -591,7 +592,7 @@
         "sacas": 119656.8611331009,
         "alcool": 15182.060000000001,
         "vaporVE": 41904.24090513605,
-        "vaporGerado": 78802.08179900133,
+        "vaporGerado": 101351.41725555813,
         "disponMediaPct": 91.05860739868756
       },
       {
@@ -600,7 +601,7 @@
         "sacas": 125660.86135106796,
         "alcool": 15177.060000000001,
         "vaporVE": 43004.68568732728,
-        "vaporGerado": 85079.84627866372,
+        "vaporGerado": 109500.18540161534,
         "disponMediaPct": 91.06379925017997
       },
       {
@@ -609,7 +610,7 @@
         "sacas": 119606.57393722053,
         "alcool": 15524.17,
         "vaporVE": 41108.53086742119,
-        "vaporGerado": 83372.6099501541,
+        "vaporGerado": 107286.41995064882,
         "disponMediaPct": 88.84296582786426
       },
       {
@@ -618,7 +619,7 @@
         "sacas": 156169.4525909719,
         "alcool": 16322.94,
         "vaporVE": 41060.217328514205,
-        "vaporGerado": 89185.29656133254,
+        "vaporGerado": 114746.03419482075,
         "disponMediaPct": 93.30771836840238
       },
       {
@@ -627,7 +628,7 @@
         "sacas": 167511.02165941833,
         "alcool": 15033.940000000002,
         "vaporVE": 36808.52416600813,
-        "vaporGerado": 86373.79291346474,
+        "vaporGerado": 111137.13995990672,
         "disponMediaPct": 95.19830774912542
       }
     ],
@@ -637,7 +638,7 @@
       "sacas": 918749.1605961701,
       "alcool": 105210.94,
       "vaporVE": 286205.9456197405,
-      "vaporGerado": 574916.939223419
+      "vaporGerado": 739593.0880625634
     }
   }
 }

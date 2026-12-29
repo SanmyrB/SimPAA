@@ -59,8 +59,9 @@ describe("etanol", () => {
 });
 
 describe("caldeiras", () => {
-  const c1 = simularCaldeira(CALDEIRAS.caldeira1);
-  const c2 = simularCaldeira(CALDEIRAS.caldeira2);
+  const brix_pct = Extracao.Extração["Brix do Bagaço (%)"];
+  const c1 = simularCaldeira({ ...CALDEIRAS.caldeira1, brix_pct });
+  const c2 = simularCaldeira({ ...CALDEIRAS.caldeira2, brix_pct });
   const soma = (campo) => c1.Caldeira[campo] + c2.Caldeira[campo];
 
   it("sobra de bagaço: 46,21 t/h (TCC: 25,10)", () => {
@@ -69,17 +70,17 @@ describe("caldeiras", () => {
     const bagaco = Extracao.Extração["Vazão de Bagaço (ton/h)"];
     expect(bagaco - queimado).toBeCloseTo(46.21, 2);
   });
-  it("eficiências: 87,3% e 91,0%", () => {
-    expect(c1.Siegert.efiCaldeira_pct).toBeCloseTo(87.3, 1);
-    expect(c2.Siegert.efiCaldeira_pct).toBeCloseTo(91, 1);
+  it("eficiências sobre o PCI: 78,3% e 84,1% (TCC: 87,3% e 91,0%)", () => {
+    expect(c1.Eficiencia.efiCaldeiraPCI_pct).toBeCloseTo(78.31, 2);
+    expect(c2.Eficiencia.efiCaldeiraPCI_pct).toBeCloseTo(84.15, 2);
   });
-  it("vapor de processo: 22,25 e 36,19 kg/s, 210 t/h no total", () => {
-    expect(c1.Caldeira.vazaoVaporProcesso_kg_s).toBeCloseTo(22.25, 2);
-    expect(c2.Caldeira.vazaoVaporProcesso_kg_s).toBeCloseTo(36.19, 2);
-    expect(soma("vazaoVaporProcesso_kg_s") * 3.6).toBeCloseTo(210, 0);
+  it("vapor de processo: 250 t/h no total (TCC: 22,25 e 36,19 kg/s, 210 t/h)", () => {
+    expect(c1.Caldeira.vazaoVaporProcesso_kg_s).toBeCloseTo(25.93, 2);
+    expect(c2.Caldeira.vazaoVaporProcesso_kg_s).toBeCloseTo(43.48, 2);
+    expect(soma("vazaoVaporProcesso_kg_s") * 3.6).toBeCloseTo(249.9, 1);
   });
-  it("energia: 39 MW em cogeração e 49 MW em condensação", () => {
-    expect(soma("potEletricaCogeracao")).toBeCloseTo(39, 0);
-    expect(soma("potEletricaCondensacao")).toBeCloseTo(49, 0);
+  it("energia: 47 MW em cogeração e 59 MW em condensação (TCC: 39 e 49)", () => {
+    expect(soma("potEletricaCogeracao")).toBeCloseTo(46.8, 1);
+    expect(soma("potEletricaCondensacao")).toBeCloseTo(58.5, 1);
   });
 });
