@@ -7,11 +7,7 @@ import {
 
 /** Produção para um valor de mix (% do caldo que vai para a fábrica). */
 export function simularPontoMix(dados, mix) {
-  const entradas = {
-    ...lerFormulario(dados),
-    mix,
-    retencaoDecantador: 0.17,
-  };
+  const entradas = { ...lerFormulario(dados), mix };
 
   const Extracao = simularExtracao(entradas);
   const vazCaldoFab =

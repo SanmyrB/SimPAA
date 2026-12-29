@@ -17,8 +17,8 @@ export const LISTA_EVAPORADORES = [3500, 2500, 2000, 2000, 1000, 1000];
 // Parâmetros fixos do processo
 const EXTRACAO_PRIMEIRO_TERNO = 0.7;
 const TEMP_BALAO_FLASH = 99; // ºC
-const UMIDADE_TORTA = 50; // %
-const PERCENTUAL_FILTRADO = 0.3;
+const SOLIDOS_SUSPENSOS_LODO = 50; // kg/m³
+const FRACAO_SOLIDOS_TORTA = 0.3;
 
 // tiposVapor: o vapor de cada evaporador, na ordem de EVAPORADORES_NOMES
 const montarSistemaVapor = (tiposVapor) => {
@@ -114,9 +114,9 @@ export function simularFabrica(e, Extracao) {
 
   const FiltroPrensa = PrevLib.calcularFiltroPrensa(
     decant?.["Vazão de Lodo (ton/h)"] || 0,
-    UMIDADE_TORTA,
+    SOLIDOS_SUSPENSOS_LODO,
     e.brixLodo,
-    PERCENTUAL_FILTRADO,
+    FRACAO_SOLIDOS_TORTA,
   );
 
   const PeneiraRotativa = PrevLib.calcularPeneiraRotativa(

@@ -17,6 +17,7 @@ const MESES = [
 const DIAS_POR_MES = [30, 31, 30, 31, 31, 30, 27]; // soma = 210
 
 export const MIX_ACUCAR = 50; // % fixo
+const RETENCAO_DECANTADOR = 17; // % do caldo que sai como lodo (TCC, eq. 31)
 
 const sumArr = (arr) => arr.reduce((a, b) => a + b, 0);
 
@@ -86,7 +87,7 @@ function simularDia(fixos, p, tch) {
     polCaldo,
     mix: MIX_ACUCAR,
     temperaturaCaldo: fixos.temperaturaCaldo,
-    retencaoDecantador: 0.17,
+    retencaoDecantador: RETENCAO_DECANTADOR,
     brixLodo: p.brixLodo,
     // Pol do caldo no decantador: derivado proporcionalmente do primário
     polCaldoDecantador: Math.min(polCaldo * 1.134, p.brixCaldoPrimario - 0.01),

@@ -54,13 +54,36 @@ Para rodar como em produção: `npm run build` e depois `npm start` (<http://loc
 `npm test` confere os cálculos:
 
 - `tcc.test.js`: os resultados publicados no TCC para o cenário base, como 15.084 sacas e 672 m³ de etanol por dia.
-- `simulacao.test.js`: cada etapa do cenário base, os 21 pontos da oscilação de mix e uma safra de 210 dias com sorteio fixo, comparados com `referencia.json`, gerado pelo código da `v1.0`.
+- `simulacao.test.js`: cada etapa do cenário base, os 21 pontos da oscilação de mix e uma safra de 210 dias com sorteio fixo, comparados com `referencia.json`. Confere também se as telas concordam entre si.
 
-A referência inclui os erros de cálculo conhecidos. Cada correção atualiza a referência no mesmo commit, e a diferença mostra o que mudou nos resultados.
+Depois de mudar um cálculo, `npm run referencia` regrava esse arquivo com os resultados novos. A diferença no git mostra o que a mudança causou.
 
 ## O que mudou desde o TCC
 
 Toda mudança no sistema é registrada aqui, da mais nova para a mais antiga. O ponto de partida é a branch `v1.0`.
+
+### 28/12/2026: correção dos erros de cálculo
+
+**Resultados:** mudam. Cada item traz o motivo, a correção e o antes e depois. As páginas do TCC são as impressas no texto.
+
+#### 1. Retenção do decantador, nas telas de mix e de safra
+
+- **Erro:** as duas telas usavam 0,17 fixo, mas `calcularDecantador` recebe a retenção em % e divide por 100. Só 0,17% do caldo virava lodo, em vez de 17%. A tela de mix também ignorava o valor digitado em "Retenção do Decantador".
+- **Correção:** a tela de mix usa o valor do formulário (`oscilacaoMix.js`), e a safra usa 17 (`safra.js`).
+- **Base:** TCC, equação 31 (p. 51) e Tabela 12 (p. 79). Hugot (*Manual da Engenharia Açucareira*, vol. 1, p. 496) cita cerca de 10% de lodo no clarificador primário e 25% no secundário.
+
+| Resultado | Antes | Depois |
+|---|---|---|
+| Mix de 52% no cenário base: açúcar (sacas/dia) | 16.304 | 15.084, igual à tela de açúcar |
+| Mix de 52%: vapor de escape (t/h) | 75,72 | 56,58 |
+| Mix de 52%: mel final (t/h) | 41,85 | 38,72 |
+| Mix de 52%: etanol (m³/dia) | 666 | 672 |
+| Safra de 2 milhões de t, média de 20 sorteios: açúcar (sacas) | 1.360.119 | 1.246.790 |
+| Safra: vapor de escape (t) | 242.405 | 183.066 |
+
+Telas de açúcar e de etanol: sem mudança.
+
+Em `simulacao.js`, duas constantes do filtro prensa ganharam o nome que têm na Tabela 4 do TCC (sólidos suspensos no lodo, 50 kg/m³, e fração de sólidos na torta, 0,3). O comentário original as chamava de umidade da torta e percentual de filtrado. Os valores são os mesmos.
 
 ### 28/12/2026: testes e sequência de cálculo única
 
