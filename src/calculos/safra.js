@@ -1,4 +1,4 @@
-import { calVaporEletricidade } from "./PrevVapLib.js";
+import { calEntalpiasVapor, calVaporEletricidade } from "./PrevVapLib.js";
 import {
   lerAquecimento,
   lerNumero,
@@ -19,6 +19,15 @@ const MESES = [
 const DIAS_POR_MES = [30, 31, 30, 31, 31, 30, 27]; // soma = 210
 
 export const MIX_ACUCAR = 50; // % fixo
+
+// As duas caldeiras do TCC, com os mesmos valores da tela de vapor
+export const CALDEIRAS_PADRAO = {
+  pressaoVaporCal1: 22, // bar
+  tempSupCal1: 307, // ºC
+  pressaoVaporCal2: 42,
+  tempSupCal2: 400,
+  tempAguaAlim: 105,
+};
 const RETENCAO_DECANTADOR = 17; // % do caldo que sai como lodo (TCC, eq. 31)
 
 const sumArr = (arr) => arr.reduce((a, b) => a + b, 0);
@@ -66,6 +75,23 @@ function getSubRange(param, periodo, vars) {
     return [mean, max];
   }
   return [min, max];
+}
+
+// ─── Caldeiras ────────────────────────────────────────────────────────────────
+/** Energia que cada kg de vapor leva da caldeira, em MJ (TCC, Seção da caldeira). */
+function energiaDoVapor(fixos, caldeira) {
+  const P_vapor_bar = lerNumero(fixos[`pressaoVaporCal${caldeira}`]);
+  const T_sup_C = lerNumero(fixos[`tempSupCal${caldeira}`]);
+  const T_agua_alim_C = lerNumero(fixos.tempAguaAlim);
+  // fora daqui a tabela repetiria o valor da ponta, sem avisar
+  const naTabela =
+    P_vapor_bar >= 20 && P_vapor_bar <= 80 && T_sup_C >= 300 && T_sup_C <= 500;
+  if (!naTabela || T_agua_alim_C <= 0 || T_agua_alim_C >= 150) {
+    throw new Error(
+      "Confira os dados das caldeiras: pressão de 20 a 80 bar, vapor de 300 a 500 °C e água abaixo de 150 °C.",
+    );
+  }
+  return calEntalpiasVapor({ P_vapor_bar, T_sup_C, T_agua_alim_C }).DELTA_H_MJ_KG;
 }
 
 // ─── Simulação de um dia ──────────────────────────────────────────────────────
@@ -118,12 +144,12 @@ function simularDia(fixos, p, tch) {
     fabrica,
   );
 
-  const vaporCaldeira = (vazBagaco) =>
+  const vaporCaldeira = (caldeira, vazBagaco) =>
     calVaporEletricidade({
       umidade_pct: p.umidadeBagaco,
       vazBagaco,
       efiCaldeira: lerNumero(fixos.efiCaldeira),
-      DELTA_H_MJ_KG: lerNumero(fixos.deltaH),
+      DELTA_H_MJ_KG: energiaDoVapor(fixos, caldeira),
     }).Caldeira.vazaoVapor_kg_s * 3.6; // kg/s → ton/h
 
   return {
@@ -131,7 +157,8 @@ function simularDia(fixos, p, tch) {
     alcool: destilaria.ColunaB["Coluna B"]["Total Produzido (m³/dia)"],
     vaporVE_th:
       fabrica.Evaporadores.Evaporadores["Injeção de Vapor VE (ton/h)"],
-    vaporGerado_th: vaporCaldeira(p.vazBagCal1) + vaporCaldeira(p.vazBagCal2),
+    vaporGerado_th:
+      vaporCaldeira(1, p.vazBagCal1) + vaporCaldeira(2, p.vazBagCal2),
     disponH,
     toneladaCana,
   };

@@ -71,6 +71,7 @@ A marca 📖 mostra, em cada mudança abaixo, o que veio destes dois livros:
 
 | Mudança | Hugot | Rein |
 |---|---|---|
+| Vapor gerado na safra | vol. 2, p. 973 e 974 | p. 768 |
 | Aquecimento do caldo e demanda de vapor | vol. 1, p. 505 a 514 | p. 250, 253 e 260 |
 | Calor latente do vapor | vol. 1, p. 504 e 512 | |
 | Massa do bagaço | vol. 2, p. 948 e 950 | p. 154 |
@@ -81,6 +82,32 @@ A marca 📖 mostra, em cada mudança abaixo, o que veio destes dois livros:
 | Erros de cálculo: retenção do decantador | vol. 1, p. 496 | |
 | Erros de cálculo: vapor dos evaporadores | vol. 2, p. 555 | p. 318 |
 | Erros de cálculo: massa e volume do caldo | vol. 1, p. 513 | |
+
+### 29/12/2026: vapor gerado na safra
+
+📖 **Base nos livros:** Hugot (vol. 2, p. 973 e 974): calor para produzir 1 kg de vapor, e de 2 a 2,7 kg de vapor por kg de bagaço. Rein (p. 768): de 1,9 a 2,4 t de vapor por t de bagaço.
+
+**Resultados:** numa safra de 2 milhões de toneladas, o vapor gerado passa de 2.561.370 para 573.405 t (média de 20 sorteios). O TCC publicou 2.571.568 t. Açúcar, etanol e vapor consumido não mudam.
+
+- **Antes:** a tela dividia a energia da caldeira por 0,6 MJ/kg, um campo digitado com o nome "ΔH Vapor Turbina". Esse valor é da ordem do que o vapor entrega na turbina. A caldeira gasta bem mais para produzir cada kg, e por isso a conta dava 7,3 kg de vapor por kg de bagaço.
+- **Agora:** a energia sai da pressão e da temperatura do vapor e da temperatura da água, em `energiaDoVapor` (`safra.js`), com a mesma função da tela de vapor (`calEntalpiasVapor`). Dá 2,59 MJ/kg na caldeira 1 e 2,77 na 2.
+- **Tela** (`planSafra.jsx`): o campo do ΔH saiu. A seção "Caldeiras" tem a eficiência, a pressão e a temperatura do vapor de cada caldeira e a temperatura da água. Os padrões são os da tela de vapor: 22 bar e 307 °C, 42 bar e 400 °C, e água a 105 °C.
+- **Aviso novo:** pressão fora de 20 a 80 bar, vapor fora de 300 a 500 °C ou água a 150 °C ou mais, porque a tabela de vapor não vai além disso.
+
+| Safra de 2 milhões de t, média de 20 sorteios | Antes | Depois |
+|---|---|---|
+| Vapor gerado (t) | 2.561.370 | 573.405 |
+| Vapor de escape consumido na evaporação (t) | 284.134 | 284.134 |
+| Vapor por kg de bagaço (kg) | 7,3 | 1,6 |
+
+**A conclusão do TCC continua valendo:** o vapor gerado supera o consumido em todos os meses, mas com folga bem menor. A menor sobra num mês, nos 20 sorteios, é de 29.703 t.
+
+**Limites conhecidos:**
+
+- A relação de 1,6 fica abaixo da faixa dos livros, por causa do poder calorífico do bagaço, cerca de 20% menor que o deles (TCC, seção de discussão).
+- O consumo conta só a evaporação. Falta o vapor das colunas de destilação e dos cozedores.
+
+Oito testes novos: um compara a safra com a tela de vapor, e outro confere a relação entre vapor e bagaço.
 
 ### 29/12/2026: aquecimento do caldo e demanda de vapor
 

@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { simularPontoMix } from "../oscilacaoMix";
 import { colunaB } from "../PrevDestLib";
 import { calcularBalaoFlash, consumoVapor } from "../PrevAcucarLib";
+import { simularCaldeira } from "../PrevVapLib";
 import { gerarSafra } from "../safra";
 import {
   lerFormulario,
@@ -13,6 +14,7 @@ import {
   simularFabrica,
 } from "../simulacao";
 import {
+  CALDEIRAS,
   FORMULARIO,
   SAFRA_FAIXAS,
   SAFRA_FIXOS,
@@ -688,13 +690,59 @@ describe("planejamento de safra", () => {
     );
     expect(await rodar(2026, texto, "2000000")).toEqual(await rodar(2026));
   });
-  it.each(["brixXarope", "pressaoVapor", "temperaturaCaldo", "deltaH"])(
+  it.each(["brixXarope", "pressaoVapor", "temperaturaCaldo", "tempSupCal1"])(
     "%s vazio dá aviso",
     async (campo) => {
       const fixos = { ...SAFRA_FIXOS, [campo]: "" };
       await expect(rodar(2026, fixos)).rejects.toThrow("campo vazio");
     },
   );
+  it("gera o mesmo vapor que a tela de vapor, com as mesmas caldeiras", async () => {
+    const { caldeira1, caldeira2 } = CALDEIRAS;
+    const fixo = (valor) => ({ min: valor, max: valor });
+    const { totais } = await gerarSafra(
+      { ...SAFRA_FIXOS, efiCaldeira: 80 },
+      {
+        ...SAFRA_FAIXAS,
+        disponibilidadeGeral: fixo(100),
+        umidadeBagaco: fixo(caldeira1.umidade_pct),
+        vazBagCal1: fixo(caldeira1.vazBagaco),
+        vazBagCal2: fixo(caldeira2.vazBagaco),
+      },
+      2e6,
+      () => {},
+    );
+    // a safra digita a eficiência; a tela de vapor a calcula
+    const esperado = [caldeira1, caldeira2]
+      .map(simularCaldeira)
+      .map((c) => (c.Caldeira.vazaoVapor_kg_s * 3.6 * 80) / c.Siegert.efiCaldeira_pct)
+      .reduce((a, b) => a + b);
+    expect(totais.vaporGerado / 210 / 24).toBeCloseTo(esperado, 6);
+  });
+  // Hugot (p. 974): 2 a 2,7; Rein (p. 768): 1,9 a 2,4; TCC: 1,72
+  it("cada kg de bagaço dá de 1,5 a 2,7 kg de vapor", async () => {
+    const vazao = { min: 37.5, max: 37.5 };
+    const faixas = { ...SAFRA_FAIXAS, vazBagCal1: vazao, vazBagCal2: vazao };
+    const { totais } = await gerarSafra(SAFRA_FIXOS, faixas, 2e6, () => {}, sorteioFixo(1));
+    const razao = totais.vaporGerado / (75 * (totais.toneladaCana / totais.tch));
+    expect(razao).toBeGreaterThan(1.5);
+    expect(razao).toBeLessThan(2.7);
+  });
+  it("vapor mais quente leva mais energia, e sai em menor quantidade", async () => {
+    const frio = (await rodar(1)).totais;
+    const quente = (await rodar(1, { ...SAFRA_FIXOS, tempSupCal2: 480 })).totais;
+    expect(quente.vaporGerado).toBeLessThan(frio.vaporGerado);
+    expect(quente.sacas).toBe(frio.sacas);
+  });
+  it.each([
+    ["pressaoVaporCal1", 10],
+    ["pressaoVaporCal2", 100],
+    ["tempSupCal1", 200],
+    ["tempSupCal2", 600],
+    ["tempAguaAlim", 200],
+  ])("%s de %i, fora da tabela de vapor, dá aviso", async (campo, valor) => {
+    await expect(rodar(1, { ...SAFRA_FIXOS, [campo]: valor })).rejects.toThrow("caldeiras");
+  });
   it("meta vazia dá aviso", async () => {
     await expect(rodar(2026, SAFRA_FIXOS, "")).rejects.toThrow("campo vazio");
   });

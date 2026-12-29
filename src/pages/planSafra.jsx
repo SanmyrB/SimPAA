@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import { Chart, registerables } from "chart.js";
 import { Keyboard, Wheat, Gauge, Package, FlaskConical, Flame } from "lucide-react";
 
-import { gerarSafra, MIX_ACUCAR } from "../calculos/safra";
+import { CALDEIRAS_PADRAO, gerarSafra, MIX_ACUCAR } from "../calculos/safra";
 import { AQUECIMENTO_PADRAO, EVAPORADORES_NOMES } from "../calculos/simulacao";
 import Input from "../components/Input";
 import SelectInput from "../components/SelectInput";
@@ -71,6 +71,15 @@ const GraficoBarra = ({ titulo, labels, datasets, unidade }) => {
   );
 };
 
+const CAMPOS_CALDEIRAS = [
+  ["efiCaldeira", "Eficiência das Caldeiras (%)"],
+  ["pressaoVaporCal1", "Pressão do Vapor da Caldeira 1 (bar)"],
+  ["tempSupCal1", "Temperatura do Vapor da Caldeira 1 (ºC)"],
+  ["pressaoVaporCal2", "Pressão do Vapor da Caldeira 2 (bar)"],
+  ["tempSupCal2", "Temperatura do Vapor da Caldeira 2 (ºC)"],
+  ["tempAguaAlim", "Temperatura da Água de Alimentação (ºC)"],
+];
+
 // ─── Página principal ─────────────────────────────────────────────────────────
 const PlanSafra = () => {
   const [menuAberto, setMenuAberto] = useState(false);
@@ -88,7 +97,7 @@ const PlanSafra = () => {
     pressaoVapor: 1.5,
     brixXarope: 65,
     efiCaldeira: 82,
-    deltaH: 0.6,
+    ...CALDEIRAS_PADRAO,
     etanolVinhaca: 0.058,
     etanolFlegmaca: 0.058,
     seqEvap1: "VE",
@@ -250,21 +259,6 @@ const PlanSafra = () => {
               onChange={(e) => handleFixo("brixXarope", e.target.value)}
             />
             <Input
-              label="Eficiência da Caldeira (%)"
-              type="number"
-              min="0"
-              max="100"
-              value={fixos.efiCaldeira}
-              onChange={(e) => handleFixo("efiCaldeira", e.target.value)}
-            />
-            <Input
-              label="ΔH Vapor Turbina (MJ/kg)"
-              type="number"
-              step="0.01"
-              value={fixos.deltaH}
-              onChange={(e) => handleFixo("deltaH", e.target.value)}
-            />
-            <Input
               label="Etanol na Vinhaça (ºINPM)"
               type="number"
               placeholder="Ex: 0,058"
@@ -286,6 +280,19 @@ const PlanSafra = () => {
                 handleFixo("etanolFlegmaca", e.target.value)
               }
             />
+          </FormSection>
+
+          <FormSection title="Caldeiras">
+            {CAMPOS_CALDEIRAS.map(([campo, label]) => (
+              <Input
+                key={campo}
+                label={label}
+                type="number"
+                min="0"
+                value={fixos[campo]}
+                onChange={(e) => handleFixo(campo, e.target.value)}
+              />
+            ))}
           </FormSection>
 
           {/* Sequência dos evaporadores */}

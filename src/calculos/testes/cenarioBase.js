@@ -1,3 +1,4 @@
+import { CALDEIRAS_PADRAO } from "../safra.js";
 import { AQUECIMENTO_PADRAO } from "../simulacao.js";
 
 // Valores que as telas abrem preenchidas: o cenário base do TCC.
@@ -42,7 +43,7 @@ export const SAFRA_FIXOS = {
   pressaoVapor: 1.5,
   brixXarope: 65,
   efiCaldeira: 82,
-  deltaH: 0.6,
+  ...CALDEIRAS_PADRAO,
   etanolVinhaca: 0.058, // °INPM
   etanolFlegmaca: 0.058, // °INPM
   seqEvap1: "VE",
