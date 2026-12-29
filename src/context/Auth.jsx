@@ -1,73 +1,92 @@
-import { createContext, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { configurado, supabase, veioDoLinkDeSenha } from "../services/supabase";
+import { buscarVinculo, souAdministrador } from "../services/turmas";
+import { buscarPerfil } from "../services/conta";
+import { assinarConfirmacao, estaConfirmando } from "../services/doisFatores";
+import { precisaDoCodigo } from "../utils/doisFatores";
+import { AuthContext } from "./useAuth";
 
-export const AuthContext = createContext({});
+// O link de "Esqueceu a senha?" abre uma sessão que só serve para criar a
+// senha nova. O dono dela fica guardado para a trava valer se a página for
+// recarregada.
+const CHAVE = "simpaa_senha_nova";
+function guardarRecuperacao(id) {
+  if (id) localStorage.setItem(CHAVE, id);
+  else localStorage.removeItem(CHAVE);
+  return id;
+}
 
-export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState();
+export function AuthProvider({ children }) {
+  const [sessao, setSessao] = useState(null);
+  const [carregando, setCarregando] = useState(configurado);
+  // Perfil, vínculo com a turma e administrador, lidos do banco para cada pessoa
+  const [dados, setDados] = useState(null);
+  const [recuperacao, setRecuperacao] = useState(() => localStorage.getItem(CHAVE));
+
+  const usuario = sessao?.user ?? null;
+  const id = usuario?.id ?? null;
+  const confirmando = useSyncExternalStore(assinarConfirmacao, estaConfirmando);
+  const precisaCodigo = !confirmando && precisaDoCodigo(sessao);
+  const recuperando = id !== null && recuperacao === id;
+  const meus = dados?.id === id ? dados : null;
 
   useEffect(() => {
-    const userToken = localStorage.getItem("user_token");
-    const usersStorage = localStorage.getItem("users_db");
-
-    if (userToken && usersStorage) {
-      const hasUser = JSON.parse(usersStorage)?.filter(
-        (user) => user.email === JSON.parse(userToken).email,
-      );
-      if (hasUser) setUser(hasUser[0]);
-    }
+    if (!configurado) return;
+    supabase.auth.getSession().then(({ data }) => {
+      if (data.session && veioDoLinkDeSenha)
+        setRecuperacao(guardarRecuperacao(data.session.user.id));
+      setSessao(data.session);
+      setCarregando(false);
+    });
+    const { data } = supabase.auth.onAuthStateChange((evento, nova) => {
+      if (evento === "PASSWORD_RECOVERY" && nova)
+        setRecuperacao(guardarRecuperacao(nova.user.id));
+      if (evento === "SIGNED_OUT") {
+        setRecuperacao(guardarRecuperacao(null));
+        setDados(null);
+      }
+      setSessao(nova);
+    });
+    return () => data.subscription.unsubscribe();
   }, []);
 
-  const signin = (email, password) => {
-    const usersStorage = JSON.parse(localStorage.getItem("users_db"));
-
-    const hasUser = usersStorage?.filter((user) => user.email === email);
-
-    if (hasUser?.length) {
-      if (hasUser[0].email === email && hasUser[0].password === password) {
-        const token = Math.random().toString(36).substring(2);
-        localStorage.setItem("user_token", JSON.stringify({ email, token }));
-        setUser({ email, password });
-        return;
-      } else {
-        return "E-mail ou senha incorretos";
-      }
-    } else {
-      return "Usuário não cadastrado";
+  const ler = useCallback(async () => {
+    try {
+      const [perfil, vinculo, admin] = await Promise.all([
+        buscarPerfil(id),
+        buscarVinculo(),
+        souAdministrador(),
+      ]);
+      return { id, perfil, vinculo, admin };
+    } catch (erro) {
+      console.error(erro);
+      return { id, falhou: true };
     }
+  }, [id]);
+
+  // Quem ativou as duas etapas espera o código: antes dele o banco recusa
+  useEffect(() => {
+    if (!id || precisaCodigo || recuperando || meus) return;
+    let ativo = true;
+    ler().then((novos) => ativo && setDados(novos));
+    return () => {
+      ativo = false;
+    };
+  }, [id, precisaCodigo, recuperando, meus, ler]);
+
+  const valor = {
+    configurado,
+    carregando,
+    usuario,
+    recuperando,
+    precisaCodigo,
+    perfil: meus?.perfil ?? null, // { nome, ies, curso, semestre }
+    vinculo: meus?.vinculo ?? null, // { papel, pedido, professor, ... }
+    professor: meus?.vinculo?.papel === "professor",
+    admin: meus?.admin ?? false,
+    falhou: meus?.falhou ?? false,
+    reler: async () => setDados(await ler()),
+    terminarRecuperacao: () => setRecuperacao(guardarRecuperacao(null)),
   };
-
-  const signup = (email, password) => {
-    const usersStorage = JSON.parse(localStorage.getItem("users_db"));
-
-    const hasUser = usersStorage?.filter((user) => user.email === email);
-
-    if (hasUser?.length) {
-      return "Já tem uma conta com esse E-mail";
-    }
-
-    let newUser;
-
-    if (usersStorage) {
-      newUser = [...usersStorage, { email, password }];
-    } else {
-      newUser = [{ email, password }];
-    }
-
-    localStorage.setItem("users_db", JSON.stringify(newUser));
-
-    return;
-  };
-
-  const signout = () => {
-    setUser(null);
-    localStorage.removeItem("user_token");
-  };
-
-  return (
-    <AuthContext.Provider
-      value={{ user, signed: !!user, signin, signup, signout }}
-    >
-      {children}
-    </AuthContext.Provider>
-  );
-};
+  return <AuthContext.Provider value={valor}>{children}</AuthContext.Provider>;
+}

@@ -1,23 +1,19 @@
-import { useNavigate } from "react-router-dom";
 import Menu_Itens from "../Routes/Menu_Itens";
 import Button from "./Button";
 import { LogOut } from "lucide-react";
+import { useAuth } from "../context/useAuth";
+import { sair } from "../services/conta";
 
 export default function Sidebar() {
-  const navigate = useNavigate();
-
-  const handleLogout = () => {
-    sessionStorage.removeItem("usuarioLogado");
-    sessionStorage.removeItem("userEmail");
-
-    localStorage.removeItem("user");
-    localStorage.removeItem("token");
-
-    console.log("🚪 Usuário deslogado com sucesso");
-
-    // ✅ Redireciona para a página de login
-    navigate("/");
-  };
+  const { perfil, vinculo, professor, admin, usuario } = useAuth();
+  const papel = admin
+    ? "Administrador"
+    : professor
+      ? "Professor"
+      : vinculo.pedido === "pedido"
+        ? "Professor, aguardando aprovação"
+        : "Estudante" + (perfil.semestre ? `, ${perfil.semestre}º semestre` : "");
+  const curso = [perfil.curso, perfil.ies].filter(Boolean).join(", ");
 
   return (
     <aside className="flex flex-col bg-white h-screen w-[20%] p-6 shadow-md sticky top-0">
@@ -34,9 +30,10 @@ export default function Sidebar() {
       {/* Informações do usuário */}
       <div className="shrink-0 mb-6">
         <div className="info-login text-sm text-gray-700 w-full bg-gray-200 rounded-2xl shadow p-4 font-bold">
-          <div>Usuário:</div>
-          <div>ID:</div>
-          <div>Função:</div>
+          <div className="break-words">{perfil.nome}</div>
+          <div className="font-normal">{papel}</div>
+          {curso && <div className="font-normal break-words">{curso}</div>}
+          <div className="break-all font-normal">{usuario.email}</div>
         </div>
       </div>
 
@@ -47,8 +44,8 @@ export default function Sidebar() {
 
       {/* Logout - sempre fixo no final */}
       <div className="shrink-0 mt-auto pt-4 text-[14px]">
-        <Button icon={<LogOut size={20} />} onClick={handleLogout}>
-          Logout
+        <Button icon={<LogOut size={20} />} onClick={() => sair()}>
+          Sair
         </Button>
       </div>
     </aside>

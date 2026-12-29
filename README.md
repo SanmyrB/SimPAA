@@ -19,12 +19,12 @@ flowchart LR
   P["Pessoa no navegador"] --> S["src: site em React"]
   S -->|dados de entrada| C["src/calculos: modelos da usina"]
   C -->|resultados| S
-  S -->|"/api: cadastro, login e coletores"| B["server: Express"]
-  B --> M[("MySQL")]
+  S -->|"login, perfis e turmas"| B[("Supabase: login e banco")]
 ```
 
 - **Os cálculos rodam no navegador.** O servidor não participa da simulação.
-- **Um endereço só.** Em produção, o Express entrega o site e responde em `/api`.
+- **Quem protege os dados é o banco.** As regras ficam na pasta `supabase`, e a tela só organiza.
+- **O `server` antigo** (Express e MySQL) não é mais usado no login. Só a consulta de coletores da tela inicial ainda o chama.
 
 ## Onde fica cada coisa
 
@@ -33,28 +33,30 @@ flowchart LR
 | `src/calculos` | modelos da usina, sem nada de tela: `Prev*Lib.js` têm as fórmulas de cada equipamento; `simulacao.js`, a ordem das etapas; `oscilacaoMix.js` e `safra.js`, as simulações dessas telas |
 | `src/calculos/testes` | testes dos cálculos |
 | `src/hooks` | ligam as telas de açúcar, etanol e vapor aos modelos |
-| `src/pages`, `src/components`, `src/Routes`, `src/context` | telas, peças de tela, rotas e contexto |
-| `server` | API em Express (`index.js`) e tabela de usuários (`banco.sql`) |
+| `src/pages`, `src/components`, `src/Routes`, `src/context` | telas, peças de tela, rotas e sessão |
+| `src/services`, `src/utils` | conversa com o Supabase e regras do login |
+| `supabase` | scripts `.sql` do banco, com o [guia para ligar](supabase/LEIA-ME.md) e os testes deles |
+| `server` | API antiga em Express (`index.js`) e tabela de usuários do MySQL (`banco.sql`) |
 | `public/img` | imagens |
 | `docs/tcc` | texto e apresentação do TCC |
 
 ## Rodar no computador
 
-Precisa do Node 20.19 ou mais novo e do MySQL.
+Precisa do Node 20.19 ou mais novo e de um projeto no Supabase.
 
 1. `npm install`
-2. Copie `.env.example` para `.env` e preencha os dados do MySQL.
-3. Crie o banco e rode `server/banco.sql` nele.
-4. `npm run dev` e abra <http://localhost:5173>.
-
-Para rodar como em produção: `npm run build` e depois `npm start` (<http://localhost:3001>).
+2. Siga o [guia do Supabase](supabase/LEIA-ME.md): scripts, painel e as duas linhas do `.env`.
+3. `npm run dev` e abra <http://localhost:5173>.
 
 ## Testes
 
-`npm test` confere os cálculos:
+`npm test` confere os cálculos e o login:
 
 - `tcc.test.js`: os resultados do cenário base do TCC. Onde uma correção mudou o valor, o teste traz também o publicado.
 - `simulacao.test.js`: cada etapa do cenário base, os 21 pontos da oscilação de mix e uma safra de 210 dias com sorteio fixo, comparados com `referencia.json`. Confere também se as telas concordam entre si.
+
+- `login.test.js`: regra da senha, código de 6 números e mensagens de erro.
+- `supabase/testes/seguranca.test.js`: roda os scripts `.sql` num Postgres em memória e tenta burlar cada regra.
 
 Depois de mudar um cálculo, `npm run referencia` regrava esse arquivo com os resultados novos. A diferença no git mostra o que a mudança causou.
 
@@ -150,6 +152,37 @@ Os testes novos estão em `caldeira.test.js`.
 - O consumo conta só a evaporação. Falta o vapor das colunas de destilação e dos cozedores.
 
 Oito testes novos: um compara a safra com a tela de vapor, e outro confere a relação entre vapor e bagaço.
+
+### 29/12/2026: login no Supabase
+
+**Resultado:** o login passa a ter a mesma segurança do hub pessoal do autor: senha forte, confirmação de e-mail, verificação em duas etapas e banco fechado por regras. As contas antigas do MySQL não são levadas: cada pessoa cria a conta de novo.
+
+| | Antes | Agora |
+|---|---|---|
+| Sessão | um texto no navegador (`sessionStorage`), que qualquer pessoa podia escrever à mão | token assinado pelo Supabase, conferido pelo banco em cada pedido |
+| Quem é quem | a própria pessoa digitava a área no cadastro | estudante ou professor. O professor só vale depois de o administrador aprovar |
+| Turma | não havia | o professor aprovado recebe um link, conferido no banco. O estudante entra por ele ou cria uma conta própria |
+| Senha | 6 caracteres | 12, com maiúscula, minúscula, número e símbolo |
+| E-mail | sem confirmação | a conta só abre depois do link no e-mail |
+| Senha esquecida | não havia | link por e-mail, que só abre no navegador que pediu |
+| Duas etapas | não havia | app autenticador, opcional para as pessoas e obrigatório para o administrador |
+| Lista de usuários | `/api/usuarios` entregava os e-mails sem login | só o administrador vê, depois do código |
+
+- **Banco** (`supabase`): seis scripts. Toda tabela tem RLS, a regra restritiva das duas etapas e nenhuma permissão para quem não entrou. Professores, links e turmas só passam por funções, que conferem quem chama. As quatro áreas (açúcar, destilaria, caldeira e PCP) saíram: serviam a funcionários de uma usina, e o uso agora é de estudantes e professores.
+- **Telas de entrada:** entrar, criar conta (`SignUp.jsx`, estudante ou professor), link da turma (`Convite.jsx`), redefinir senha, senha nova e código.
+- **Telas de dentro:** minha conta (`MinhaConta.jsx`: perfil, turma, senha, duas etapas e apagar), minha turma (`MinhaTurma.jsx`, só para professor aprovado: link e alunos) e pedidos de professores (`Pedidos.jsx`, só para o administrador).
+- **Simulador:** toda conta abre as cinco telas. Antes, cada área abria só a sua.
+- **Link da turma:** o código vai depois do `#`, que o navegador não envia ao servidor do site.
+- **Trocar a senha, desativar as duas etapas e apagar a conta** pedem a senha de novo, e o código de quem o ativou.
+- **Cabeçalhos** (`vercel.json`): o site só roda scripts próprios, só fala com o projeto do Supabase e não abre dentro de outra página.
+
+**Limites conhecidos:**
+
+- Os testes usam um Supabase imitado. No projeto real falta rodar os scripts e a conferência (`06-conferencia.sql`).
+- As simulações rodam no navegador. As fórmulas são públicas neste repositório.
+- O `server` antigo ainda tem as rotas sem proteção. Não o publique.
+
+59 testes novos cobrem as regras do banco e do login. Um deles confere se toda função que o site chama existe nos scripts, com os mesmos parâmetros.
 
 ### 29/12/2026: aquecimento do caldo e demanda de vapor
 

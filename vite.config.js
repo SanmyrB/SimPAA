@@ -8,7 +8,7 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [react(), tailwindcss()],
-    test: { include: ["src/**/testes/*.test.js"], silent: "passed-only" },
+    test: { include: ["{src,supabase}/**/testes/*.test.js"], silent: "passed-only" },
     // No desenvolvimento, o Vite repassa /api para o servidor Express
     server: { proxy: { "/api": `http://localhost:${SERVER_PORT}` } },
   };

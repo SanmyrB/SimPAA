@@ -1,244 +1,46 @@
-import React from "react";
-import Input from "../components/Input";
-import Button from "../components/Button";
-import { Link, useNavigate } from "react-router-dom";
-import { useFormik } from "formik";
-import * as Yup from "yup";
-import axios from "axios";
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import CadastroDeConta from "../components/CadastroDeConta";
+import TelaDeEntrada from "../components/TelaDeEntrada";
+
+const TIPOS = [
+  ["estudante", "Estudante", "Recebeu um link do seu professor? Abra o link para já entrar na turma. Sem ele, a conta funciona igual, e dá para entrar numa turma depois."],
+  ["professor", "Professor", "O cadastro de professor passa por aprovação. Enquanto espera, você já pode usar o simulador."],
+];
 
 const SignUp = () => {
-  const navigate = useNavigate();
-  const [isSubmitting, setIsSubmitting] = React.useState(false);
-  const submitLockRef = React.useRef(false);
-  const formRef = React.useRef(null);
-
-  const validationSchema = Yup.object({
-    email: Yup.string()
-      .email("Digite um e-mail válido")
-      .required("E-mail é obrigatório"),
-    emailConf: Yup.string()
-      .email("Digite um e-mail válido")
-      .required("Confirmação de e-mail é obrigatória")
-      .oneOf([Yup.ref("email")], "Os e-mails não são iguais"),
-    senha: Yup.string()
-      .min(6, "A senha deve ter pelo menos 6 caracteres")
-      .required("Senha é obrigatória"),
-    area: Yup.string().required("Área é obrigatória"),
-  });
-
-  const formik = useFormik({
-    initialValues: {
-      email: "",
-      emailConf: "",
-      senha: "",
-      area: "",
-    },
-    validationSchema,
-    onSubmit: async (values) => {
-      if (isSubmitting || submitLockRef.current) {
-        return;
-      }
-
-      try {
-        submitLockRef.current = true;
-        setIsSubmitting(true);
-        formik.setSubmitting(true);
-        formik.setStatus("");
-
-        const response = await axios.post("/api/cadastrar", {
-          email: values.email,
-          senha: values.senha,
-          area: values.area,
-        });
-
-        if (response.data.success) {
-          formik.setStatus("Usuário cadastrado com sucesso! Redirecionando...");
-
-          setTimeout(() => {
-            navigate("/");
-          }, 1500);
-        } else {
-          formik.setStatus(
-            response.data.message || "Erro ao cadastrar usuário",
-          );
-        }
-      } catch (error) {
-        console.error("Erro completo no cadastro:", error);
-
-        if (error.response) {
-          const errorMessage =
-            error.response.data?.message || "Erro no servidor";
-          formik.setStatus(errorMessage);
-        } else if (error.request) {
-          formik.setStatus(
-            "Servidor não respondeu. Verifique se o backend está rodando.",
-          );
-        } else {
-          formik.setStatus("Erro ao processar cadastro: " + error.message);
-        }
-      } finally {
-        setTimeout(() => {
-          submitLockRef.current = false;
-          setIsSubmitting(false);
-          formik.setSubmitting(false);
-        }, 1000);
-      }
-    },
-  });
-
-  // Handler customizado para o formulário
-  const handleFormSubmit = (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-
-    if (isSubmitting || formik.isSubmitting || submitLockRef.current) {
-      return;
-    }
-
-    formik.handleSubmit(e);
-  };
+  const [tipo, setTipo] = useState("estudante");
 
   return (
-    <div className="flex min-h-screen">
-      <aside className="w-[40%] bg-gray-200 p-[50px] flex flex-col justify-center align-center">
-        <div>
-          <div className="bg-white rounded-md shadow p-4 items-center w-[90%]">
-            <img
-              src="/img/Logo_Usina.png"
-              alt="SimPAA"
-              className="mb-4"
-            />
-            <p>Crie sua conta</p>
-
-            <form ref={formRef} onSubmit={handleFormSubmit} noValidate>
-              <p className="mt-4">E-mail</p>
-              <Input
-                type="email"
-                name="email"
-                placeholder="Digite seu e-mail"
-                value={formik.values.email}
-                onChange={formik.handleChange}
-                onBlur={formik.handleBlur}
-                disabled={isSubmitting || formik.isSubmitting}
+    <TelaDeEntrada titulo="Crie sua conta">
+      <fieldset className="mt-4">
+        <legend className="mb-2 text-[12px] font-medium text-gray-700">Você é</legend>
+        <div className="flex gap-6">
+          {TIPOS.map(([id, nome]) => (
+            <label key={id} className="flex items-center gap-2">
+              <input
+                type="radio"
+                name="tipo"
+                value={id}
+                checked={tipo === id}
+                onChange={() => setTipo(id)}
               />
-              {formik.touched.email && formik.errors.email && (
-                <div className="text-red-500 text-sm mt-1">
-                  {formik.errors.email}
-                </div>
-              )}
-
-              <p className="mt-4">Confirme seu E-mail</p>
-              <Input
-                type="email"
-                name="emailConf"
-                placeholder="Confirme seu e-mail"
-                value={formik.values.emailConf}
-                onChange={formik.handleChange}
-                onBlur={formik.handleBlur}
-                disabled={isSubmitting || formik.isSubmitting}
-              />
-              {formik.touched.emailConf && formik.errors.emailConf && (
-                <div className="text-red-500 text-sm mt-1">
-                  {formik.errors.emailConf}
-                </div>
-              )}
-
-              <p className="mt-4">Senha</p>
-              <Input
-                type="password"
-                name="senha"
-                placeholder="Digite sua senha"
-                value={formik.values.senha}
-                onChange={formik.handleChange}
-                onBlur={formik.handleBlur}
-                disabled={isSubmitting || formik.isSubmitting}
-              />
-              {formik.touched.senha && formik.errors.senha && (
-                <div className="text-red-500 text-sm mt-1">
-                  {formik.errors.senha}
-                </div>
-              )}
-
-              <p className="mt-4">Área</p>
-              <Input
-                type="text"
-                name="area"
-                placeholder="Digite sua área"
-                value={formik.values.area}
-                onChange={formik.handleChange}
-                onBlur={formik.handleBlur}
-                disabled={isSubmitting || formik.isSubmitting}
-              />
-              {formik.touched.area && formik.errors.area && (
-                <div className="text-red-500 text-sm mt-1">
-                  {formik.errors.area}
-                </div>
-              )}
-
-              {formik.status && (
-                <div
-                  className={`text-sm mt-2 text-center ${
-                    formik.status.includes("✅") ||
-                    formik.status.includes("sucesso")
-                      ? "text-green-600 font-medium"
-                      : "text-red-500"
-                  }`}
-                >
-                  {formik.status}
-                </div>
-              )}
-
-              <Button
-                className="mt-4"
-                type="submit"
-                disabled={
-                  isSubmitting || formik.isSubmitting || submitLockRef.current
-                }
-                onClick={(e) => {
-                  if (
-                    isSubmitting ||
-                    formik.isSubmitting ||
-                    submitLockRef.current
-                  ) {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    console.log("🖱️ Clique no botão bloqueado");
-                  }
-                }}
-              >
-                {isSubmitting || formik.isSubmitting
-                  ? "Cadastrando..."
-                  : "Registre-se"}
-              </Button>
-            </form>
-
-            <label className="block mt-4 text-center">
-              Já tem uma conta?
-              <strong>
-                <Link
-                  to="/"
-                  className="text-blue-600 hover:text-blue-800"
-                  onClick={(e) => {
-                    if (isSubmitting || formik.isSubmitting) {
-                      e.preventDefault();
-                    }
-                  }}
-                >
-                  &nbsp;Entre aqui
-                </Link>
-              </strong>
+              {nome}
             </label>
-          </div>
+          ))}
         </div>
-      </aside>
-      <main className="flex-1 bg-gray-400">
-        <img
-          src="/img/imagem_fundo.png"
-          alt="Usina"
-          className="w-full h-full object-cover"
-        />
-      </main>
-    </div>
+      </fieldset>
+      <p className="mt-2 text-sm text-gray-600">
+        {TIPOS.find(([id]) => id === tipo)[2]}
+      </p>
+      <CadastroDeConta key={tipo} tipo={tipo} />
+      <p className="mt-4 text-center">
+        Já tem uma conta?{" "}
+        <Link to="/" className="font-bold text-blue-600 hover:text-blue-800">
+          Entre aqui
+        </Link>
+      </p>
+    </TelaDeEntrada>
   );
 };
 

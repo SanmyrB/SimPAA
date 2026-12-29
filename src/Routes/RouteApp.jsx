@@ -1,141 +1,86 @@
 // Routes/RouteApp.jsx
-import { Fragment } from "react";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import Home from "../pages/Home";
 import SignIn from "../pages/SignIn";
 import SignUp from "../pages/SignUp";
+import RedefinirSenha from "../pages/RedefinirSenha";
+import NovaSenha from "../pages/NovaSenha";
+import MinhaConta from "../pages/MinhaConta";
+import MinhaTurma from "../pages/MinhaTurma";
+import Convite from "../pages/Convite";
+import Pedidos from "../pages/Pedidos";
+import VerificarCodigo from "../components/VerificarCodigo";
+import { useAuth } from "../context/useAuth";
+import { sair } from "../services/conta";
 
 // Importando as páginas específicas
 import Inicio from "../pages/Inicio";
 import PrevAcucar from "../pages/PrevAcucar";
-import prevVap from "../pages/prevVap";
-import prevDest from "../pages/prevDest";
+import PrevVap from "../pages/prevVap";
+import PrevDest from "../pages/prevDest";
 import OscilMix from "../pages/oscilMix";
-import oscilMix from "../pages/oscilMix";
-import planSafra from "../pages/planSafra";
+import PlanSafra from "../pages/planSafra";
 
-const Private = ({ Item, allowedAreas }) => {
-  const usuarioLogado = sessionStorage.getItem("usuarioLogado");
+// Tudo que fica em /home: só abre com a sessão completa e o perfil lido.
+// A tela só organiza: quem decide o acesso é o banco (supabase/).
+const Private = ({ children }) => {
+  const { carregando, usuario, recuperando, precisaCodigo, perfil, falhou, reler } =
+    useAuth();
 
-  if (!usuarioLogado) return <SignIn />;
-
-  try {
-    const userData = JSON.parse(usuarioLogado);
-    const userArea = userData.area;
-
-    // Se áreas específicas forem definidas e o usuário não tiver acesso
-    if (allowedAreas && !allowedAreas.includes(userArea)) {
-      return (
-        <div className="p-6">
-          <h1 className="text-2xl font-bold text-red-600">Acesso Negado</h1>
-          <p className="text-gray-700">
-            Você não tem permissão para acessar esta página. Sua área (
-            {userArea || "Não definida"}) não possui acesso a este recurso.
-          </p>
-          <p className="text-sm text-gray-500 mt-2">
-            Áreas permitidas: {allowedAreas.join(", ")}
-          </p>
-          <button
-            onClick={() => window.history.back()}
-            className="mt-4 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors"
-          >
-            Voltar
-          </button>
-        </div>
-      );
-    }
-
-    return <Item />;
-  } catch (error) {
-    console.error(error);
-    return <SignIn />;
-  }
+  if (carregando) return <p className="p-6">Carregando...</p>;
+  if (!usuario) return <Navigate to="/" replace />;
+  if (recuperando) return <Navigate to="/nova-senha" replace />;
+  if (precisaCodigo) return <VerificarCodigo />;
+  if (falhou)
+    return (
+      <div className="space-y-4 p-6">
+        <p>Não foi possível ler a sua conta. Confira a internet e tente de novo.</p>
+        <button type="button" onClick={reler} className="mr-6 text-blue-600">
+          Tentar de novo
+        </button>
+        <button type="button" onClick={sair} className="text-blue-600">
+          Sair
+        </button>
+      </div>
+    );
+  if (!perfil) return <p className="p-6">Carregando...</p>;
+  return children;
 };
+
+const SoProfessor = ({ children }) =>
+  useAuth().professor ? children : <Navigate to="/home" replace />;
+
+const SoAdministrador = ({ children }) =>
+  useAuth().admin ? children : <Navigate to="/home" replace />;
 
 const RoutesApp = () => {
   return (
     <BrowserRouter>
-      <Fragment>
-        <Routes>
-          {/* Rota principal Home com layout e sub-rotas */}
-          <Route path="/home" element={<Private Item={Home} />}>
-            {/* Início - Disponível para todas as áreas */}
-            <Route
-              index
-              element={
-                <Private
-                  Item={Inicio}
-                  allowedAreas={[
-                    "Planejamento e Controle de Produção",
-                    "Fábrica de Açúcar",
-                    "Destilaria",
-                    "Caldeira",
-                  ]}
-                />
-              }
-            />
-            <Route
-              path="inicio"
-              element={
-                <Private
-                  Item={Inicio}
-                  allowedAreas={[
-                    "Planejamento e Controle de Produção",
-                    "Fábrica de Açúcar",
-                    "Caldeira",
-                    "Destilaria",
-                  ]}
-                />
-              }
-            />
+      <Routes>
+        {/* Rota principal Home com layout e sub-rotas */}
+        <Route path="/home" element={<Private><Home /></Private>}>
+          <Route index element={<Inicio />} />
+          <Route path="inicio" element={<Inicio />} />
+          <Route path="conta" element={<MinhaConta />} />
+          <Route path="turma" element={<SoProfessor><MinhaTurma /></SoProfessor>} />
+          <Route path="pedidos" element={<SoAdministrador><Pedidos /></SoAdministrador>} />
 
-            <Route
-              path="previsibilidade-acucar"
-              element={
-                <Private
-                  Item={PrevAcucar}
-                  allowedAreas={["Fábrica de Açúcar"]}
-                />
-              }
-            />
+          <Route path="previsibilidade-acucar" element={<PrevAcucar />} />
+          <Route path="previsibilidade-vapor" element={<PrevVap />} />
+          <Route path="previsibilidade-destilaria" element={<PrevDest />} />
+          <Route path="oscilacao-mix" element={<OscilMix />} />
+          <Route path="planejamento-safra" element={<PlanSafra />} />
+          <Route path="*" element={<Navigate to="/home" replace />} />
+        </Route>
 
-            <Route
-              path="previsibilidade-vapor"
-              element={<Private Item={prevVap} allowedAreas={["Caldeira"]} />}
-            />
-
-            <Route
-              path="previsibilidade-destilaria"
-              element={
-                <Private Item={prevDest} allowedAreas={["Destilaria"]} />
-              }
-            />
-            <Route
-              path="oscilacao-mix"
-              element={
-                <Private
-                  Item={oscilMix}
-                  allowedAreas={["Planejamento e Controle de Produção"]}
-                />
-              }
-            />
-            <Route
-              path="planejamento-safra"
-              element={
-                <Private
-                  Item={planSafra}
-                  allowedAreas={["Planejamento e Controle de Produção"]}
-                />
-              }
-            />
-          </Route>
-
-          {/* Rotas públicas */}
-          <Route path="/" element={<SignIn />} />
-          <Route exact path="/signup" element={<SignUp />} />
-          <Route path="*" element={<SignIn />} />
-        </Routes>
-      </Fragment>
+        {/* Rotas públicas */}
+        <Route path="/" element={<SignIn />} />
+        <Route path="/signup" element={<SignUp />} />
+        <Route path="/convite" element={<Convite />} />
+        <Route path="/redefinir-senha" element={<RedefinirSenha />} />
+        <Route path="/nova-senha" element={<NovaSenha />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
     </BrowserRouter>
   );
 };
