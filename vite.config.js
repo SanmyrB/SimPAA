@@ -1,3 +1,4 @@
+import { env } from "node:process";
 import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
@@ -8,7 +9,13 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [react(), tailwindcss()],
-    test: { include: ["{src,supabase}/**/testes/*.test.js"], silent: "passed-only" },
+    // Commit publicado, que a Vercel informa: vai no registro de erros e no relato
+    define: {
+      "import.meta.env.VITE_VERSAO": JSON.stringify(
+        env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? "local",
+      ),
+    },
+    test: { include: ["{src,supabase}/**/testes/*.test.{js,jsx}"], silent: "passed-only" },
     // No desenvolvimento, o Vite repassa /api para o servidor Express
     server: { proxy: { "/api": `http://localhost:${SERVER_PORT}` } },
   };

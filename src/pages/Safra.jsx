@@ -4,6 +4,7 @@ import { gerarSafras, MIX_ACUCAR, SAFRAS } from "../calculos/safra";
 import Exportar from "../components/Exportar";
 import FormularioDaSafra from "../components/FormularioDaSafra";
 import GraficoMensal from "../components/GraficoMensal";
+import Limites from "../components/Limites";
 import Medidas from "../components/Medidas";
 import TabelaDaSafra from "../components/TabelaDaSafra";
 import { abasDaSafra, objetoDaSafra } from "../usina/exportar";
@@ -189,6 +190,7 @@ const Safra = () => {
             <TabelaDaSafra {...resultado} />
           </div>
 
+          <Limites tela="safra" />
           <Exportar
             nome="safra"
             texto={`Vão os sete meses, os totais das ${SAFRAS} safras, as faixas e os parâmetros fixos.`}

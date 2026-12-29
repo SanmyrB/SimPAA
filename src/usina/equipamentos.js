@@ -119,7 +119,7 @@ export const EQUIPAMENTOS = [
     largo: true,
     nome: "Extração",
     desenho: "moenda",
-    faz: "Separa o caldo da fibra. A água de embebição lava o bagaço e leva mais açúcar.",
+    faz: "Separa o caldo da fibra. Aqui a água de embebição só dilui o caldo, porque a extração é digitada. Na usina, ela também leva mais açúcar.",
     mostra: [
       [
         "Caldo misto",
@@ -632,7 +632,7 @@ export const INDICES = [
   ["Etanol por tonelada de cana", "L", (r) => (r.etanol * 1000) / r.canaDoDia, 1],
   ["Vapor VE por tonelada de cana", "kg", (r) => (r.vaporVE * 1000) / r.canaPorHora, 0],
   ["Eletricidade por tonelada de cana", "kWh", (r) => (r.energia * 1000) / r.canaPorHora, 0],
-  ["Sobra de vapor", "t/h", (r) => r.vapor - r.vaporVE, 1],
+  ["Vapor que resta para colunas e cozedores", "t/h", (r) => r.vapor - r.vaporVE, 1],
   ["Sobra de bagaço", "t/h", (r) => r.bagaco - r.bagacoQueimado, 1],
 ];
 

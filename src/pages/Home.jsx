@@ -3,6 +3,7 @@ import { Outlet, useLocation } from "react-router-dom";
 import { SAFRA_BASE, USINA_BASE } from "../calculos/cenarioBase";
 import Aside from "../components/Aside";
 import Esqueleto from "../components/Esqueleto";
+import LimiteDeErro from "../components/LimiteDeErro";
 import LinksLegais from "../components/LinksLegais";
 import MenuDaConta from "../components/MenuDaConta";
 import Tutorial from "../components/Tutorial";
@@ -61,9 +62,11 @@ const Home = () => {
       <Aside aoAbrirTutorial={abrirTutorial} />
       <MenuDaConta />
       <main className="min-w-0 bg-fundo">
-        <Suspense fallback={<Esqueleto />}>
-          <Outlet context={contexto} />
-        </Suspense>
+        <LimiteDeErro chave={pathname}>
+          <Suspense fallback={<Esqueleto />}>
+            <Outlet context={contexto} />
+          </Suspense>
+        </LimiteDeErro>
       </main>
       {/* No celular, os links legais descem para o fim da página */}
       <footer className="pe">

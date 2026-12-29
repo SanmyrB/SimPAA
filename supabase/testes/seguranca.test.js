@@ -107,7 +107,7 @@ describe("scripts", () => {
 });
 
 describe("quem não entrou", () => {
-  it.each(["perfis", "professores", "convites", "alunos", "administradores"])("não lê %s", (t) =>
+  it.each(["perfis", "professores", "convites", "alunos", "administradores", "erros_do_site"])("não lê %s", (t) =>
     expect(como(db, null, `select * from public.${t}`)).rejects.toThrow("permission denied"));
   it.each([
     "meu_vinculo()",
@@ -123,6 +123,7 @@ describe("quem não entrou", () => {
     "vincular(gen_random_uuid(), 'x')",
     "sou_administrador()",
     "apagar_minha_conta()",
+    "registrar_erro('x', null, null, null, null)",
   ])("não chama %s", (f) =>
     expect(como(db, null, `select * from public.${f}`)).rejects.toThrow("permission denied"));
 });
@@ -279,6 +280,25 @@ describe("verificação em duas etapas", () => {
     await expect(como(db, token(bia), "select * from public.meu_vinculo()")).rejects.toThrow("Confirme o código");
     await expect(chamar(token(bia), "entrar_na_turma($1)", [codigo])).rejects.toThrow("Confirme o código");
     await expect(como(db, token(bia), "select public.apagar_minha_conta()")).rejects.toThrow("Confirme o código");
+  });
+});
+
+describe("registro de erros", () => {
+  const avisar = async (quem, mensagem) =>
+    (await chamar(token(quem), "registrar_erro($1, 'pilha', '/home/mix', 'Teste', 'abc')", [mensagem]))[0].registrar_erro;
+  it("o mesmo erro soma, e ninguém lê a tabela pelo site", async () => {
+    const n = await avisar(ana, "quebrou");
+    expect(await avisar(ana, "quebrou")).toBe(n);
+    expect(await avisar(bia, "quebrou")).not.toBe(n);
+    expect((await db.query("select vezes, pagina from public.erros_do_site where id = $1", [n])).rows).toEqual([{ vezes: 2, pagina: "/home/mix" }]);
+    await expect(como(db, comCodigo(chefe), "select * from public.erros_do_site")).rejects.toThrow("permission denied");
+  });
+  it("para em 20 erros diferentes por hora, corta texto longo e apaga os antigos", async () => {
+    const velho = await avisar(bia, "antigo");
+    await db.query("update public.erros_do_site set ultimo_em = now() - interval '91 days' where id = $1", [velho]);
+    for (let i = 0; i < 19; i++) expect(await avisar(ana, `erro ${i} ${"x".repeat(900)}`)).toBeTruthy();
+    expect(await avisar(ana, "mais um")).toBeNull();
+    expect((await db.query("select 1 from public.erros_do_site where id = $1", [velho])).rows).toEqual([]);
   });
 });
 

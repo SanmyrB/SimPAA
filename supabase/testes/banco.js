@@ -8,6 +8,7 @@ export const SCRIPTS = [
   "02-perfis.sql",
   "03-acessos.sql",
   "04-excluir-conta.sql",
+  "07-registro-de-erros.sql",
 ];
 export const ler = (nome) =>
   readFileSync(new URL(`../${nome}`, import.meta.url), "utf8");

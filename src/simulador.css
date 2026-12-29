@@ -35,7 +35,8 @@
   nav a[aria-current] { background: var(--color-azul); color: #fff; font-weight: 600; }
   nav a[aria-current] svg { color: var(--color-laranja); }
   svg { flex: none; width: 18px; height: 18px; }
-  .ajuda { margin-top: -0.75rem; color: var(--color-apoio); cursor: pointer; }
+  .ajudas { display: grid; gap: 0.25rem; margin-top: -0.75rem; }
+  .ajuda { color: var(--color-apoio); cursor: pointer; }
 
   /* O canavial cresce no espaço que sobra e fica no chão da barra */
   .canavial { flex: 1; min-height: 0; max-height: 280px; margin: auto -1rem -1rem; background: url("/img/canavial.svg") center bottom / 100% auto no-repeat; }
@@ -114,6 +115,8 @@
   .topo p { color: var(--color-apoio); }
   .acoes { display: flex; flex-wrap: wrap; gap: 0.625rem; }
 
+  .limites { margin-top: 1.25rem; }
+  .limites ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 0.625rem 2.5rem; margin: 0.625rem 0 0.75rem; padding-left: 1.25rem; list-style: disc; }
   .folha { min-width: 0; padding: 1.25rem; background: #fff; border: 1px solid var(--color-linha); border-radius: 8px; }
 
   /* Desenhos em traço: .f é o traço fino, .ag a aguada e .li o líquido */
@@ -383,11 +386,9 @@
     .assina b { font-size: 1.75rem; }
     .assina small { font-size: 0.75rem; }
     /* Todas as telas à vista, em duas colunas */
-    nav, .ajuda { grid-column: 1 / -1; min-width: 0; }
-    nav { grid-template-columns: 1fr 1fr; }
+    nav, .ajudas { grid-column: 1 / -1; min-width: 0; grid-template-columns: 1fr 1fr; }
     nav a, .ajuda { min-height: 44px; font-size: 0.875rem; }
-    nav a { gap: 0.5rem; padding-inline: 0.5rem; }
-    .ajuda { margin-top: -0.75rem; padding-inline: 0.5rem; }
+    nav a, .ajuda { gap: 0.5rem; padding-inline: 0.5rem; }
     .canavial, .links-legais { display: none; }
   }
   .simulador .formulario { padding: 1rem; }

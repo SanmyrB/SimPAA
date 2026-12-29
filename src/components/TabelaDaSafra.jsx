@@ -41,7 +41,7 @@ export default function TabelaDaSafra({ mensal, totais }) {
       </table>
       <p className="apoio">
         O balanço é o vapor gerado menos o vapor VE dos evaporadores. O vapor das
-        colunas de destilação não entra.
+        colunas de destilação e dos cozedores não entra.
       </p>
     </section>
   );

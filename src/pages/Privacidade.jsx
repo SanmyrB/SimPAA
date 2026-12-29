@@ -37,6 +37,15 @@ const Privacidade = () => (
         <strong>Aceite:</strong> a versão destes textos que você aceitou e quando.
       </li>
       <li>
+        <strong>Mensagens:</strong> se você nos escrever, o seu e-mail e o que você
+        contou, para entender e responder.
+      </li>
+      <li>
+        <strong>Erros do site:</strong> quando uma tela quebra, a mensagem técnica,
+        a página, o navegador, a versão do site e a sua conta. O que você digitou
+        no simulador não vai.
+      </li>
+      <li>
         <strong>Dados técnicos:</strong> registros de acesso, como endereço IP,
         navegador, data e hora, guardados pelos fornecedores para segurança.
       </li>
@@ -57,7 +66,7 @@ const Privacidade = () => (
       </li>
       <li>
         <strong>Segurança</strong> (registros de acesso, confirmação de e-mail e
-        limite de tentativas): legítimo interesse (art. 7º, IX).
+        limite de tentativas) e correção de erros do site: legítimo interesse (art. 7º, IX).
       </li>
     </ul>
     <p>Não vendemos, não alugamos e não usamos os seus dados para publicidade.</p>
@@ -98,6 +107,7 @@ const Privacidade = () => (
       Enquanto a sua conta existir. Quando você a apaga, em Minha conta, o perfil,
       o pedido de professor e o vínculo com a turma saem do banco na hora. Se um
       professor apaga a conta, os alunos dele continuam, com conta própria. Os
+      erros do site saem 90 dias depois da última vez, ou junto com a conta. Os
       registros técnicos e as cópias de segurança dos fornecedores são descartados
       no prazo de cada um.
     </p>

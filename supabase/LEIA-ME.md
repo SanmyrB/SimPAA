@@ -13,6 +13,7 @@ O site fala direto com o Supabase, sem servidor próprio. Quem protege os dados 
    | `02-perfis.sql` | nome, instituição, curso e semestre; cada pessoa vê e muda só o próprio perfil |
    | `03-acessos.sql` | professores, link da turma, alunos e administrador |
    | `04-excluir-conta.sql` | a pessoa apaga a própria conta (LGPD) |
+   | `07-registro-de-erros.sql` | quando uma tela quebra, o navegador avisa o banco. Sem ele o site funciona, mas ninguém fica sabendo |
 
 3. Ajuste o painel, na tabela mais abaixo.
 4. No `.env` do projeto, preencha as três linhas. As duas primeiras estão em Project Settings › API Keys, e a chave é a **publicável**. A terceira é o e-mail que aparece em Termos, Privacidade e Quem faz; sem ela, o site mostra só o nome:
@@ -68,6 +69,17 @@ A senha de app fica só no painel do Supabase: nunca no `.env` nem no repositór
 4. Teste no site publicado: cadastro, link do e-mail, login com as duas etapas e troca de senha.
 
 A política de segurança (CSP) do `vercel.json` só deixa o site falar com ele mesmo e com endereços `supabase.co`.
+
+## Erros do site
+
+Para ver o que quebrou, no SQL Editor:
+
+```sql
+select id, vezes, ultimo_em, pagina, mensagem, versao
+  from public.erros_do_site order by ultimo_em desc limit 50;
+```
+
+O `id` é o número que a pessoa vê no aviso e que vai no e-mail de "Problema ou sugestão". A `versao` é o commit publicado.
 
 ## Quem pode o quê
 

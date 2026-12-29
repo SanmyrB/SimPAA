@@ -9,6 +9,7 @@ import {
   GraficoDaReceita,
   GraficoDoMix,
 } from "../components/GraficosDoMix";
+import Limites from "../components/Limites";
 import Medidas from "../components/Medidas";
 import TabelaDoMix from "../components/TabelaDoMix";
 import { abasDoMix, objetoDoMix } from "../usina/exportar";
@@ -153,6 +154,7 @@ const Mix = () => {
             <TabelaDoMix pontos={pontos} visto={visto} />
           </div>
 
+          <Limites tela="mix" />
           <Exportar
             nome="mix"
             texto="Vão os 21 pontos, os dados de entrada e, se você informou os preços, a receita de cada mix."

@@ -4,7 +4,8 @@ Plataforma web que simula a produção de açúcar, etanol e vapor de uma usina.
 
 **Use em [sim-paa.vercel.app](https://sim-paa.vercel.app).**
 
-- [Texto do TCC](docs/tcc/TCC.pdf), também [no repositório da UFMS](https://repositorio.ufms.br/items/67de6282-61a4-4a0e-830f-30c3128aaa00), e [apresentação](docs/tcc/apresentacao.pdf)
+- Documentos do sistema: [requisitos (PRD)](docs/PRD.md), [arquitetura](docs/ARQUITETURA.md) e [banco de dados](docs/BANCO.md)
+- [Texto do TCC](docs/tcc/TCC.pdf), também [no repositório da UFMS](https://repositorio.ufms.br/items/67de6282-61a4-4a0e-830f-30c3128aaa00), e [apresentação](docs/tcc/apresentacao.pdf). **Os números mudaram:** no cenário base, o TCC dá 15.084 sacas e 672 m³ por dia, e o sistema, depois das correções, 11.989 e 684,5
 
 ## Branches
 
@@ -41,7 +42,18 @@ flowchart LR
 | `supabase` | scripts `.sql` do banco, com o [guia para ligar](supabase/LEIA-ME.md) e os testes deles |
 | `server` | API antiga em Express (`index.js`) e tabela de usuários do MySQL (`banco.sql`) |
 | `public/img` | imagens |
+| `docs` | requisitos (`PRD.md`), arquitetura (`ARQUITETURA.md`) e banco (`BANCO.md`) |
 | `docs/tcc` | texto e apresentação do TCC |
+
+## Antes de publicar
+
+A `production` vai direto para o ar. Antes de enviar para ela:
+
+1. `npm run conferir`: testes, ESLint e build, como no GitHub.
+2. Abrir no navegador cada tela que mudou, no computador e no celular.
+3. Mudou um cálculo? `npm run referencia`, `VERSAO_DO_CALCULO` nova e conferir se os textos da tela e os limites ainda valem.
+4. Mudou um `.sql`? Rodar no Supabase antes, e depois o `06`.
+5. Depois do envio: abrir o site publicado, entrar e refazer o cenário base.
 
 ## Rodar no computador
 
@@ -89,12 +101,49 @@ A marca 📖 mostra, em cada mudança abaixo, o que veio destes dois livros:
 | Erros de cálculo: vapor dos evaporadores | vol. 2, p. 555 | p. 318 |
 | Erros de cálculo: massa e volume do caldo | vol. 1, p. 513 | |
 
+### 29/12/2026: Limites do modelo na tela e proteção contra tela em branco
+
+**Resultado:** a tela não afirma mais o que a conta não faz, e uma tela que quebra mostra um aviso no lugar da página em branco. Nenhum cálculo muda.
+
+O que a tela diz:
+
+- **Embebição** (`equipamentos.js`). Antes: "lava o bagaço e leva mais açúcar". Agora: diz que aqui a água só dilui o caldo, porque a extração é digitada. 📖 Na usina, mais água extrai mais (Hugot, p. 318).
+- **"Sobra de vapor"** virou "Vapor que resta para colunas e cozedores". O número é o mesmo: ele nunca descontou esses dois consumos. A nota da safra passa a citar também os cozedores.
+- **O que este modelo não considera** (`Limites.jsx`, textos em `usina/limites.js`): lista junto dos resultados das três telas, e também no Excel (aba Sobre) e no JSON.
+- **Versão do cálculo:** aparece na tela e nos arquivos. Sem ela, uma correção no meio do semestre mudaria o gabarito sem ninguém notar.
+- **Números do TCC e de hoje:** ao lado do link do TCC, aqui e em "Quem faz".
+
+O que protege:
+
+- **Tela que quebra** (`LimiteDeErro.jsx`): aviso com os botões "Recarregar a página" e "Contar o que aconteceu". O menu continua funcionando.
+- **Publicação nova com o site aberto** (`main.jsx`): o arquivo antigo da tela some, e antes a página ficava em branco. Agora ela recarrega sozinha.
+- **Registro de erros** (`supabase/07-registro-de-erros.sql`): o banco guarda a mensagem técnica, sem e-mail nem o que foi digitado, por 90 dias. A Política de Privacidade cita isso, e o aceite é pedido de novo.
+- **Testes novos:** todas as telas desenham sem quebrar, com cada tipo de conta; os números do texto são os que o sistema calcula; e mudar um cálculo sem trocar a versão dele trava o teste.
+- **GitHub** (`.github/workflows/testes.yml`): testes, ESLint e build a cada envio. O ESLint deixa de olhar o `server` antigo.
+
+### 29/12/2026: Problema ou sugestão
+
+**Resultado:** o menu ganha o botão "Problema ou sugestão", para a pessoa contar um erro ou propor uma melhoria. Antes, ela precisava achar o e-mail em "Quem faz".
+
+- **Como funciona** (`RelatarProblema.jsx`): a pessoa escreve na janela e escolhe abrir no Gmail, abrir em outro e-mail ou copiar. A mensagem já leva a tela, a data, o navegador, a versão do site e o número do último erro. O site não envia nem guarda nada: quem envia é a pessoa.
+- **Quando aparece:** só com `VITE_EMAIL_CONTATO` preenchido.
+- **Privacidade** (`Privacidade.jsx`): a lista de dados passa a citar as mensagens recebidas.
+- **Teste** (`relato.test.js`): textos com `&`, `%`, `#` e quebra de linha chegam inteiros ao e-mail.
+
 ### 29/12/2026: Pronto para publicar
 
 - **Login no site publicado** (`vercel.json`): a política de segurança tinha um marcador no lugar do endereço do Supabase e bloquearia o login. Agora aceita endereços `supabase.co`.
 - **No ar** em [sim-paa.vercel.app](https://sim-paa.vercel.app), com o endereço também no topo deste README.
 - **Só o site vai para o ar:** a configuração diz que o projeto é um site Vite. O `server` antigo não é publicado.
 - **Passo a passo:** em [`supabase/LEIA-ME.md`](supabase/LEIA-ME.md), na parte "Ao publicar".
+
+### 29/12/2026: Documentos do sistema
+
+**Resultado:** a pasta `docs` ganha três documentos. Nenhum código, cálculo ou tela muda.
+
+- **[PRD](docs/PRD.md):** para quem é, o que o sistema faz, os limites do modelo e o que falta antes da primeira aula.
+- **[Arquitetura](docs/ARQUITETURA.md):** camadas, ordem dos cálculos, rotas, segurança, decisões e dívidas técnicas.
+- **[Banco](docs/BANCO.md):** tabelas, permissões, funções, gatilhos e o que sai ao apagar uma conta. Conferido num banco criado com os scripts.
 
 ### 29/12/2026: Conta no canto direito, tutorial e revisão item por item
 

@@ -4,6 +4,7 @@ import { simularUsina } from "../calculos/usina";
 import CartoesDeEquipamentos from "../components/CartoesDeEquipamentos";
 import Exportar from "../components/Exportar";
 import FormularioDaUsina from "../components/FormularioDaUsina";
+import Limites from "../components/Limites";
 import Medidas from "../components/Medidas";
 import Sensibilidade from "../components/Sensibilidade";
 import { buscarEquipamentos, INDICES, PARTES, RESUMO } from "../usina/equipamentos";
@@ -104,6 +105,7 @@ const Simulacao = () => {
             )}
           </div>
 
+          <Limites tela="usina" />
           <Exportar
             nome="usina"
             texto="Vai a simulação inteira: dados de entrada, resultados, evaporadores efeito por efeito, índices e todos os valores calculados."

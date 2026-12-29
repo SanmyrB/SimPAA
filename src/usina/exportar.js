@@ -2,6 +2,7 @@
 import { EVAPORADORES_NOMES } from "../calculos/simulacao.js";
 import { EQUIPAMENTOS, INDICES, RESUMO } from "./equipamentos.js";
 import { GRUPOS_DO_MIX, listarEntradas } from "./formulario.js";
+import { LIMITES, VERSAO_DO_CALCULO } from "./limites.js";
 import { FAIXAS, GRUPO_DA_META, GRUPOS_DA_SAFRA, TOTAIS } from "./safra.js";
 import { listarValores } from "./valores.js";
 
@@ -17,6 +18,15 @@ const abaDeEntradas = (dados, grupos) => [
   [
     ["Grupo", "Dado", "Valor", "Unidade"],
     ...listarEntradas(dados, grupos).flatMap(([grupo, l]) => l.map((x) => [grupo, ...x])),
+  ],
+];
+
+const abaSobre = (tela) => [
+  "Sobre",
+  [
+    ["Assunto", "Texto"],
+    ["Versão do cálculo", VERSAO_DO_CALCULO],
+    ...LIMITES[tela].map((texto) => ["Não considera", texto]),
   ],
 ];
 
@@ -73,6 +83,7 @@ export function abasDaUsina(dados, r) {
     ["Resultados", [["Equipamento", "Resultado", "Valor", "Unidade"], ...equipamentos]],
     ["Evaporadores", [titulos, ...linhas]],
     ["Todos os valores", [["Equipamento", "Valor calculado", "Etapa", "Valor"], ...valores]],
+    abaSobre("usina"),
   ];
 }
 
@@ -89,16 +100,18 @@ const entradasEmObjeto = (dados, grupos) =>
     listarEntradas(dados, grupos).map(([grupo, l]) => [grupo, emObjeto(l)]),
   );
 
-const capa = (simulacao) => ({
+const capa = (simulacao, tela) => ({
   sistema: "SimPAA - Simulador de Produção de Açúcar e Álcool",
   simulacao,
   geradoEm: new Date().toISOString(),
+  versaoDoCalculo: VERSAO_DO_CALCULO,
+  limites: LIMITES[tela],
 });
 
 export function objetoDaUsina(dados, r) {
   const [titulos, linhas] = efeitos(r);
   return {
-    ...capa("Usina completa"),
+    ...capa("Usina completa", "usina"),
     entradas: entradasEmObjeto(dados),
     totais: emObjeto(ler(RESUMO, r)),
     indices: emObjeto(ler(INDICES, r)),
@@ -137,12 +150,13 @@ const tabelaDoMix = (pontos, receitas) => [
 export const abasDoMix = (dados, pontos, receitas) => [
   ["Mix", tabelaDoMix(pontos, receitas)],
   abaDeEntradas(dados, GRUPOS_DO_MIX),
+  abaSobre("mix"),
 ];
 
 export function objetoDoMix(dados, pontos, receitas) {
   const [titulos, ...linhas] = tabelaDoMix(pontos, receitas);
   return {
-    ...capa("Oscilação de Mix"),
+    ...capa("Oscilação de Mix", "mix"),
     entradas: entradasEmObjeto(dados, GRUPOS_DO_MIX),
     pontos: linhas.map((l) => Object.fromEntries(titulos.map((t, i) => [t, l[i]]))),
   };
@@ -197,6 +211,7 @@ export function abasDaSafra(dados, resultado) {
         ...entradasDaSafra(dados).flatMap(([grupo, l]) => l.map((x) => [grupo, ...x])),
       ],
     ],
+    abaSobre("safra"),
   ];
 }
 
@@ -205,7 +220,7 @@ export function objetoDaSafra(dados, resultado) {
   const objetos = ([titulos, ...linhas]) =>
     linhas.map((l) => Object.fromEntries(titulos.map((nome, i) => [nome, l[i]])));
   return {
-    ...capa("Planejamento de Safra"),
+    ...capa("Planejamento de Safra", "safra"),
     entradas: Object.fromEntries(
       entradasDaSafra(dados).map(([grupo, l]) => [grupo, emObjeto(l)]),
     ),

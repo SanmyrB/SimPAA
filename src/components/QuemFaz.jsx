@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { Mail, X } from "lucide-react";
-import { AUTOR, EMAIL_DE_CONTATO, LINKS_DO_AUTOR } from "../utils/legal";
+import { AUTOR, DO_TCC_PARA_HOJE, EMAIL_DE_CONTATO, LINKS_DO_AUTOR } from "../utils/legal";
 
 // Os três primeiros repetem, em poucas palavras, a Política de Privacidade:
 // ao mudar um, confira o outro.
@@ -63,6 +63,7 @@ export default function QuemFaz({ aoFechar }) {
               </li>
             ))}
           </ul>
+          <p>{DO_TCC_PARA_HOJE}</p>
           {EMAIL_DE_CONTATO && (
             <p className="contato">
               <Mail size={16} aria-hidden="true" />

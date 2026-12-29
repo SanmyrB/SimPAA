@@ -25,6 +25,13 @@ const MENSAGENS = {
   PGRST202: "O banco ainda não tem esta função. Rode os scripts da pasta supabase.",
 };
 
+// O registro de erros (services/registroDeErros.js) quer saber dos que nenhuma
+// regra abaixo reconhece
+let avisarInesperado = () => {};
+export const quandoErroInesperado = (avisar) => {
+  avisarInesperado = avisar;
+};
+
 // Mensagem em português para os erros do login e do banco
 export function mensagemDoErro(erro) {
   const codigo = String(erro?.code ?? "");
@@ -33,8 +40,7 @@ export function mensagemDoErro(erro) {
   if (codigo.startsWith("current_password")) return MENSAGENS.senha_atual_errada;
   // Regras das funções do banco já vêm em português
   if (codigo === "P0001" || (codigo === "42501" && erro.hint)) return erro.message;
-  return (
-    MENSAGENS[codigo] ??
-    "Não foi possível concluir. Confira a internet e tente de novo."
-  );
+  if (MENSAGENS[codigo]) return MENSAGENS[codigo];
+  avisarInesperado(erro);
+  return "Não foi possível concluir. Confira a internet e tente de novo.";
 }

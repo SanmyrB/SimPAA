@@ -55,6 +55,7 @@
   header button { padding: 0.375rem; border-radius: 6px; color: var(--color-apoio); cursor: pointer; }
   header button:hover { background: var(--color-cinza); }
   .autor { padding: 1rem 1.25rem; border-radius: 8px; background: var(--color-fundo); }
+  .autor ul + p { margin-top: 0.75rem; }
   .autor ul { display: flex; flex-wrap: wrap; gap: 0.375rem 1.25rem; margin-top: 0.75rem; }
   a { font-size: inherit; font-weight: 600; color: var(--color-azul); text-decoration: underline; text-underline-offset: 3px; }
   .contato { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.625rem; overflow-wrap: anywhere; }
@@ -73,4 +74,38 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .quem-faz { animation: none; }
+}
+
+/* Problema ou sugestão: a mesma janela, com formulário */
+.relato {
+  width: min(560px, calc(100vw - 2rem));
+
+  form { padding: 1.5rem; }
+  fieldset { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; margin-bottom: 1rem; }
+  legend, form > label { margin-bottom: 0.375rem; font-weight: 600; }
+  fieldset label { display: flex; align-items: center; gap: 0.5rem; min-height: 32px; cursor: pointer; }
+  fieldset input { width: 18px; height: 18px; accent-color: var(--color-azul); }
+  form > label { display: block; }
+  textarea { width: 100%; padding: 0.625rem 0.75rem; border: 1px solid #a9b4c0; border-radius: 6px; font: inherit; resize: vertical; }
+  p { margin-top: 0.5rem; font-size: 0.875rem; color: var(--color-apoio); }
+  p[role="status"] { min-height: 1.5em; font-weight: 600; color: var(--color-azul); }
+}
+@media (max-width: 600px) {
+  .relato .envios button { flex: 1 1 100%; }
+}
+
+/* Botões da janela e do aviso de erro */
+:is(.relato, .tela-de-erro) .envios { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+:is(.relato, .tela-de-erro) .envios button { min-height: 44px; padding: 0 1rem; border: 1px solid #a9b4c0; border-radius: 6px; font-weight: 600; color: var(--color-azul); cursor: pointer; }
+:is(.relato, .tela-de-erro) .envios button:hover { background: var(--color-cinza); }
+:is(.relato, .tela-de-erro) .envios button:first-child { border-color: var(--color-azul); background: var(--color-azul); color: #fff; }
+:is(.relato, .tela-de-erro) .envios button:first-child:hover { background: var(--color-azul-fundo); }
+
+/* No lugar de uma tela que quebrou (TelaDeErro.jsx) */
+.tela-de-erro {
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 5rem 1rem;
+
+  h1 { margin-bottom: 0.5rem; font: 700 1.75rem/1.2 var(--font-titulo); color: var(--color-azul); }
 }

@@ -12,6 +12,7 @@
     "start": "node server/index.js",
     "lint": "eslint .",
     "test": "vitest run",
+    "conferir": "vitest run && eslint . && vite build",
     "referencia": "node src/calculos/testes/gerarReferencia.js"
   },
   "dependencies": {
