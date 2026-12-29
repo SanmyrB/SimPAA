@@ -69,10 +69,14 @@ export function simularExtracao(e) {
   });
 }
 
-/** Fábrica de açúcar: do caldo que sai da moenda até as sacas e o mel final. */
+/**
+ * Fábrica de açúcar: do caldo que sai da moenda até as sacas e o mel final.
+ * Sem caldo (mix 0%), ela não roda, e o resultado vem vazio.
+ */
 export function simularFabrica(e, Extracao) {
   const ext = Extracao.Extração;
   const vazCaldoFab = ext["Vazão de Caldo para a Fábrica (m³/h)"] || 0;
+  if (vazCaldoFab <= 0) return {};
 
   const Regeneradores = PrevLib.calcularAquecimento({
     nome: "Aquecedor",
@@ -179,13 +183,10 @@ export function simularFabrica(e, Extracao) {
   };
 }
 
-/**
- * Destilaria: o caldo que não foi para a fábrica, mais o mel e o filtrado dela.
- * Sem `fabrica` (mix 0%), entra só o caldo.
- */
+/** Destilaria: o caldo que não foi para a fábrica, mais o mel e o filtrado dela. */
 export function simularDestilaria(e, Extracao, fabrica) {
   const ext = Extracao.Extração;
-  const filtrado = fabrica?.FiltroPrensa?.["Filtro Prensa"];
+  const filtrado = fabrica.FiltroPrensa?.["Filtro Prensa"];
 
   const TanqueMistura = PrevDestLib.tanqMistura({
     mCaldo:
@@ -193,7 +194,7 @@ export function simularDestilaria(e, Extracao, fabrica) {
       (ext["Vazão de Caldo para a Fábrica (m³/h)"] || 0),
     bCaldo: e.brixCaldo,
     polCaldo: e.polCaldo,
-    mMel: fabrica?.Cozedores?.Cozedores?.["Vazão de Mel Final"] || 0,
+    mMel: fabrica.Cozedores?.Cozedores?.["Vazão de Mel Final"] || 0,
     bMel: e.brixMel,
     purMel: e.purezaMel,
     mFiltrado: filtrado?.["Vazão de Filtrado (ton/h)"] || 0,

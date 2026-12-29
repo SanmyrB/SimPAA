@@ -64,14 +64,44 @@ describe("oscilação de mix", () => {
   it.each(referencia.mix)("mix de $mix%", (ponto) => {
     conferir(simularPontoMix(FORMULARIO, ponto.mix), ponto);
   });
-  it("em 52%, repete as telas de açúcar e de etanol", () => {
-    expect(simularPontoMix(FORMULARIO, 52)).toEqual({
-      mix: 52,
-      sacas: fabrica.Cozedores.Cozedores["Total de Sacas"],
-      melFinal: fabrica.Cozedores.Cozedores["Vazão de Mel Final"],
-      vaporVE: fabrica.Evaporadores.Evaporadores["Injeção de Vapor VE (ton/h)"],
-      alcool: destilaria.ColunaB["Coluna B"]["Total Produzido (m³/dia)"],
+  it.each([5, 52, 100])("em %i%, repete as telas de açúcar e de etanol", (mix) => {
+    const e = lerFormulario({ ...FORMULARIO, mixFabrica: mix });
+    const ext = simularExtracao(e);
+    const fab = simularFabrica(e, ext);
+    const dest = simularDestilaria(e, ext, fab);
+    expect(simularPontoMix(FORMULARIO, mix)).toEqual({
+      mix,
+      sacas: fab.Cozedores.Cozedores["Total de Sacas"],
+      melFinal: fab.Cozedores.Cozedores["Vazão de Mel Final"],
+      vaporVE: fab.Evaporadores.Evaporadores["Injeção de Vapor VE (ton/h)"],
+      alcool: dest.ColunaB["Coluna B"]["Total Produzido (m³/dia)"],
     });
+  });
+  it("em 0%, a fábrica não roda e todo o caldo vira etanol", () => {
+    const e = lerFormulario({ ...FORMULARIO, mixFabrica: 0 });
+    const ext = simularExtracao(e);
+    const fab = simularFabrica(e, ext);
+    expect(fab).toEqual({});
+    const mosto = simularDestilaria(e, ext, fab).TanqueMistura["Tanque de Mistura"];
+    expect(mosto["ºBrix do Mosto"]).toBeCloseTo(FORMULARIO.brixCaldoPrimario, 6);
+    expect(mosto["Pureza do Mosto (%)"]).toBeCloseTo(
+      (FORMULARIO.polCaldoPrimario / FORMULARIO.brixCaldoPrimario) * 100,
+      6,
+    );
+    expect(simularPontoMix(FORMULARIO, 0)).toMatchObject({ sacas: 0, vaporVE: 0 });
+  });
+  it("o etanol cai de 0% a 100%, sem salto nas pontas", () => {
+    const etanol = Array.from(
+      { length: 101 },
+      (_, mix) => simularPontoMix(FORMULARIO, mix).alcool,
+    );
+    expect(Math.max(...etanol)).toBe(etanol[0]);
+    expect(Math.min(...etanol)).toBe(etanol[100]);
+    expect(etanol[100]).toBeGreaterThan(0);
+    for (let mix = 1; mix <= 100; mix++) {
+      const salto = Math.abs(etanol[mix] - etanol[mix - 1]);
+      expect(salto, `mix de ${mix}%`).toBeLessThan(30);
+    }
   });
   it("campo vazio dá aviso", () => {
     const dados = { ...FORMULARIO, temperaturaCaldoPrimario: "" };

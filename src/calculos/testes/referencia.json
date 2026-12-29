@@ -438,7 +438,7 @@
       "sacas": 0,
       "melFinal": 0,
       "vaporVE": 0,
-      "alcool": 0
+      "alcool": 960
     },
     {
       "mix": 5,
@@ -578,7 +578,7 @@
       "sacas": 28642.482829581993,
       "melFinal": 73.52359987443252,
       "vaporVE": 107.67,
-      "alcool": 0
+      "alcool": 300
     }
   ],
   "safra": {

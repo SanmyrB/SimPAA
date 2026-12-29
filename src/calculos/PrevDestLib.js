@@ -31,7 +31,7 @@ export function tanqMistura({
   const purMosto =
     (mCaldo_ton * bCaldo * purzCaldo +
       mMel * bMel * purMel +
-      mFiltrado * bFiltrado * (polFiltrado / bFiltrado) * 100) /
+      mFiltrado * polFiltrado * 100) /
     (mTotal * bMosto);
 
   const meMosto = 0.000028 * Math.pow(bMosto, 2) + 0.002951 * bMosto + 1.01037;
@@ -120,9 +120,6 @@ export function calFermentacao({ mMosto, bMosto, purMosto, convert = 0.88 }) {
   // --------------------------------------------------------------------------
   const r2 = (v) => Math.round(v * 100) / 100;
   const r4 = (v) => Math.round(v * 10000) / 10000;
-
-  console.log(vazEt_m3);
-  console.log(vazVinho_m3);
 
   return {
     Fermentacao: {

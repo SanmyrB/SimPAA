@@ -104,6 +104,23 @@ Ao parar um evaporador do meio, os seguintes mudam de número: V1 é o vapor do 
 
 A "Pol do caldo" do decantador saiu de `simulacao.js` e `safra.js`, porque nenhuma conta a usa.
 
+#### 3. Etanol em mix de 0% e de 100%
+
+- **Erro:** a tela de mix mostrava zero etanol nas duas pontas. Em 0% não há filtrado, e a pureza do mosto dividia zero por zero. Em 100%, a tela pulava a destilaria, mesmo com o mel e o filtrado indo para ela.
+- **Correção:** em `tanqMistura` (`PrevDestLib.js`), a parcela do filtrado passou de `mFiltrado * bFiltrado * (polFiltrado / bFiltrado) * 100` para `mFiltrado * polFiltrado * 100`, que é a mesma conta sem a divisão. `oscilacaoMix.js` calcula a destilaria em todos os pontos.
+- **Base:** o mosto reúne caldo misto, mel final e filtrado (TCC, p. 61).
+
+| Tela de mix, cenário base | Antes | Depois |
+|---|---|---|
+| Mix de 0%: etanol (m³/dia) | 0 | 960 |
+| Mix de 100%: etanol (m³/dia) | 0 | 300 |
+
+Os outros pontos não mudaram. O máximo de etanol em mix baixo e a queda acentuada perto de 100%, descritos no TCC (p. 87, 90 e 91), vinham desse erro: o etanol é máximo em 0% e cai até 100%.
+
+Com mix de 0%, a fábrica deixa de rodar também nas telas de açúcar e de etanol. Antes, a tela de açúcar mostrava 391 sacas por dia sem receber caldo.
+
+Saíram dois `console.log` esquecidos em `PrevDestLib.js`, que enchiam o console do navegador a cada safra.
+
 ### 28/12/2026: testes e sequência de cálculo única
 
 **Resultados:** nenhuma mudança nas simulações válidas. O código novo foi comparado com o da `v1.0` em 2.000 casos das telas de açúcar e etanol, 4.000 da tela de mix e 22 safras de 210 dias.
