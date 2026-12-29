@@ -4,6 +4,7 @@
 import { describe, expect, it } from "vitest";
 import { simularPontoMix } from "../oscilacaoMix";
 import { colunaB } from "../PrevDestLib";
+import { calcularBalaoFlash, consumoVapor } from "../PrevAcucarLib";
 import { gerarSafra } from "../safra";
 import {
   lerFormulario,
@@ -260,6 +261,21 @@ const moer = (dados) => simularExtracao({ ...entradas, ...dados }).Extração;
 const solidos = (moenda) =>
   (moenda["Vazão de Caldo Misto (ton/h)"] * moenda["Brix do Caldo Misto (º)"]) /
   100;
+
+describe("calor latente do vapor", () => {
+  it("repete o aquecedor de Hugot (p. 512): 6,5 t/h levam 100 t/h de 30 a 67 ºC", () => {
+    // cp 0,9 é o do caldo a 16,7 ºBrix; o vapor está a 92 ºC
+    expect(consumoVapor(100000 * 0.9 * (67 - 30), 92) / 6540).toBeCloseTo(1, 1);
+  });
+  it("a perda de 5% aumenta o consumo", () => {
+    expect(consumoVapor(1e6, 100)).toBeCloseTo(1e6 / (537 * 0.95), 6);
+  });
+  it("o balão flash usa o calor latente da temperatura de saída", () => {
+    const flash = calcularBalaoFlash(100, 10, 105, 99)["Balao Flash"];
+    const agua = (100 * 0.94 * 6) / (607 - 0.7 * 99);
+    expect(flash["Vazão de Saída do Balão Flash (ton/h)"]).toBeCloseTo(100 - agua, 6);
+  });
+});
 
 describe("bagaço", () => {
   const BAGACO = "Vazão de Bagaço (ton/h)";

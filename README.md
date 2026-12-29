@@ -62,6 +62,15 @@ Depois de mudar um cálculo, `npm run referencia` regrava esse arquivo com os re
 
 Toda mudança no sistema é registrada aqui, da mais nova para a mais antiga. O ponto de partida é a branch `v1.0`.
 
+### 29/12/2026: calor latente do vapor
+
+**Resultados:** o vapor dos trocadores de calor passa de 35,5 para 39,3 t/h, 11% a mais. Ele só aparecia nos detalhes, então açúcar e etanol não mudam. A parte seguinte do aquecimento o leva para o balanço.
+
+- **Perda de calor:** a equação 19 do TCC (p. 49) dividia o calor latente por 0,95, e a perda diminuía o consumo. Agora multiplica, como no exemplo de Hugot (vol. 1, p. 512). A conta fica em `consumoVapor` (`PrevAcucarLib.js`).
+- **Balão flash:** o calor latente usava a diferença de temperatura no lugar da temperatura (TCC, eq. 27). Agora é 607 − 0,7 × 99 = 538 kcal/kg, e não mais de 600. O balão evapora 13% a mais quando o caldo chega acima de 99 °C.
+
+Três testes novos, um deles com o aquecedor de Hugot: 6,5 t/h de vapor levam 100 t/h de caldo de 30 a 67 °C.
+
 ### 29/12/2026: massa do bagaço
 
 **Resultados:** no cenário base, o bagaço passa de 147,15 para 168,26 t/h, e a sobra depois das duas caldeiras, de 25,10 para 46,21 t/h. O vapor de escape cai de 85,4 para 80,3 t/h, porque sai mais água no bagaço e menos no caldo. Açúcar e etanol quase não mudam.

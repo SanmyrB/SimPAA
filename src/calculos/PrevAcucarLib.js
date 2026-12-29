@@ -153,6 +153,16 @@ export function calcularMoenda({
   return resultados;
 }
 
+// Calor latente do vapor saturado, em kcal/kg (Hugot)
+const calorLatente = (temp) => 607 - 0.7 * temp;
+
+/**
+ * Vapor, em kg/h, para dar `carga` (kcal/h). A perda de 5% para o ambiente
+ * aumenta o consumo (Hugot, vol. 1, p. 504 e 512).
+ */
+export const consumoVapor = (carga, tempVapor) =>
+  carga / (calorLatente(tempVapor) * 0.95);
+
 /**
  * Cálculo de aquecimento/trocador
  */
@@ -196,12 +206,6 @@ export function calcularAquecimento({
   const vaz_entrada_m3_s = vaz_entrada_kg_h / 3600 / dens;
 
   // =========================================================
-  // CALOR LATENTE MÉDIO DO VAPOR
-  // kcal/kg
-  // =========================================================
-  const lambda_vapor = (607 - 0.7 * temp_aque) / 0.95;
-
-  // =========================================================
   // MODO PARALELO
   // =========================================================
   if (paralelo) {
@@ -242,7 +246,7 @@ export function calcularAquecimento({
     // CONSUMO DE VAPOR
     // kg/h
     // =====================================================
-    const consumo_vapor_kg_h = carga_termica_kcal_h / lambda_vapor;
+    const consumo_vapor_kg_h = consumoVapor(carga_termica_kcal_h, temp_aque);
 
     // =====================================================
     // ARRAYS
@@ -331,7 +335,7 @@ export function calcularAquecimento({
   // =========================================================
   // CONSUMO DE VAPOR
   // =========================================================
-  const consumo_vapor_kg_h = carga_termica_kcal_h / lambda_vapor;
+  const consumo_vapor_kg_h = consumoVapor(carga_termica_kcal_h, temp_aque);
 
   // =========================================================
   // FORMATOS
@@ -449,9 +453,9 @@ export function calcularBalaoFlash(
 
   if (temp_tc > temp_said_balao_flash) {
     const Cp = 1 - 0.006 * brix;
-    const denom_agua_evap = 607 - 0.7 * (temp_tc - temp_said_balao_flash);
     const agua_evap_bflash =
-      vaz_entrada * Cp * ((temp_tc - temp_said_balao_flash) / denom_agua_evap);
+      (vaz_entrada * Cp * (temp_tc - temp_said_balao_flash)) /
+      calorLatente(temp_said_balao_flash);
     vaz_saida = vaz_entrada - agua_evap_bflash;
     brix_flash = (brix * vaz_entrada) / vaz_saida;
     dens_flash =
