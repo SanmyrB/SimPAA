@@ -97,7 +97,6 @@ const Safra = () => {
   const gerarDoFormulario = async (novos) => {
     const falha = await gerar(novos);
     if (!falha) requestAnimationFrame(() => resultados.current?.scrollIntoView());
-    return falha;
   };
 
   return (

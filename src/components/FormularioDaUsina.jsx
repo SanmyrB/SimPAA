@@ -3,6 +3,7 @@ import { ChevronDown } from "lucide-react";
 import { USINA_BASE } from "../calculos/cenarioBase";
 import { caldoEquivalente } from "../calculos/usina";
 import { GRUPOS } from "../usina/formulario";
+import { useFocoNoErro } from "../hooks/useFocoNoErro";
 import GruposDeCampos from "./GruposDeCampos";
 
 /**
@@ -22,6 +23,7 @@ export default function FormularioDaUsina({
 }) {
   const id = useId();
   const [erro, setErro] = useState(null);
+  const formulario = useFocoNoErro(erro);
   const mudar = (parte) => aoMudar({ ...dados, ...parte });
 
   const enviar = (e) => {
@@ -31,7 +33,6 @@ export default function FormularioDaUsina({
       aoCalcular(dados);
     } catch (falha) {
       setErro(falha);
-      e.target.elements[falha.campo]?.focus();
     }
   };
 
@@ -66,7 +67,7 @@ export default function FormularioDaUsina({
         <ChevronDown size={22} aria-hidden="true" />
       </button>
       {aberto && (
-        <form id={id} className="formulario" noValidate onSubmit={enviar}>
+        <form ref={formulario} id={id} className="formulario" noValidate onSubmit={enviar}>
           <GruposDeCampos
             grupos={grupos}
             dados={dados}
@@ -90,19 +91,21 @@ export default function FormularioDaUsina({
             >
               Voltar ao cenário base
             </button>
-            {calculada && (
-              <button
-                type="button"
-                className="acao clara"
-                onClick={() => {
-                  setErro(null);
-                  aoCancelar();
-                }}
-              >
-                Cancelar
-              </button>
-            )}
-            <button className="acao">{botao}</button>
+            <div className="enviar">
+              {calculada && (
+                <button
+                  type="button"
+                  className="acao clara"
+                  onClick={() => {
+                    setErro(null);
+                    aoCancelar();
+                  }}
+                >
+                  Cancelar
+                </button>
+              )}
+              <button className="acao">{botao}</button>
+            </div>
           </footer>
         </form>
       )}

@@ -101,6 +101,26 @@ A marca 📖 mostra, em cada mudança abaixo, o que veio destes dois livros:
 | Erros de cálculo: vapor dos evaporadores | vol. 2, p. 555 | p. 318 |
 | Erros de cálculo: massa e volume do caldo | vol. 1, p. 513 | |
 
+### 29/12/2026: SimPAA no celular
+
+**Resultado:** as telas ficam sempre à mão e os formulários ficam curtos. No computador quase nada muda, e nenhum cálculo muda. Medido em 390 × 844:
+
+| O quê | Antes | Agora |
+|---|---|---|
+| Topo | 314 px, com o menu, que sumia ao rolar | 61 px, e as telas numa barra fixa embaixo |
+| Formulário da Simulação | 4,2 telas | 1,7 tela |
+| Formulário da Safra | 4,5 telas | 1,4 tela |
+| Botão de calcular | só no fim da página | sempre à vista |
+| Celular deitado | os campos cortavam o número (15000 virava "150") | o número aparece inteiro |
+
+- **Menu** (`Menu_Itens.jsx`, `opcoes.js`, `MenuDaConta.jsx`): Início, Usina, Mix e Safra ficam na barra. Minha Turma, Pedidos, o tutorial e "Problema ou sugestão" vão para o círculo da conta.
+- **Formulários** (`Grupo.jsx`): cada grupo abre e fecha, e só o primeiro começa aberto. Um campo com erro abre o grupo dele e recebe o cursor.
+- **Tutorial** (`Tutorial.jsx`): o cartão não cobre mais a parte explicada, e o primeiro não abre fora da tela.
+- **Turma** (`MinhaTurma.jsx`): botão "Compartilhar", que abre os aplicativos do aparelho, como o WhatsApp.
+- **Ajustes:** teclado decimal nos campos, abas da Simulação inteiras, unidade sempre embaixo do número, 44 px nos links da entrada e textos que não falam em "clicar" nem em Ctrl+C.
+
+Falta para o celular: fluxograma na vertical, telas de equipamento mais curtas, régua do Mix fixa e primeira coluna presa nas tabelas.
+
 ### 29/12/2026: Limites do modelo na tela e proteção contra tela em branco
 
 **Resultado:** a tela não afirma mais o que a conta não faz, e uma tela que quebra mostra um aviso no lugar da página em branco. Nenhum cálculo muda.

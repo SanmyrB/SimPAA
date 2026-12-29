@@ -4,7 +4,7 @@ export default function Campo({ nome, unidade, ...props }) {
     <label className="campo">
       <span>{nome}</span>
       <span className="caixa">
-        <input type="number" step="any" min="0" {...props} />
+        <input type="number" inputMode="decimal" step="any" min="0" {...props} />
         <i>{unidade}</i>
       </span>
     </label>

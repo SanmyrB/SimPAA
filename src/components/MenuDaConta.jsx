@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { LogOut, UserRound } from "lucide-react";
 import { useAuth } from "../context/useAuth";
+import { opcoesDe } from "../Routes/opcoes";
 import { sair } from "../services/conta";
+import Ajudas from "./Ajudas";
 
 const iniciais = (nome = "") => {
   const partes = nome.trim().split(/\s+/);
@@ -10,8 +12,11 @@ const iniciais = (nome = "") => {
   return ((partes[0]?.[0] ?? "") + (ultimo[0] ?? "")).toUpperCase();
 };
 
-/** Círculo com as iniciais, no canto direito: abre os dados da pessoa, o perfil e o Sair. */
-export default function MenuDaConta() {
+/**
+ * Círculo com as iniciais, no canto direito: abre os dados da pessoa, o perfil e
+ * o Sair. No celular, também as telas que não cabem na barra e as ajudas.
+ */
+export default function MenuDaConta({ aoAbrirTutorial, aoRelatar }) {
   const { perfil, vinculo, professor, admin } = useAuth();
   const [aberto, setAberto] = useState(false);
   const caixa = useRef(null);
@@ -68,6 +73,26 @@ export default function MenuDaConta() {
             <UserRound size={18} aria-hidden="true" />
             Ver e editar perfil
           </Link>
+          <div className="so-celular">
+            {opcoesDe({ professor, admin })
+              .filter((o) => !o.curto)
+              .map((o) => (
+                <Link key={o.path} to={o.path} className="quem" onClick={() => setAberto(false)}>
+                  <o.icon size={18} aria-hidden="true" />
+                  {o.label}
+                </Link>
+              ))}
+            <Ajudas
+              aoAbrirTutorial={() => {
+                setAberto(false);
+                aoAbrirTutorial();
+              }}
+              aoRelatar={() => {
+                setAberto(false);
+                aoRelatar();
+              }}
+            />
+          </div>
           <button type="button" className="sair" onClick={() => sair()}>
             <LogOut size={18} aria-hidden="true" />
             Sair

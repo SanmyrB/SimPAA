@@ -37,7 +37,7 @@ const Inicio = () => {
         <div>
           <h1>Uma usina por dentro</h1>
           <p>
-            O sistema sorteou uma usina e fez as contas. Clique num equipamento
+            O sistema sorteou uma usina e fez as contas. Escolha um equipamento
             para conhecer.
           </p>
         </div>

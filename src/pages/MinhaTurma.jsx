@@ -39,7 +39,21 @@ const MinhaTurma = () => {
         await navigator.clipboard.writeText(link);
         return "Link copiado.";
       } catch {
-        return "Selecione o link e copie com Ctrl+C.";
+        return "Não deu para copiar. Selecione o link e copie.";
+      }
+    });
+  // Abre a lista de aplicativos do aparelho, como o WhatsApp
+  const compartilhar = () =>
+    enviar(async () => {
+      try {
+        await navigator.share({
+          title: "SimPAA",
+          text: "Cadastre-se na minha turma do SimPAA:",
+          url: link,
+        });
+      } catch (erro) {
+        // AbortError: a pessoa desistiu
+        if (erro.name !== "AbortError") return "Não deu para compartilhar. Copie o link.";
       }
     });
 
@@ -77,6 +91,16 @@ const MinhaTurma = () => {
                   <button type="button" className="acao" onClick={copiar} disabled={enviando}>
                     Copiar link
                   </button>
+                  {navigator.share && (
+                    <button
+                      type="button"
+                      className="acao clara"
+                      onClick={compartilhar}
+                      disabled={enviando}
+                    >
+                      Compartilhar
+                    </button>
+                  )}
                   <button
                     type="button"
                     className="acao clara"

@@ -2,11 +2,13 @@ import { useId } from "react";
 import { ChevronDown } from "lucide-react";
 import { SAFRA_BASE } from "../calculos/cenarioBase";
 import { FAIXAS, GRUPO_DA_META, GRUPOS_DA_SAFRA, PERIODOS } from "../usina/safra";
+import { useFocoNoErro } from "../hooks/useFocoNoErro";
+import Grupo from "./Grupo";
 import GruposDeCampos from "./GruposDeCampos";
 
 const LIMITES = [["min", "mín.", "mínimo"], ["max", "máx.", "máximo"]];
 
-/** Dados da safra: meta, faixas do sorteio e parâmetros fixos. `aoGerar` devolve o erro, se houver. */
+/** Dados da safra: meta, faixas do sorteio e parâmetros fixos. */
 export default function FormularioDaSafra({
   dados,
   erro,
@@ -19,16 +21,15 @@ export default function FormularioDaSafra({
   aoGerar,
 }) {
   const id = useId();
+  const formulario = useFocoNoErro(erro);
   const mudar = (parte) => aoMudar({ ...dados, ...parte });
   const mudarFixos = (parte) => mudar({ fixos: { ...dados.fixos, ...parte } });
   const mudarFaixa = (campo, parte) =>
     mudar({ faixas: { ...dados.faixas, [campo]: { ...dados.faixas[campo], ...parte } } });
 
-  const enviar = async (e) => {
+  const enviar = (e) => {
     e.preventDefault();
-    const { elements } = e.target;
-    const falha = await aoGerar(dados);
-    elements[falha?.campo]?.focus();
+    aoGerar(dados);
   };
 
   const [moenda, ...demais] = GRUPOS_DA_SAFRA;
@@ -45,7 +46,7 @@ export default function FormularioDaSafra({
         <ChevronDown size={22} aria-hidden="true" />
       </button>
       {aberto && (
-        <form id={id} className="formulario" noValidate onSubmit={enviar}>
+        <form ref={formulario} id={id} className="formulario" noValidate onSubmit={enviar}>
           <GruposDeCampos
             grupos={[GRUPO_DA_META]}
             dados={dados}
@@ -54,13 +55,16 @@ export default function FormularioDaSafra({
           />
           <GruposDeCampos
             grupos={[moenda]}
+            fechados
             dados={dados.fixos}
             invalido={erro?.campo}
             aoMudar={mudarFixos}
           />
 
-          <fieldset>
-            <legend>Faixas operacionais</legend>
+          <Grupo
+            nome="Faixas operacionais"
+            comErro={FAIXAS.some(([campo]) => erro?.campo?.startsWith(`${campo}.`))}
+          >
             <div className="campos faixas">
               {FAIXAS.map(([campo, nome, unidade]) => (
                 <div key={campo} className="faixa campo" role="group" aria-label={nome}>
@@ -71,6 +75,7 @@ export default function FormularioDaSafra({
                     <span key={limite} className="caixa">
                       <input
                         type="number"
+                        inputMode="decimal"
                         step="any"
                         min="0"
                         name={`${campo}.${limite}`}
@@ -99,10 +104,11 @@ export default function FormularioDaSafra({
                 </div>
               ))}
             </div>
-          </fieldset>
+          </Grupo>
 
           <GruposDeCampos
             grupos={demais}
+            fechados
             dados={dados.fixos}
             invalido={erro?.campo}
             aoMudar={mudarFixos}
@@ -117,14 +123,16 @@ export default function FormularioDaSafra({
             <button type="button" className="texto" onClick={() => aoMudar(SAFRA_BASE)}>
               Voltar ao cenário base
             </button>
-            {calculada && (
-              <button type="button" className="acao clara" onClick={aoCancelar}>
-                Cancelar
+            <div className="enviar">
+              {calculada && (
+                <button type="button" className="acao clara" onClick={aoCancelar}>
+                  Cancelar
+                </button>
+              )}
+              <button className="acao" disabled={simulando}>
+                Gerar safra (210 dias)
               </button>
-            )}
-            <button className="acao" disabled={simulando}>
-              Gerar safra (210 dias)
-            </button>
+            </div>
           </footer>
         </form>
       )}

@@ -39,7 +39,7 @@ export default function RelatarProblema({ aoFechar }) {
     }
     if (caminho === "gmail") window.open(relato.gmail, "_blank", "noopener");
     else location.href = relato.programa;
-    setAviso("Falta um passo: clique em Enviar no seu e-mail.");
+    setAviso("Falta um passo: enviar a mensagem no seu e-mail.");
   };
 
   return (

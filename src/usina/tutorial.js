@@ -11,7 +11,7 @@ const SOBRE_O_MENU = [
   [
     ".avatar",
     "A sua conta",
-    "Aqui ficam o perfil, a troca de senha, a verificação em duas etapas e o Sair.",
+    "Aqui ficam o perfil, a troca de senha, a verificação em duas etapas e o Sair. No celular, também este tutorial.",
   ],
   [
     ".ajuda",
@@ -36,7 +36,7 @@ export const TUTORIAL = {
     [
       ".painel",
       "O caminho da cana",
-      "Siga os canos: a cana vira caldo, açúcar, etanol, vapor e eletricidade. Clique num equipamento para abrir os números dele.",
+      "Siga os canos: a cana vira caldo, açúcar, etanol, vapor e eletricidade. Escolha um equipamento para abrir os números dele.",
     ],
     [
       ".cartoes",
@@ -52,7 +52,7 @@ export const TUTORIAL = {
       "Os campos já vêm com o cenário base do TCC. Mude um por vez para ver o efeito de cada um.",
     ],
     [
-      ".formulario footer",
+      ".enviar",
       "Calcule",
       "Os resultados aparecem logo abaixo. Voltar ao cenário base desfaz as suas mudanças.",
     ],
@@ -75,7 +75,7 @@ export const TUTORIAL = {
       "São os mesmos da simulação, menos o mix. Se você já simulou, um botão no topo traz aqueles dados.",
     ],
     [
-      ".formulario footer",
+      ".enviar",
       "Simule de 0% a 100%",
       "O sistema calcula 21 usinas iguais, mudando só a parte do caldo que vai para o açúcar.",
     ],
@@ -98,7 +98,7 @@ export const TUTORIAL = {
       "Informe a meta de cana e o mínimo e o máximo de cada parâmetro. A cada dia, o sistema sorteia valores dentro das faixas.",
     ],
     [
-      ".formulario footer",
+      ".enviar",
       "Gere a safra",
       "São 210 dias, repetidos em 13 safras. O mesmo número do sorteio sempre dá a mesma safra.",
     ],

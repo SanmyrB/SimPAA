@@ -1,15 +1,13 @@
-import { useState } from "react";
-import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
-import { CircleHelp, MessageSquareWarning } from "lucide-react";
 import Menu_Itens from "../Routes/Menu_Itens";
-import { EMAIL_DE_CONTATO } from "../utils/legal";
+import Ajudas from "./Ajudas";
 import LinksLegais from "./LinksLegais";
-import RelatarProblema from "./RelatarProblema";
 
-/** Marca, telas, tutorial, relato de problema e, no pé, o canavial com os links legais. */
-export default function Sidebar({ aoAbrirTutorial }) {
-  const [relatando, setRelatando] = useState(false);
+/**
+ * Marca, telas, ajudas e, no pé, o canavial com os links legais. No celular
+ * ficam só a marca, no topo, e as telas, numa barra embaixo.
+ */
+export default function Sidebar(ajudas) {
   return (
     <aside className="menu">
       <Link to="/home/inicio" className="assina">
@@ -21,24 +19,10 @@ export default function Sidebar({ aoAbrirTutorial }) {
       </Link>
 
       <Menu_Itens />
-
-      <div className="ajudas">
-        <button type="button" className="ajuda" onClick={aoAbrirTutorial}>
-          <CircleHelp size={18} aria-hidden="true" />
-          Como usar esta tela
-        </button>
-        {EMAIL_DE_CONTATO && (
-          <button type="button" className="ajuda" onClick={() => setRelatando(true)}>
-            <MessageSquareWarning size={18} aria-hidden="true" />
-            Problema ou sugestão
-          </button>
-        )}
-      </div>
+      <Ajudas {...ajudas} />
 
       <div className="canavial" aria-hidden="true" />
       <LinksLegais />
-      {relatando &&
-        createPortal(<RelatarProblema aoFechar={() => setRelatando(false)} />, document.body)}
     </aside>
   );
 }

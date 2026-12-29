@@ -42,7 +42,7 @@
   .canavial { flex: 1; min-height: 0; max-height: 280px; margin: auto -1rem -1rem; background: url("/img/canavial.svg") center bottom / 100% auto no-repeat; }
   .links-legais { justify-content: space-between; }
 }
-.pe { display: none; }
+.pe, .so-celular { display: none; }
 
 /* Conta: o círculo no canto direito e o que ele abre */
 .menu-da-conta {
@@ -195,6 +195,7 @@
   .formulario { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 2rem; margin-top: 0.625rem; padding: 1.5rem; background: #fff; border: 1px solid var(--color-linha); border-radius: 8px; animation: chegar 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
   .formulario > * { grid-column: 1 / -1; min-width: 0; }
   .formulario > .metade { grid-column: auto; }
+  .enviar { display: flex; flex-wrap: wrap; gap: 0.75rem; }
   .formulario legend { margin-bottom: 0.75rem; font: 700 1.25rem/1.2 var(--font-titulo); color: var(--color-azul); }
   .campos { display: grid; grid-template-columns: repeat(var(--colunas), minmax(0, 1fr)); gap: 1rem 1rem; align-items: end; }
   .campo { display: grid; gap: 0.25rem; font-size: 0.875rem; line-height: 1.3; }
@@ -368,36 +369,61 @@
   .simulador .formulario > .metade { grid-column: 1 / -1; }
   .simulador .medidas { --colunas: 4 !important; }
   .simulador .sorteados dl { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  /* Quantos couberem com o número inteiro, em vez da conta fixa */
+  .simulador .campos { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  .simulador .campos .alternar { grid-column: 1 / -1; }
+  .simulador .faixas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 760px) {
-  .casca { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  /* Altura da barra de telas, com a área do gesto do aparelho */
+  :root { --barra: calc(60px + env(safe-area-inset-bottom)); scroll-padding-bottom: calc(var(--barra) + 5rem); }
+  .casca { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; padding-bottom: var(--barra); }
+  .casca .so-computador { display: none; }
+  .casca .so-celular { display: block; }
   .menu {
     position: static;
     height: auto;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0.75rem;
+    display: block;
+    padding: 0.5rem 1rem;
     border-right: 0;
     border-bottom: 1px solid var(--color-linha);
 
-    padding: 1rem 1rem;
+    .assina { width: fit-content; min-height: 44px; }
+    .assina img { height: 40px; }
+    .assina small, .ajudas, .canavial, .links-legais { display: none; }
 
-    .assina img { height: 48px; }
-    .assina b { font-size: 1.75rem; }
-    .assina small { font-size: 0.75rem; }
-    /* Todas as telas à vista, em duas colunas */
-    nav, .ajudas { grid-column: 1 / -1; min-width: 0; grid-template-columns: 1fr 1fr; }
-    nav a, .ajuda { min-height: 44px; font-size: 0.875rem; }
-    nav a, .ajuda { gap: 0.5rem; padding-inline: 0.5rem; }
-    .canavial, .links-legais { display: none; }
+    /* As telas do simulador, sempre ao alcance do polegar */
+    nav { position: fixed; z-index: 6; inset: auto 0 0; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; padding: 0 max(0.25rem, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(0.25rem, env(safe-area-inset-left)); background: #fff; border-top: 1px solid var(--color-linha); }
+    nav a { flex-direction: column; justify-content: center; gap: 0.25rem; height: 59px; padding: 0; font-size: 0.75rem; line-height: 1; color: var(--color-apoio); }
+    nav a:hover { background: none; }
+    nav svg { width: 48px; height: 28px; padding: 4px 0; border-radius: 99px; }
+    nav a[aria-current] { background: none; color: var(--color-azul); }
+    nav a[aria-current] svg { background: var(--color-azul); }
   }
-  .simulador .formulario { padding: 1rem; }
-  .simulador .campos { --colunas: 2 !important; }
-  .simulador .vapores .campos { --colunas: 3 !important; }
+  .simulador .formulario { gap: 0; padding: 0 1rem; }
+  /* Cada grupo abre e fecha pelo nome */
+  .simulador .grupo { border-bottom: 1px solid var(--color-linha); }
+  .simulador .grupo > legend { display: contents; }
+  .simulador .grupo > legend button { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 52px; text-align: left; cursor: pointer; }
+  .simulador .grupo > legend svg { flex: none; transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
+  .simulador .grupo > legend [aria-expanded="true"] svg { transform: rotate(180deg); }
+  .simulador .grupo > div { padding: 0.25rem 0 1.25rem; }
+  .simulador .formulario > .erro { margin-top: 1rem; }
+  /* O botão de calcular acompanha a tela, logo acima da barra */
+  .simulador .formulario footer { display: contents; }
+  .simulador .formulario .texto { justify-self: start; }
+  .simulador .enviar { position: sticky; z-index: 2; bottom: var(--barra); grid-column: 1 / -1; flex-wrap: nowrap; margin-inline: -1rem; padding: 0.625rem 1rem; background: #fff; border-top: 1px solid var(--color-linha); border-radius: 0 0 8px 8px; }
+  .simulador .enviar .acao:last-child { flex: 1; }
+  .simulador .progresso { right: 1rem; bottom: calc(var(--barra) + 1rem); }
+  .simulador .campos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .simulador .vapores .campos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .simulador .exportar, .simulador .periodos { grid-template-columns: minmax(0, 1fr); }
-  .simulador .faixas { --colunas: 1 !important; }
+  .simulador .faixas { grid-template-columns: minmax(0, 1fr); }
+  /* Unidade sempre embaixo do número, para o quadro não misturar os dois jeitos */
+  .simulador .medida span { display: block; }
   .simulador .quadro, .simulador .quadro form { grid-template-columns: minmax(0, 1fr); }
-  .menu-da-conta { top: 1rem; }
+  .menu-da-conta { top: 0.5rem; }
+  .menu-da-conta :is(.quem, .sair, .ajuda) { display: flex; align-items: center; gap: 0.75rem; width: 100%; min-height: 44px; padding: 0 0.75rem; border-radius: 6px; font-size: 0.9375rem; text-align: left; }
   .pe { display: block; padding: 1rem; background: #fff; border-top: 1px solid var(--color-linha); }
   .simulador > .topo:first-child { padding-right: 0; }
   .simulador .sorteados dl { grid-template-columns: 1fr 1fr; }
@@ -408,8 +434,9 @@
   .simulador :is(.acao, .botao, .campo input, .campo select, .quadro input:not([type="checkbox"]), .alternar button, .abas button, .indice a, .pausar button, .tudo summary, .texto, .aprovar, .recusar), .tutorial .acao { min-height: 44px; }
   .simulador .indice a { display: flex; align-items: center; }
   .simulador .pausar button { min-width: 44px; display: grid; place-items: center; }
-  .simulador .abas { flex-wrap: nowrap; overflow-x: auto; }
-  .simulador .abas button { flex: none; margin-bottom: 0; }
+  /* As quatro abas cabem na largura; o nome comprido quebra em duas linhas */
+  .simulador .abas { flex-wrap: nowrap; }
+  .simulador .abas button { flex: 1 1 auto; padding: 0.5rem; font-size: 0.875rem; line-height: 1.2; }
   .simulador .amplitude li { grid-template-columns: 1fr 1fr; gap: 0.375rem 1rem; }
   .simulador .amplitude li > strong, .simulador .amplitude i { grid-column: 1 / -1; }
   .simulador .amplitude i { grid-row: 3; }

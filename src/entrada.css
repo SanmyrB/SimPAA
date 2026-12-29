@@ -369,6 +369,8 @@
     top: 0.75rem;
     right: 0.75rem;
     bottom: auto;
+    width: 44px;
+    height: 44px;
   }
   .acesso {
     align-content: start;
@@ -383,6 +385,12 @@
     }
     .cadastro {
       grid-template-columns: minmax(0, 1fr);
+    }
+    /* Alvo de toque de 44 px */
+    p.text-center a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
     }
   }
 }

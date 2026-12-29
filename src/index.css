@@ -25,6 +25,11 @@
   --font-titulo: "Sofia Sans Condensed", "Arial Narrow", sans-serif;
 }
 
+/* Com viewport-fit=cover, o conteúdo não pode ficar sob o recorte da câmera */
+body {
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+}
+
 ::selection {
   background: #f6d3a5;
   color: var(--color-azul-fundo);

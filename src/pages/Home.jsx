@@ -1,4 +1,5 @@
 import { Suspense, useCallback, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { Outlet, useLocation } from "react-router-dom";
 import { SAFRA_BASE, USINA_BASE } from "../calculos/cenarioBase";
 import Aside from "../components/Aside";
@@ -6,6 +7,7 @@ import Esqueleto from "../components/Esqueleto";
 import LimiteDeErro from "../components/LimiteDeErro";
 import LinksLegais from "../components/LinksLegais";
 import MenuDaConta from "../components/MenuDaConta";
+import RelatarProblema from "../components/RelatarProblema";
 import Tutorial from "../components/Tutorial";
 import { marcarTutorialVisto, TUTORIAL } from "../usina/tutorial";
 import "../simulador.css";
@@ -19,6 +21,8 @@ const Home = () => {
 
   const [tutorial, setTutorial] = useState(false);
   const abrirTutorial = useCallback(() => setTutorial(true), []);
+  const [relatando, setRelatando] = useState(false);
+  const ajudas = { aoAbrirTutorial: abrirTutorial, aoRelatar: () => setRelatando(true) };
   const fecharTutorial = () => {
     marcarTutorialVisto();
     setTutorial(false);
@@ -59,8 +63,8 @@ const Home = () => {
 
   return (
     <div className="casca">
-      <Aside aoAbrirTutorial={abrirTutorial} />
-      <MenuDaConta />
+      <Aside {...ajudas} />
+      <MenuDaConta {...ajudas} />
       <main className="min-w-0 bg-fundo">
         <LimiteDeErro chave={pathname}>
           <Suspense fallback={<Esqueleto />}>
@@ -75,6 +79,9 @@ const Home = () => {
       {tutorial && TUTORIAL[pathname] && (
         <Tutorial passos={TUTORIAL[pathname]} aoFechar={fecharTutorial} />
       )}
+      {/* Fora da casca, para não herdar o estilo dela */}
+      {relatando &&
+        createPortal(<RelatarProblema aoFechar={() => setRelatando(false)} />, document.body)}
     </div>
   );
 };
