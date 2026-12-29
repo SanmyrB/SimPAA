@@ -133,6 +133,17 @@ Saíram dois `console.log` esquecidos em `PrevDestLib.js`, que enchiam o console
 
 Sem editar esses campos, os resultados são os mesmos de antes.
 
+#### 5. Disponibilidade no etanol, nas telas de mix e de etanol
+
+- **Erro:** a destilaria usava sempre 100% de disponibilidade, ou 24 horas por dia, enquanto a moenda e o açúcar usavam o valor digitado. Com menos horas, a moenda mói mais por hora, e o etanol do dia subia em vez de cair.
+- **Correção:** `simularDestilaria` (`simulacao.js`) recebe as três disponibilidades e, como a moenda, usa a menor. A tela de safra já fazia isso.
+
+| Cenário base, mix de 52%: etanol (m³/dia) | Antes | Depois |
+|---|---|---|
+| Disponibilidade de 100% | 672 | 672 |
+| Disponibilidade industrial de 80% | 810 | 648 |
+| Disponibilidade industrial de 60% | 1.044 | 626,4 |
+
 ### 28/12/2026: testes e sequência de cálculo única
 
 **Resultados:** nenhuma mudança nas simulações válidas. O código novo foi comparado com o da `v1.0` em 2.000 casos das telas de açúcar e etanol, 4.000 da tela de mix e 22 safras de 210 dias.

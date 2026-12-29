@@ -211,9 +211,9 @@ export function simularDestilaria(e, Extracao, fabrica) {
   const vinho = Fermentacao.Fermentacao;
 
   const disponibilidade = {
-    disponiAgric: e.disponibilidadeDestilaria,
-    disponiClima: e.disponibilidadeDestilaria,
-    disponiIndust: e.disponibilidadeDestilaria,
+    disponiAgric: e.disponibilidadeAgricola,
+    disponiClima: e.disponibilidadeClimatica,
+    disponiIndust: e.disponibilidadeIndustrial,
   };
 
   const ColunaAA1 = PrevDestLib.colunaMN({
@@ -277,6 +277,5 @@ export function lerFormulario(dados) {
     polXarope: n("polXarope"),
     brixMel: n("brixMelF"),
     purezaMel: n("purezMelF"),
-    disponibilidadeDestilaria: 100,
   };
 }

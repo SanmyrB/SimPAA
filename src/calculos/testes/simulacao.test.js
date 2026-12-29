@@ -109,6 +109,25 @@ describe("oscilação de mix", () => {
   });
 });
 
+describe("disponibilidade", () => {
+  it.each([
+    "disponibilidadeAgricola",
+    "disponibilidadeClimatica",
+    "disponibilidadeIndustrial",
+  ])("%s de 80% vale para o açúcar e para o etanol", (campo) => {
+    const e = lerFormulario({ ...FORMULARIO, [campo]: 80 });
+    const ext = simularExtracao(e);
+    const fab = simularFabrica(e, ext);
+    const { Cozedores } = fab.Cozedores;
+    const coluna = simularDestilaria(e, ext, fab).ColunaB["Coluna B"];
+    expect(Cozedores["Total de Sacas"]).toBeCloseTo(
+      Cozedores["Vazão de Açúcar Final"] * 19.2 * 20,
+      6,
+    );
+    expect(coluna["Total Produzido (m³/dia)"]).toBeCloseTo(coluna.S1 * 19.2, 1);
+  });
+});
+
 // V1 é o vapor do primeiro evaporador ativo, V2 o do segundo, e assim por diante
 describe("vapor dos evaporadores", () => {
   const simular = (...tiposVapor) =>

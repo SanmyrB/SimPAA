@@ -81,7 +81,6 @@ function simularDia(fixos, p, tch) {
     disponibilidadeAgricola: dispon,
     disponibilidadeClimatica: dispon,
     disponibilidadeIndustrial: dispon,
-    disponibilidadeDestilaria: dispon,
     umidadeBagaco: p.umidadeBagaco,
     fibraCana: p.fibraCana,
     brixCaldo: p.brixCaldoPrimario,
