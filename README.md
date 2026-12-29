@@ -144,6 +144,19 @@ Sem editar esses campos, os resultados são os mesmos de antes.
 | Disponibilidade industrial de 80% | 810 | 648 |
 | Disponibilidade industrial de 60% | 1.044 | 626,4 |
 
+#### 6. Pol do xarope inicial na tela de mix
+
+- **Erro:** a tela de mix abria com 52,3, e as de açúcar e de etanol, com 53,3. O TCC usa 53,3 (Tabela 12, p. 79).
+- **Correção:** `oscilMix.jsx` abre com 53,3.
+
+| Tela de mix ao abrir, em 52% | Antes | Depois |
+|---|---|---|
+| Açúcar (sacas/dia) | 14.274 | 15.084 |
+| Mel final (t/h) | 42,03 | 38,72 |
+| Etanol (m³/dia) | 690 | 672 |
+
+Com isso, as telas de açúcar, de etanol e de mix abrem com os mesmos dados.
+
 ### 28/12/2026: testes e sequência de cálculo única
 
 **Resultados:** nenhuma mudança nas simulações válidas. O código novo foi comparado com o da `v1.0` em 2.000 casos das telas de açúcar e etanol, 4.000 da tela de mix e 22 safras de 210 dias.

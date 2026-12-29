@@ -182,7 +182,7 @@ const OscilMix = () => {
     brixLodo: 8,
     polFiltrado: 6.2,
     pressaoVapor: 1.5,
-    polXarope: 52.3,
+    polXarope: 53.3,
     brixXarope: 65,
     seqEvaporador1: "VE",
     seqEvaporador2: "V1",
