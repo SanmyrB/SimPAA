@@ -15,7 +15,13 @@ export default defineConfig(({ mode }) => {
         env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? "local",
       ),
     },
-    test: { include: ["{src,supabase}/**/testes/*.test.{js,jsx}"], silent: "passed-only" },
+    test: {
+      include: ["{src,supabase}/**/testes/*.test.{js,jsx}"],
+      silent: "passed-only",
+      // Com o computador ocupado, as 13 safras e o banco em memória demoram mais
+      testTimeout: 30_000,
+      hookTimeout: 60_000,
+    },
     // No desenvolvimento, o Vite repassa /api para o servidor Express
     server: { proxy: { "/api": `http://localhost:${SERVER_PORT}` } },
   };

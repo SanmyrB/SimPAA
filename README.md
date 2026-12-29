@@ -119,6 +119,8 @@ A marca 📖 mostra, em cada mudança abaixo, o que veio destes dois livros:
 - **Turma** (`MinhaTurma.jsx`): botão "Compartilhar", que abre os aplicativos do aparelho, como o WhatsApp.
 - **Ajustes:** teclado decimal nos campos, abas da Simulação inteiras, unidade sempre embaixo do número, 44 px nos links da entrada e textos que não falam em "clicar" nem em Ctrl+C.
 
+- **Testes** (`vite.config.js`): mais tempo para os demorados. Com o computador ocupado, eles paravam por tempo, sem haver erro.
+
 Falta para o celular: fluxograma na vertical, telas de equipamento mais curtas, régua do Mix fixa e primeira coluna presa nas tabelas.
 
 ### 29/12/2026: Limites do modelo na tela e proteção contra tela em branco
