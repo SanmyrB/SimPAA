@@ -50,9 +50,9 @@ describe("etanol", () => {
     expect(vinho["Vazão do Vinho Fermentado (m³/h)"]).toBe(316.03);
     expect(vinho["GL do Vinho (% v/v)"]).toBe(9.66);
   });
-  it("578 m³ por dia (TCC: 672)", () => {
+  it("672 m³ por dia, como no TCC", () => {
     const colunaB = destilaria.ColunaB["Coluna B"];
-    expect(colunaB["Total Produzido (m³/dia)"]).toBeCloseTo(578.02, 2);
+    expect(colunaB["Total Produzido (m³/dia)"]).toBeCloseTo(672.15, 2);
   });
 });
 

@@ -62,9 +62,32 @@ Depois de mudar um cálculo, `npm run referencia` regrava esse arquivo com os re
 
 Toda mudança no sistema é registrada aqui, da mais nova para a mais antiga. O ponto de partida é a branch `v1.0`.
 
+### 28/12/2026: destilação, passagem da coluna AA1 para a coluna B
+
+**Resultados:** só o etanol muda. No cenário base, passa de 578 para 672 m³ por dia. É o número do TCC, mas por coincidência: lá, erros para mais e para menos se compensavam. Falta rever a perda de 1% no fundo de cada coluna, que ainda muda o etanol.
+
+- **Erro:** as duas correntes de flegma saíam da coluna AA1 com 0,92 e 0,07 de etanol e entravam na coluna B com 0,94 e 0,05. Nessa troca sumiam 12,2% do etanol do vinho.
+- **Correção:** a flegma entra na coluna B com o mesmo teor com que sai da AA1, 0,92 no topo e 0,07 na lateral, como na Tabela 9 do TCC (p. 64). As frações da AA1 ficam em um lugar só, `COLUNA_AA1`, em `simulacao.js`.
+
+| Etanol do vinho, no cenário base | Antes | Depois |
+|---|---|---|
+| Vira hidratado | 75,4% | 87,7% |
+| Some entre as colunas | 12,2% | 0% |
+| Sai na vinhaça | 6,0% | 6,0% |
+| Sai na flegmaça | 6,3% | 6,2% |
+| Sai no óleo fúsel | 0,05% | 0,06% |
+
+| Etanol em outros casos | Antes | Depois |
+|---|---|---|
+| Mix de 0% (m³/dia) | 900 | 1.057 |
+| Mix de 100% (m³/dia) | 255 | 297 |
+| Safra de 2 milhões de t, média de 20 sorteios (m³) | 96.614 | 110.719 |
+
+Quatro testes novos, em mix de 0%, 5%, 52% e 100%, conferem que o etanol que sai de uma coluna é o que entra na outra, e que a soma das saídas é o etanol do vinho.
+
 ### 28/12/2026: destilação, corrente intermediária da coluna B
 
-**Resultados:** o etanol muda. No cenário base, passa de 546 para 578 m³ por dia. O açúcar e o vapor não mudam. A destilação está sendo revista por partes, e ainda faltam a passagem entre as colunas e a perda no fundo de cada uma.
+**Resultados:** o etanol muda. No cenário base, passa de 546 para 578 m³ por dia. O açúcar e o vapor não mudam. A destilação está sendo revista por partes, e esta é a primeira.
 
 - **Erro na corrente intermediária:** a média das soluções (TCC, p. 65) dava a ela 45% da vazão da coluna B, e por ali saíam 14,8% do etanol do vinho.
 - **Erro de unidade:** o balanço misturava °INPM, que é % em massa, com °GL, que é % em volume. O hidratado entrava com 0,932, em °INPM, mas o vinho entrava em m³/h e °GL.

@@ -19,6 +19,8 @@ const EXTRACAO_PRIMEIRO_TERNO = 0.7;
 const TEMP_BALAO_FLASH = 99; // ºC
 const SOLIDOS_SUSPENSOS_LODO = 50; // kg/m³
 const FRACAO_SOLIDOS_TORTA = 0.3;
+// Frações de etanol na coluna AA1 (TCC, Tabela 9)
+const COLUNA_AA1 = { fracEtTopo: 0.92, fracEtLiq: 0.07, fracEtFundo: 0.01 };
 const OLEO_FUSEL = 0.0125; // ton por ton de etanol; Rein (p. 841) dá de 10 a 15 kg/t
 
 // tiposVapor: o vapor de cada evaporador, na ordem de EVAPORADORES_NOMES.
@@ -228,14 +230,14 @@ export function simularDestilaria(e, Extracao, fabrica) {
     nome: "Coluna AA1",
     vazIn: vazVinho,
     fracEtIn: vinho["Vazão de Etanol Disponível (ton/h)"] / vazVinho,
-    fracEtTopo: 0.92,
-    fracEtLiq: 0.07,
-    fracEtFundo: 0.01,
+    ...COLUNA_AA1,
   });
 
+  // A flegma sai da AA1 e entra na B com o mesmo teor
   const { "S1 (ton/h)": S1, "S2 (ton/h)": S2 } = ColunaAA1["Coluna AA1"];
   const vazFlegma = S1 + S2;
-  const fracFlegma = vazFlegma > 0 ? (S1 * 0.94 + S2 * 0.05) / vazFlegma : 0;
+  const etFlegma = S1 * COLUNA_AA1.fracEtTopo + S2 * COLUNA_AA1.fracEtLiq;
+  const fracFlegma = vazFlegma > 0 ? etFlegma / vazFlegma : 0;
 
   const ColunaB = PrevDestLib.colunaB({
     vazIn: vazFlegma,

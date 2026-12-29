@@ -243,6 +243,22 @@ describe("destilação", () => {
     expect(kgPorTonelada).toBeGreaterThan(10);
     expect(kgPorTonelada).toBeLessThan(15);
   });
+  it.each([0, 5, 52, 100])("em %i%, o etanol que sai da coluna AA1 é o que entra na B", (mix) => {
+    const e = lerFormulario({ ...FORMULARIO, mixFabrica: mix });
+    const ext = simularExtracao(e);
+    const dest = simularDestilaria(e, ext, simularFabrica(e, ext));
+    const a = vazoes(dest.ColunaAA1["Coluna AA1"]);
+    const b = vazoes(dest.ColunaB["Coluna B"]);
+    const flegma = a[0] * 0.92 + a[1] * 0.07;
+    const saidasB = b[0] * 0.932 + b[1] * 0.058 + b[2] * 0.01;
+    expect(saidasB).toBeCloseTo(flegma, 2);
+
+    const vinho = dest.Fermentacao.Fermentacao;
+    expect(saidasB + a[2] * 0.01).toBeCloseTo(
+      vinho["Vazão de Etanol Disponível (ton/h)"],
+      1,
+    );
+  });
   it("na coluna B, a massa e o etanol que entram são os que saem", () => {
     const [S1, S2, S3] = vazoes(
       colunaB({
