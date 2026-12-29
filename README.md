@@ -32,7 +32,7 @@ flowchart LR
 |---|---|
 | `src/calculos` | modelos da usina, sem nada de tela: `Prev*Lib.js` têm as fórmulas de cada equipamento; `simulacao.js`, a ordem das etapas; `usina.js`, a usina inteira com um formulário só; `oscilacaoMix.js` e `safra.js`, as simulações dessas telas; `cenarioBase.js`, os valores do cenário base do TCC |
 | `src/calculos/testes` | testes dos cálculos |
-| `src/usina` | `desenhos.js`, os desenhos dos equipamentos e o fluxograma; `equipamentos.js`, o que cada equipamento mostra |
+| `src/usina` | `desenhos.js`, os desenhos dos equipamentos e o fluxograma; `equipamentos.js`, o que cada equipamento mostra; `formulario.js`, os dados de entrada; `sensibilidade.js` e `exportar.js` |
 | `src/hooks` | ligam as telas de açúcar, etanol e vapor aos modelos |
 | `src/pages`, `src/components`, `src/Routes`, `src/context` | telas, peças de tela, rotas e sessão |
 | `src/services`, `src/utils` | conversa com o Supabase e regras do login |
@@ -86,6 +86,29 @@ A marca 📖 mostra, em cada mudança abaixo, o que veio destes dois livros:
 | Erros de cálculo: retenção do decantador | vol. 1, p. 496 | |
 | Erros de cálculo: vapor dos evaporadores | vol. 2, p. 555 | p. 318 |
 | Erros de cálculo: massa e volume do caldo | vol. 1, p. 513 | |
+
+### 29/12/2026: Simulação da Usina, uma tela só para açúcar, álcool e vapor
+
+**Resultado:** um formulário calcula a usina inteira, e o resultado sai em Excel ou JSON. As fórmulas não mudam: no cenário base, os números são os mesmos das três telas de antes.
+
+| | Antes | Agora |
+|---|---|---|
+| Telas (`Simulacao.jsx`) | Previsibilidade de Produção, de Vapor e de Álcool, cada uma com o seu formulário | uma tela, com as partes Resumo, Açúcar, Álcool e Vapor e eletricidade |
+| Extração da moenda, caldo e mix na conta do vapor | fixos no cenário base (96%, 17,08 °Bx, 14,21 de Pol e 52%) | os do formulário |
+| Pressão e temperatura do vapor e purga das caldeiras 3 e 4 | fixas no código | campos do formulário |
+| Trocar o caldo de mix para vazão | abria em 350 m³/h, que não correspondia ao mix | a vazão vem do mix digitado, e o mix, da vazão |
+| Campo vazio ou fora do limite | mensagem com o nome interno ("umidadeBagaço") | mensagem com o nome da tela, e o cursor vai para o campo |
+| Mix de 0% | equipamentos da fábrica zerados ou sem valor | cada um avisa que está parado |
+| Área do evaporador parado | campo na tela, sem efeito na conta | retirado; quem para é o evaporador marcado como "Parado" |
+| Trocar de tela | perdia os dados digitados | os dados e os resultados continuam |
+
+- **Exportação** (`exportar.js` e `arquivos.js`): vai a simulação inteira, com entradas, resultados, evaporadores efeito por efeito, índices e todos os valores calculados. O arquivo é montado no navegador, sem biblioteca nova.
+- **Cenário A:** guarda uma simulação e mostra, em cada número da seguinte, o valor dela e a diferença.
+- **O que mais mexe no resultado** (`sensibilidade.js`): refaz a conta com cada entrada 5% menor e mostra as oito que mais mudam o açúcar, o etanol ou o vapor VE.
+- **Índices da usina:** açúcar, etanol, vapor e eletricidade por tonelada de cana, e as sobras de vapor e de bagaço.
+- **Início:** ganhou "Simular a minha usina" e "Usar estes dados na simulação", que leva a usina sorteada para o formulário.
+- **Aba lateral:** segue as medidas da do HUB, com 256 px (224 px em tela menor).
+- **Testes** (`telaUsina.test.js`): formulário, sensibilidade, mix de 0% e de 100% e exportação.
 
 ### 29/12/2026: menu lateral novo e Início com a usina por dentro
 

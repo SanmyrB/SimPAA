@@ -2,7 +2,7 @@ import {
   House,
   ChartColumn,
   ChartPie,
-  TrendingUp,
+  Factory,
   Users,
   ClipboardCheck,
 } from "lucide-react";
@@ -13,9 +13,7 @@ import { useAuth } from "../context/useAuth";
 // A conta abre pelo quadro com o nome do usuário (Aside.jsx).
 const OPCOES = [
   { label: "Início", icon: House, path: "/home/inicio" },
-  { label: "Previsibilidade de Produção", icon: TrendingUp, path: "/home/previsibilidade-acucar" },
-  { label: "Previsibilidade de Vapor", icon: TrendingUp, path: "/home/previsibilidade-vapor" },
-  { label: "Previsibilidade de Álcool", icon: TrendingUp, path: "/home/previsibilidade-destilaria" },
+  { label: "Simulação da Usina", icon: Factory, path: "/home/simulacao" },
   { label: "Oscilação de Mix", icon: ChartPie, path: "/home/oscilacao-mix" },
   { label: "Planejamento de Safra", icon: ChartColumn, path: "/home/planejamento-safra" },
   { label: "Minha Turma", icon: Users, path: "/home/turma", soProfessor: true },

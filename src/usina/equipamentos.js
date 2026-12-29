@@ -2,6 +2,7 @@
 // resultado de simularUsina em "r".
 //   mostra:   [nome, unidade, valor, casas decimais (2 se não vier)]
 //   graficos: linhas e barras ao longo do processo, ou "perdas" (uma barra dividida)
+//   largo:    ocupa a linha toda, por ter mais números que os vizinhos
 //   aviso:    texto quando algo não fecha
 //   rede:     desenha a distribuição de vapor entre os evaporadores
 //   tudo:     o que entra em "Ver todos os valores"
@@ -115,6 +116,7 @@ const caldeira = (n) => ({
 export const EQUIPAMENTOS = [
   {
     id: "extracao",
+    largo: true,
     nome: "Extração",
     desenho: "moenda",
     faz: "Separa o caldo da fibra. A água de embebição lava o bagaço e leva mais açúcar.",
@@ -150,6 +152,7 @@ export const EQUIPAMENTOS = [
   },
   {
     id: "regeneradores",
+    largo: true,
     nome: "Regeneradores",
     faz: "Aquecem o caldo com o calor da vinhaça ou do condensado, sem gastar vapor.",
     mostra: [
@@ -622,6 +625,27 @@ export const RESUMO = [
   ["Eletricidade", "MW em cogeração", (r) => r.energia, 1],
   ["Vapor VE", "t/h na fábrica", (r) => r.vaporVE, 1],
 ];
+
+// Servem para comparar com outras usinas e com a literatura
+export const INDICES = [
+  ["Açúcar por tonelada de cana", "kg", (r) => (r.sacas * 50) / r.canaDoDia, 1],
+  ["Etanol por tonelada de cana", "L", (r) => (r.etanol * 1000) / r.canaDoDia, 1],
+  ["Vapor VE por tonelada de cana", "kg", (r) => (r.vaporVE * 1000) / r.canaPorHora, 0],
+  ["Eletricidade por tonelada de cana", "kWh", (r) => (r.energia * 1000) / r.canaPorHora, 0],
+  ["Sobra de vapor", "t/h", (r) => r.vapor - r.vaporVE, 1],
+  ["Sobra de bagaço", "t/h", (r) => r.bagaco - r.bagacoQueimado, 1],
+];
+
+// Partes da Simulação da Usina: [id, nome, equipamentos]
+export const PARTES = [
+  ["acucar", "Açúcar", ["extracao", "regeneradores", "sulfitacao", "caleacao", "trocadores", "flash", "rotativo", "decantador", "prensa", "peneira", "evaporadores", "cozedores"]],
+  ["alcool", "Álcool", ["extracao", "mistura", "fermentacao", "aa1", "colB"]],
+  ["vapor", "Vapor e eletricidade", ["extracao", "poder", "cald3", "cald4", "balanco"]],
+];
+
+/** Equipamentos na ordem dos ids. */
+export const buscarEquipamentos = (ids) =>
+  ids.map((id) => EQUIPAMENTOS.find((q) => q.id === id));
 
 // O que muda de uma usina sorteada para outra: [campo, nome, unidade]
 export const SORTEADOS = [

@@ -1,11 +1,12 @@
 import { useMemo, useState } from "react";
+import { Link, useNavigate, useOutletContext } from "react-router-dom";
 import { simularUsina, sortearUsina } from "../calculos/usina";
 import CartoesDeEquipamentos from "../components/CartoesDeEquipamentos";
 import Fluxograma from "../components/Fluxograma";
 import Medidas from "../components/Medidas";
 import { PECAS } from "../usina/desenhos";
 import {
-  EQUIPAMENTOS,
+  buscarEquipamentos,
   PECAS_DA_USINA,
   RESUMO,
   SORTEADOS,
@@ -15,9 +16,14 @@ const Inicio = () => {
   const [dados, setDados] = useState(() => sortearUsina());
   const [peca, setPeca] = useState("moenda");
   const resultado = useMemo(() => simularUsina(dados), [dados]);
-  const equipamentos = PECAS_DA_USINA[peca].abre.map((id) =>
-    EQUIPAMENTOS.find((q) => q.id === id),
-  );
+  const equipamentos = buscarEquipamentos(PECAS_DA_USINA[peca].abre);
+
+  const { mudarUsina } = useOutletContext();
+  const navigate = useNavigate();
+  const usarNaSimulacao = () => {
+    mudarUsina({ rascunho: dados, aberto: true });
+    navigate("/home/simulacao");
+  };
 
   return (
     <div className="simulador">
@@ -29,9 +35,14 @@ const Inicio = () => {
             para ver o que acontece nele.
           </p>
         </div>
-        <button type="button" className="acao" onClick={() => setDados(sortearUsina())}>
-          Sortear outra usina
-        </button>
+        <div className="acoes">
+          <button type="button" className="acao clara" onClick={() => setDados(sortearUsina())}>
+            Sortear outra usina
+          </button>
+          <Link to="/home/simulacao" className="acao">
+            Simular a minha usina
+          </Link>
+        </div>
       </header>
 
       <section className="painel">
@@ -48,7 +59,12 @@ const Inicio = () => {
       </div>
 
       <section className="folha sorteados">
-        <h2>Dados sorteados</h2>
+        <div className="topo">
+          <h2>Dados sorteados</h2>
+          <button type="button" className="acao clara" onClick={usarNaSimulacao}>
+            Usar estes dados na simulação
+          </button>
+        </div>
         <dl>
           {SORTEADOS.map(([campo, nome, unidade]) => (
             <div key={campo}>

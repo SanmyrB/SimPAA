@@ -17,6 +17,7 @@ import { sair } from "../services/conta";
 
 // As telas do simulador chegam só quando são abertas (o Esqueleto fica no lugar, em Home.jsx)
 const Inicio = lazy(() => import("../pages/Inicio"));
+const Simulacao = lazy(() => import("../pages/Simulacao"));
 const PrevAcucar = lazy(() => import("../pages/PrevAcucar"));
 const PrevVap = lazy(() => import("../pages/prevVap"));
 const PrevDest = lazy(() => import("../pages/prevDest"));
@@ -72,6 +73,8 @@ const RoutesApp = () => {
           <Route path="turma" element={<SoProfessor><MinhaTurma /></SoProfessor>} />
           <Route path="pedidos" element={<SoAdministrador><Pedidos /></SoAdministrador>} />
 
+          <Route path="simulacao" element={<Simulacao />} />
+          {/* As três telas que a Simulação da Usina substitui, fora do menu */}
           <Route path="previsibilidade-acucar" element={<PrevAcucar />} />
           <Route path="previsibilidade-vapor" element={<PrevVap />} />
           <Route path="previsibilidade-destilaria" element={<PrevDest />} />

@@ -1,20 +1,13 @@
-import { useEffect, useRef, useState } from "react";
-import { Chart, registerables } from "chart.js";
-import ChartDataLabels from "chartjs-plugin-datalabels";
+import { useMemo } from "react";
 import { numero } from "../utils/numero";
+import Grafico from "./Grafico";
 
-Chart.register(...registerables);
-
-const menosMovimento = () =>
-  matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-function configurar({ tipo, un, cor, cores, casas = 1 }, valores, rotulos, animar) {
+function configurar({ tipo, un, cor, cores, casas = 1 }, valores, rotulos) {
   const ehLinha = tipo === "line";
   const solida = `rgb(${cor})`;
   const letra = innerWidth < 760 ? 11 : 13.5;
   return {
     type: tipo,
-    plugins: [ChartDataLabels],
     data: {
       labels: rotulos,
       datasets: [
@@ -35,8 +28,6 @@ function configurar({ tipo, un, cor, cores, casas = 1 }, valores, rotulos, anima
       ],
     },
     options: {
-      maintainAspectRatio: false,
-      animation: animar ? { duration: 350, easing: "easeOutCubic" } : false,
       layout: { padding: { right: 14 } },
       plugins: {
         legend: { display: false },
@@ -72,46 +63,13 @@ function configurar({ tipo, un, cor, cores, casas = 1 }, valores, rotulos, anima
   };
 }
 
-/**
- * Linha ou barras ao longo do processo (veja usina/equipamentos.js). Só é
- * montado perto de aparecer na tela, e só a primeira aparição é animada.
- */
+/** Linha ou barras ao longo do processo (veja usina/equipamentos.js). */
 export default function GraficoDoProcesso({ grafico, resultado }) {
-  const canvas = useRef(null);
-  const visto = useRef(false);
-  const [perto, setPerto] = useState(false);
-
-  useEffect(() => {
-    const olho = new IntersectionObserver(
-      ([e]) => e.isIntersecting && setPerto(true),
-      { rootMargin: "200px" },
-    );
-    olho.observe(canvas.current);
-    return () => olho.disconnect();
-  }, []);
-
-  useEffect(() => {
+  const config = useMemo(() => {
     const valores = grafico.f(resultado)?.map(Number);
-    if (!perto || !valores?.length) return;
-    const chart = new Chart(
-      canvas.current,
-      configurar(
-        grafico,
-        valores,
-        grafico.rot(resultado),
-        !visto.current && !menosMovimento(),
-      ),
-    );
-    visto.current = true;
-    return () => chart.destroy();
-  }, [perto, grafico, resultado]);
-
-  return (
-    <figure className="grafico">
-      <figcaption>{grafico.titulo}</figcaption>
-      <div className={perto ? "tela" : "tela espera"}>
-        <canvas ref={canvas} role="img" aria-label={grafico.titulo} />
-      </div>
-    </figure>
-  );
+    return valores?.length
+      ? configurar(grafico, valores, grafico.rot(resultado))
+      : null;
+  }, [grafico, resultado]);
+  return <Grafico titulo={grafico.titulo} config={config} />;
 }

@@ -1,0 +1,171 @@
+// Os dados de entrada da usina inteira. O formulário, a conferência, a
+// sensibilidade e a exportação são montados a partir daqui.
+//   campos:  [campo, nome, unidade]
+//   colunas: quantos campos por linha
+//   metade:  divide a linha com o grupo ao lado
+import { EVAPORADORES_NOMES } from "../calculos/simulacao.js";
+
+export const VAPORES = ["VE", "V1", "V2", "V3", "V4", "Parado"];
+export const FLUIDOS = [
+  ["vinhaca", "Vinhaça"],
+  ["condensado", "Condensado"],
+];
+
+const caldeira = (n) => ({
+  id: `cald${n}`,
+  nome: `Caldeira ${n}`,
+  colunas: 2,
+  metade: true,
+  campos: [
+    [`vazBagacoCald${n}`, "Bagaço queimado", "t/h"],
+    [`excessoArCald${n}`, "Excesso de ar", "%"],
+    [`retornoCondensadoCald${n}`, "Retorno de condensado", "%"],
+    [`tempAguaAlimCald${n}`, "Água de alimentação", "°C"],
+    [`pressaoVaporCald${n}`, "Pressão do vapor", "bar"],
+    [`tempSupCald${n}`, "Vapor superaquecido", "°C"],
+    [`tempGasesCald${n}`, "Gases da chaminé", "°C"],
+    [`purgaCald${n}`, "Purga", "%"],
+  ],
+});
+
+export const GRUPOS = [
+  {
+    id: "cana",
+    nome: "Entrada de cana",
+    colunas: 5,
+    campos: [
+      ["toneladaCana", "Cana do dia", "t"],
+      ["umidadeBagaço", "Umidade do bagaço", "%"],
+      ["fibraCana", "Fibra da cana", "%"],
+      ["extracaoMoenda", "Extração da moenda", "%"],
+      ["cinzaBagaco", "Cinza do bagaço", "%"],
+    ],
+  },
+  {
+    id: "caldo",
+    nome: "Caldo primário",
+    colunas: 3,
+    campos: [
+      ["brixCaldoPrimario", "Brix", "°"],
+      ["polCaldoPrimario", "Pol", "°"],
+      ["temperaturaCaldoPrimario", "Temperatura", "°C"],
+    ],
+  },
+  {
+    id: "disponibilidade",
+    nome: "Disponibilidade",
+    colunas: 3,
+    metade: true,
+    campos: [
+      ["disponibilidadeIndustrial", "Industrial", "%"],
+      ["disponibilidadeAgricola", "Agrícola", "%"],
+      ["disponibilidadeClimatica", "Climática", "%"],
+    ],
+  },
+  {
+    // Vale um dos dois campos, conforme modoEntradaFabrica
+    id: "mix",
+    nome: "Caldo para a fábrica de açúcar",
+    colunas: 2,
+    metade: true,
+    campos: [
+      ["mixFabrica", "Mix para o açúcar", "%"],
+      ["vazaoCaldoPrimario", "Caldo misto para a fábrica", "m³/h"],
+    ],
+  },
+  {
+    id: "aquecimento",
+    nome: "Aquecimento do caldo",
+    colunas: 5,
+    campos: [
+      ["tempRegeneradores", "Saída dos regeneradores", "°C"],
+      ["numRegeneradores", "Regeneradores em uso", ""],
+      ["tempFluidoQuente", "Vinhaça ou condensado", "°C"],
+      ["tempTrocador", "Saída dos trocadores", "°C"],
+    ],
+  },
+  {
+    id: "decantador",
+    nome: "Decantador",
+    colunas: 3,
+    campos: [
+      ["retenDecant", "Retenção", "%"],
+      ["brixLodo", "Brix do lodo", "°"],
+      ["polFiltrado", "Pol do filtrado", "°"],
+    ],
+  },
+  {
+    id: "evaporadores",
+    nome: "Evaporadores",
+    colunas: 3,
+    campos: [
+      ["pressaoVapor", "Pressão do vapor de escape", "kgf/cm²"],
+      ["polXarope", "Pol do xarope", "°"],
+      ["brixXarope", "Brix do xarope", "°"],
+    ],
+  },
+  {
+    id: "cozedores",
+    nome: "Cozedores",
+    colunas: 2,
+    metade: true,
+    campos: [
+      ["brixMelF", "Brix do mel final", "°"],
+      ["purezMelF", "Pureza do mel final", "%"],
+    ],
+  },
+  {
+    id: "destilacao",
+    nome: "Destilação",
+    colunas: 2,
+    metade: true,
+    campos: [
+      ["etanolVinhaca", "Etanol na vinhaça", "°INPM"],
+      ["etanolFlegmaca", "Etanol na flegmaça", "°INPM"],
+    ],
+  },
+  caldeira(3),
+  caldeira(4),
+];
+
+/** Campos de um grupo que valem para esses dados. */
+export const camposAtivos = (grupo, dados) =>
+  grupo.id === "mix"
+    ? [grupo.campos[dados.modoEntradaFabrica === "mix" ? 0 : 1]]
+    : grupo.campos;
+
+/** Para o primeiro campo vazio ou fora do limite. O erro leva o nome dele em `campo`. */
+export function conferir(dados) {
+  for (const grupo of GRUPOS) {
+    for (const [campo, nome, unidade] of camposAtivos(grupo, dados)) {
+      const valor = parseFloat(dados[campo]);
+      const rotulo = `${nome} (${grupo.nome.toLowerCase()})`;
+      let erro;
+      if (!Number.isFinite(valor)) erro = `Preencha o campo ${rotulo}.`;
+      else if (valor < 0) erro = `O campo ${rotulo} não pode ser negativo.`;
+      else if (unidade === "%" && valor > 100)
+        erro = `O campo ${rotulo} vai de 0% a 100%.`;
+      if (erro) throw Object.assign(new Error(erro), { campo });
+    }
+  }
+}
+
+/** Dados de entrada por grupo: [grupo, [[nome, valor, unidade], ...]] */
+export const listarEntradas = (dados) =>
+  GRUPOS.map((grupo) => {
+    const linhas = camposAtivos(grupo, dados).map(([campo, nome, unidade]) => [
+      nome,
+      parseFloat(dados[campo]),
+      unidade,
+    ]);
+    if (grupo.id === "aquecimento") {
+      const fluido = FLUIDOS.find(([v]) => v === dados.fluidoRegeneradores);
+      linhas.unshift(["Fluido quente dos regeneradores", fluido[1], ""]);
+    }
+    if (grupo.id === "evaporadores") {
+      EVAPORADORES_NOMES.forEach((nome, i) =>
+        linhas.push([`Vapor do ${nome}`, dados[`seqEvaporador${i + 1}`], ""]),
+      );
+    }
+    return [grupo.nome, linhas];
+  });

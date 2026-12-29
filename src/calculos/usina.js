@@ -69,6 +69,7 @@ export function simularUsina(dados) {
     cald3,
     cald4,
 
+    canaDoDia: e.toneladaCana,
     canaPorHora: extracao["Tonelada de Cana por hora"],
     sacas: cozedores?.["Total de Sacas"] ?? 0, // por dia
     etanol: colunaB["Total Produzido (m³/dia)"],
@@ -83,6 +84,22 @@ export function simularUsina(dados) {
     bagacoQueimado:
       lerNumero(dados.vazBagacoCald3) + lerNumero(dados.vazBagacoCald4),
   };
+}
+
+/**
+ * O mix (%) e a vazão (m³/h) do mesmo caldo, para trocar de um campo para o
+ * outro sem mudar a usina. Vazio se os dados ainda não fecham.
+ */
+export function caldoEquivalente(dados) {
+  try {
+    const x = simularExtracao(lerFormulario(dados)).Extração;
+    return {
+      mixFabrica: x["Mix p/ Açúcar (%)"],
+      vazaoCaldoPrimario: x["Vazão de Caldo para a Fábrica (m³/h)"],
+    };
+  } catch {
+    return {};
+  }
 }
 
 /**
