@@ -89,8 +89,6 @@ function simularDia(fixos, p, tch) {
     temperaturaCaldo: fixos.temperaturaCaldo,
     retencaoDecantador: RETENCAO_DECANTADOR,
     brixLodo: p.brixLodo,
-    // Pol do caldo no decantador: derivado proporcionalmente do primário
-    polCaldoDecantador: Math.min(polCaldo * 1.134, p.brixCaldoPrimario - 0.01),
     pressaoVapor: fixos.pressaoVapor,
     tiposVapor: [1, 2, 3, 4, 5, 6].map((i) => fixos[`seqEvap${i}`]),
     brixXarope: fixos.brixXarope,
@@ -99,54 +97,38 @@ function simularDia(fixos, p, tch) {
     purezaMel: p.purezMelFinal,
   };
 
-  try {
-    const Extracao = simularExtracao(entradas);
-    const fabrica = simularFabrica(entradas, Extracao);
+  const Extracao = simularExtracao(entradas);
+  const fabrica = simularFabrica(entradas, Extracao);
 
-    // Restrição: pol filtrado ≤ brix filtrado calculado
-    const brixFiltrado =
-      fabrica.FiltroPrensa?.["Filtro Prensa"]?.["Brix do Filtrado (º)"] ?? 999;
-    const destilaria = simularDestilaria(
-      {
-        ...entradas,
-        polFiltrado: Math.min(p.polFiltrado, brixFiltrado - 0.01),
-      },
-      Extracao,
-      fabrica,
-    );
+  // Restrição: pol filtrado ≤ brix filtrado calculado
+  const brixFiltrado =
+    fabrica.FiltroPrensa["Filtro Prensa"]["Brix do Filtrado (º)"];
+  const destilaria = simularDestilaria(
+    {
+      ...entradas,
+      polFiltrado: Math.min(p.polFiltrado, brixFiltrado - 0.01),
+    },
+    Extracao,
+    fabrica,
+  );
 
-    const vaporCaldeira = (vazBagaco) =>
-      calVaporEletricidade({
-        umidade_pct: p.umidadeBagaco,
-        vazBagaco,
-        efiCaldeira: fixos.efiCaldeira,
-        DELTA_H_MJ_KG: fixos.deltaH,
-      }).Caldeira.vazaoVapor_kg_s * 3.6; // kg/s → ton/h
+  const vaporCaldeira = (vazBagaco) =>
+    calVaporEletricidade({
+      umidade_pct: p.umidadeBagaco,
+      vazBagaco,
+      efiCaldeira: fixos.efiCaldeira,
+      DELTA_H_MJ_KG: fixos.deltaH,
+    }).Caldeira.vazaoVapor_kg_s * 3.6; // kg/s → ton/h
 
-    const cozedores = fabrica.Cozedores.Cozedores;
-    return {
-      sacas: cozedores["Total de Sacas"] || 0,
-      alcool: destilaria.ColunaB["Coluna B"]["Total Produzido (m³/dia)"] || 0,
-      melFinal: cozedores["Vazão de Mel Final"] || 0,
-      vaporVE_th:
-        fabrica.Evaporadores.Evaporadores["Injeção de Vapor VE (ton/h)"] || 0,
-      vaporGerado_th:
-        (vaporCaldeira(p.vazBagCal1) || 0) + (vaporCaldeira(p.vazBagCal2) || 0),
-      disponH,
-      toneladaCana,
-    };
-  } catch {
-    // sequência de vapor impossível: o dia fica sem produção
-    return {
-      sacas: 0,
-      alcool: 0,
-      melFinal: 0,
-      vaporVE_th: 0,
-      vaporGerado_th: 0,
-      disponH,
-      toneladaCana,
-    };
-  }
+  return {
+    sacas: fabrica.Cozedores.Cozedores["Total de Sacas"],
+    alcool: destilaria.ColunaB["Coluna B"]["Total Produzido (m³/dia)"],
+    vaporVE_th:
+      fabrica.Evaporadores.Evaporadores["Injeção de Vapor VE (ton/h)"],
+    vaporGerado_th: vaporCaldeira(p.vazBagCal1) + vaporCaldeira(p.vazBagCal2),
+    disponH,
+    toneladaCana,
+  };
 }
 
 // ─── Gera a safra completa (210 dias) ────────────────────────────────────────

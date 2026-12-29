@@ -85,6 +85,25 @@ Telas de açúcar e de etanol: sem mudança.
 
 Em `simulacao.js`, duas constantes do filtro prensa ganharam o nome que têm na Tabela 4 do TCC (sólidos suspensos no lodo, 50 kg/m³, e fração de sólidos na torta, 0,3). O comentário original as chamava de umidade da torta e percentual de filtrado. Os valores são os mesmos.
 
+#### 2. Aviso quando os dados não permitem calcular
+
+- **Erro:** as telas de mix e de safra escondiam o problema e mostravam zero ou um número sem sentido. Acontecia com todos os evaporadores parados, com vapor que não vem de um evaporador anterior (o próprio vapor, por exemplo) e com campo vazio. Nas telas de açúcar e de etanol, o vapor impossível aparecia como "Maximum call stack size exceeded".
+- **Correção:** `montarSistemaVapor`, em `simulacao.js`, confere a sequência de vapor e diz quais são as opções. `lerFormulario` recusa campo vazio. Saíram os `try/catch` de `oscilacaoMix.js` e `safra.js` que transformavam o erro em zero, e o aviso aparece nas quatro telas.
+- **Base:** no múltiplo efeito, o vapor de um corpo aquece o seguinte (Hugot, vol. 2, p. 555; Rein, *Engenharia do Açúcar de Cana*, p. 318; TCC, equação 38, p. 55).
+
+| Tela de mix, em 52% | Antes | Depois |
+|---|---|---|
+| Todos os evaporadores parados | 47.936 sacas/dia, sem vapor | "Todos os evaporadores estão parados" |
+| Pré 3000 com V2, o próprio vapor | açúcar e etanol zerados | "Pré 3000 não pode receber V2 [...] Opções: VE, V1." |
+| Caixa 5 com V4, havendo só três ativos | vapor de escape de 92,03 t/h | "Caixa 5 não pode receber V4 [...] Opções: VE, V1, V2." |
+| Brix do xarope vazio | zero sacas e 468 m³ de etanol | "Há um campo vazio nos dados de entrada." |
+
+As telas permitem 46.656 combinações de vapor, e 1.836 são possíveis. Nessas, nenhum resultado mudou. Das outras, 8.164 eram calculadas como se fossem válidas.
+
+Ao parar um evaporador do meio, os seguintes mudam de número: V1 é o vapor do primeiro evaporador ativo, V2 o do segundo, e assim por diante.
+
+A "Pol do caldo" do decantador saiu de `simulacao.js` e `safra.js`, porque nenhuma conta a usa.
+
 ### 28/12/2026: testes e sequência de cálculo única
 
 **Resultados:** nenhuma mudança nas simulações válidas. O código novo foi comparado com o da `v1.0` em 2.000 casos das telas de açúcar e etanol, 4.000 da tela de mix e 22 safras de 210 dias.

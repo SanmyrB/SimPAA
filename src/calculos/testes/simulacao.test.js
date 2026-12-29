@@ -73,9 +73,44 @@ describe("oscilação de mix", () => {
       alcool: destilaria.ColunaB["Coluna B"]["Total Produzido (m³/dia)"],
     });
   });
-  it("sequência de vapor impossível não trava a tela", () => {
-    const dados = { ...FORMULARIO, seqEvaporador2: "V2" };
-    expect(simularPontoMix(dados, 52)).toMatchObject({ sacas: 0, vaporVE: 0 });
+  it("campo vazio dá aviso", () => {
+    const dados = { ...FORMULARIO, temperaturaCaldoPrimario: "" };
+    expect(() => simularPontoMix(dados, 52)).toThrow("campo vazio");
+  });
+});
+
+// V1 é o vapor do primeiro evaporador ativo, V2 o do segundo, e assim por diante
+describe("vapor dos evaporadores", () => {
+  const simular = (...tiposVapor) =>
+    simularFabrica({ ...entradas, tiposVapor }, Extracao);
+  const P = "Parado";
+
+  it("todos parados dá aviso", () => {
+    expect(() => simular(P, P, P, P, P, P)).toThrow("Todos os evaporadores");
+  });
+  it.each([
+    ["o próprio vapor", ["VE", "V2", "V2", "V3", "V4", P], "Pré 3000"],
+    ["vapor de um posterior", ["V2", "VE", "V2", "V3", "V4", P], "Pré 3500"],
+    ["vapor que não existe", ["VE", "V1", P, P, "V4", P], "Caixa 5"],
+    ["numeração antiga com um parado", ["VE", "V1", P, "V3", "V4", P], "Caixa 4"],
+  ])("%s dá aviso", (_, tipos, evaporador) => {
+    expect(() => simular(...tipos)).toThrow(`${evaporador} não pode receber`);
+  });
+  it.each([
+    ["dois no escape", ["VE", "VE", "V1", "V2", "V3", P]],
+    ["um parado no meio", ["VE", "V1", P, "V2", "V3", P]],
+    ["só um ativo", [P, P, P, P, P, "VE"]],
+  ])("%s é aceito", (_, tipos) => {
+    const evap = simular(...tipos).Evaporadores.Evaporadores;
+    expect(evap["Injeção de Vapor VE (ton/h)"]).toBeGreaterThan(0);
+  });
+  it("o aviso chega às telas de mix e de safra", async () => {
+    const mix = { ...FORMULARIO, seqEvaporador2: "V2" };
+    expect(() => simularPontoMix(mix, 52)).toThrow("Pré 3000 não pode");
+    const fixos = { ...SAFRA_FIXOS, seqEvap2: "V2" };
+    await expect(
+      gerarSafra(fixos, SAFRA_FAIXAS, 2e6, () => {}),
+    ).rejects.toThrow("Pré 3000 não pode");
   });
 });
 

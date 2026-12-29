@@ -7,7 +7,11 @@ import {
 
 /** Produção para um valor de mix (% do caldo que vai para a fábrica). */
 export function simularPontoMix(dados, mix) {
-  const entradas = { ...lerFormulario(dados), mix };
+  const entradas = lerFormulario({
+    ...dados,
+    modoEntradaFabrica: "mix",
+    mixFabrica: mix,
+  });
 
   const Extracao = simularExtracao(entradas);
   const vazCaldoFab =
@@ -15,14 +19,8 @@ export function simularPontoMix(dados, mix) {
   const vazCaldoDest =
     (Extracao.Extração["Vazão de Caldo Primário (m³/h)"] || 0) - vazCaldoFab;
 
-  let fabrica = null;
-  if (mix > 0 && vazCaldoFab > 0.01) {
-    try {
-      fabrica = simularFabrica(entradas, Extracao);
-    } catch {
-      // sequência de vapor impossível: a fábrica fica com zero
-    }
-  }
+  const fabrica =
+    mix > 0 && vazCaldoFab > 0.01 ? simularFabrica(entradas, Extracao) : null;
   const destilaria =
     mix < 100 && vazCaldoDest > 0.01
       ? simularDestilaria(entradas, Extracao, fabrica)

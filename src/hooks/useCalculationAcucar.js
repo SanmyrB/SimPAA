@@ -22,20 +22,6 @@ const filtrarListaEvaporadores = (listaOriginal, valorParaRemover) => {
   return novaLista;
 };
 
-const CAMPOS_VAPOR = [
-  "seqEvaporador1",
-  "seqEvaporador2",
-  "seqEvaporador3",
-  "seqEvaporador4",
-  "seqEvaporador5",
-  "seqEvaporador6",
-];
-
-// Função para verificar se todos os evaporadores estão parados
-const todosEvaporadoresParados = (dados) => {
-  return CAMPOS_VAPOR.every((campo) => dados[campo] === "Parado");
-};
-
 export const useCalculation = (
   dados,
   listaOriginalEvaporadores,
@@ -128,12 +114,6 @@ export const useCalculation = (
         );
       }
       setListaEvaporadoresFiltrada(listaParaUsar);
-
-      if (todosEvaporadoresParados(dados)) {
-        throw new Error(
-          "Todos os evaporadores estão parados. Pelo menos um deve estar ativo.",
-        );
-      }
 
       const entradas = {
         ...lerFormulario(dados),

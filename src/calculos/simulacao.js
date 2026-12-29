@@ -20,13 +20,29 @@ const TEMP_BALAO_FLASH = 99; // ºC
 const SOLIDOS_SUSPENSOS_LODO = 50; // kg/m³
 const FRACAO_SOLIDOS_TORTA = 0.3;
 
-// tiposVapor: o vapor de cada evaporador, na ordem de EVAPORADORES_NOMES
+// tiposVapor: o vapor de cada evaporador, na ordem de EVAPORADORES_NOMES.
+// V1 é o vapor do primeiro evaporador ativo, V2 o do segundo, e assim por diante;
+// por isso cada um só pode receber VE ou o vapor de um evaporador anterior.
 const montarSistemaVapor = (tiposVapor) => {
   const parado = tiposVapor.indexOf("Parado");
   const distribuicaoVapor = {};
+  const opcoes = ["VE"];
   EVAPORADORES_NOMES.forEach((nome, i) => {
-    if (tiposVapor[i] !== "Parado") distribuicaoVapor[nome] = tiposVapor[i];
+    const tipo = tiposVapor[i];
+    if (tipo === "Parado") return;
+    if (!opcoes.includes(tipo)) {
+      throw new Error(
+        `${nome} não pode receber ${tipo}, que não vem de um evaporador anterior. Opções: ${opcoes.join(", ")}.`,
+      );
+    }
+    distribuicaoVapor[nome] = tipo;
+    opcoes.push(`V${opcoes.length}`);
   });
+  if (opcoes.length === 1) {
+    throw new Error(
+      "Todos os evaporadores estão parados. Pelo menos um deve estar ativo.",
+    );
+  }
   return {
     evaporadorParado: parado === -1 ? null : EVAPORADORES_NOMES[parado],
     distribuicaoVapor,
@@ -108,7 +124,6 @@ export function simularFabrica(e, Extracao) {
     filtroRot?.["Brix de Saída do Filtro Rotativo (º)"] || 0,
     e.retencaoDecantador,
     e.brixLodo,
-    e.polCaldoDecantador,
   );
   const decant = Decantador?.Decantador;
 
@@ -229,7 +244,13 @@ export function simularDestilaria(e, Extracao, fabrica) {
 
 /** Converte os campos das telas de açúcar, etanol e mix nas entradas acima. */
 export function lerFormulario(dados) {
-  const n = (campo) => parseFloat(dados[campo]);
+  const n = (campo) => {
+    const valor = parseFloat(dados[campo]);
+    if (Number.isNaN(valor)) {
+      throw new Error("Há um campo vazio nos dados de entrada.");
+    }
+    return valor;
+  };
   return {
     toneladaCana: n("toneladaCana"),
     disponibilidadeAgricola: n("disponibilidadeAgricola"),
@@ -245,7 +266,6 @@ export function lerFormulario(dados) {
     temperaturaCaldo: n("temperaturaCaldoPrimario"),
     retencaoDecantador: n("retenDecant"),
     brixLodo: n("brixLodo"),
-    polCaldoDecantador: n("polCaldo"),
     polFiltrado: n("polFiltrado"),
     pressaoVapor: n("pressaoVapor"),
     tiposVapor: [1, 2, 3, 4, 5, 6].map((i) => dados[`seqEvaporador${i}`]),
