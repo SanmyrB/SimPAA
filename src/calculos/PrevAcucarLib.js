@@ -76,6 +76,7 @@ export function calcularMoenda({
   disponi_clim,
   disponi_indust,
   extra_terno = 0.7,
+  embebi_fibra = 117.17, // % da fibra (TCC, eq. 4); no cenário base, 90 t/h de água
   umid_bag,
   brix_prim,
   pol_prim,
@@ -89,11 +90,11 @@ export function calcularMoenda({
   const tch = ton_cana_dia / (24 * disponi);
 
   const vaz_fibra = tch * (fibra_cana / 100);
-  const embebi_fibra = (90 / vaz_fibra) * 100;
+  const vaz_embebi = vaz_fibra * (embebi_fibra / 100);
   const vaz_bagac = vaz_fibra / (umid_bag / 100);
 
   const vaz_caldo_1 = tch * extra_terno;
-  const vaz_caldo_26 = tch + 90 - vaz_caldo_1 - vaz_bagac;
+  const vaz_caldo_26 = tch + vaz_embebi - vaz_caldo_1 - vaz_bagac;
 
   const vaz_caldo_prim = vaz_caldo_1 + vaz_caldo_26;
   const purez_prim = (pol_prim / brix_prim) * 100;
@@ -122,6 +123,7 @@ export function calcularMoenda({
       "Pureza do Caldo Primário (%)": roundTo(purez_prim, 2),
       "Densidade do Caldo Primário": roundTo(dens_prim, 2),
       "Embebição (%)": roundTo(embebi_fibra, 2),
+      "Vazão de Água de Embebição (ton/h)": roundTo(vaz_embebi, 2),
       "Vazão de Caldo para a Fábrica (m³/h)": roundTo(vazCaldoFab_resolvido, 2),
       "Vazão de Caldo para a Fábrica (ton/h)": roundTo(
         vazCaldoFab_resolvido * dens_prim,

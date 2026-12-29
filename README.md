@@ -62,6 +62,34 @@ Depois de mudar um cálculo, `npm run referencia` regrava esse arquivo com os re
 
 Toda mudança no sistema é registrada aqui, da mais nova para a mais antiga. O ponto de partida é a branch `v1.0`.
 
+### 28/12/2026: embebição em % da fibra
+
+**Resultados:** o cenário base, com 15.000 t de cana por dia, não muda. Fora dele, açúcar, etanol e vapor passam a acompanhar a cana moída.
+
+- **Antes:** a água de embebição era fixa em 90 t/h (TCC, p. 42 e 44), e a % da fibra variava com a moagem. Essa água entra no balanço como caldo, com o Brix digitado. Por isso uma usina menor fazia açúcar demais, e até sem cana saíam 2.179 sacas por dia.
+- **Agora:** a embebição é fixa em 117,17% da fibra, e a vazão de água é calculada (TCC, eq. 4, p. 45). Esse valor dá os mesmos 90 t/h no cenário base. Ele fica em `embebi_fibra`, na função `calcularMoenda` (`PrevAcucarLib.js`).
+- **Telas:** o cartão "Embebição", nas telas de açúcar e de etanol, mostra a vazão de água e, abaixo, a % da fibra. Moagem zero dá aviso.
+- **Coluna AA1:** as soluções eram procuradas de 0,5 em 0,5 t/h. Uma usina pequena ficaria sem nenhuma, e o etanol daria zero. O passo agora é proporcional à vazão do vinho.
+- **Disponibilidade:** deixa de mudar a produção do dia, porque a cana do dia é a mesma e passa em menos horas. Com 80%, o cenário base dava 13.273 sacas; agora dá 13.713. As vazões por hora continuam mudando.
+
+| Cana (t/dia) | Embebição antes (% da fibra) | Sacas por t: antes → depois | Litros de etanol por t: antes → depois |
+|---|---|---|---|
+| 5.000 | 352 | 1,205 → 0,915 | 66,6 → 50,6 |
+| 10.000 | 176 | 0,987 → 0,915 | 54,6 → 50,6 |
+| 15.000 | 117 | 0,914 → 0,914 | 50,6 → 50,6 |
+| 20.000 | 88 | 0,878 → 0,914 | 48,6 → 50,6 |
+| 30.000 | 59 | 0,842 → 0,914 | 46,6 → 50,6 |
+
+| Safra de 2 milhões de t, média de 20 sorteios | Antes | Depois |
+|---|---|---|
+| Açúcar (sacas) | 1.131.572 | 1.070.914 |
+| Etanol (m³) | 124.131 | 117.548 |
+| Vapor VE consumido (t) | 176.826 | 168.001 |
+
+**Limite conhecido:** a água ainda não dilui o caldo, porque o Brix é digitado. Quem mudar os 117,17% precisa digitar também o Brix do caldo com essa água. Sem isso, 200% da fibra dariam 11% mais caldo com o mesmo Brix, e portanto açúcar que não existe.
+
+Cinco testes novos conferem os 90 t/h do cenário base, a produção por tonelada em 500, 5.000 e 30.000 t por dia e o aviso de moagem zero.
+
 ### 28/12/2026: destilação, etanol na vinhaça e na flegmaça
 
 **Resultados:** só o etanol muda. No cenário base, passa de 672 para 758 m³ por dia. A eficiência da destilaria agora é calculada, e com os valores que a tela abre ela é de 99%.

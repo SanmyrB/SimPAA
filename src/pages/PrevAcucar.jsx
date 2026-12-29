@@ -807,9 +807,13 @@ const PrevAcucar = () => {
                   icon={Clock}
                 />
                 <MetricCard
-                  title="Embebição"
-                  value={resultados.Extracao?.Extração?.["Embebição (%)"]}
-                  unit="%"
+                  title="Água de Embebição"
+                  value={
+                    resultados.Extracao?.Extração?.[
+                      "Vazão de Água de Embebição (ton/h)"
+                    ]
+                  }
+                  unit={`ton/h (${resultados.Extracao?.Extração?.["Embebição (%)"]}% da fibra)`}
                   icon={Droplets}
                 />
                 <MetricCard

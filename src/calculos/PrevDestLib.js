@@ -130,7 +130,7 @@ export function calFermentacao({ mMosto, bMosto, purMosto, convert = 0.88 }) {
   return {
     Fermentacao: {
       "Vazão do Vinho Fermentado (m³/h)": r2(vazVinho_m3),
-      "Vazão do Vinho Fermentado (ton/h)": r2(mVinho_kg / 1000),
+      "Vazão do Vinho Fermentado (ton/h)": r4(mVinho_kg / 1000),
       "Densidade do Vinho (kg/m³)": r2(rhoVinho), // ⚡ NOVO
       "Vazão de CO2 Desprendido (m³/h)": r4(vazCO2_m3),
       "Vazão de Etanol Disponível (m³/h)": r4(vazEt_m3),
@@ -170,8 +170,10 @@ export function colunaMN({
   const S2List = [];
   const S3List = [];
 
-  // Iterar por S1 de 1 até vazIn com incremento de 0.5
-  let i = 1;
+  // Iterar por S1 até vazIn. O passo acompanha a vazão: com 0,5 ton/h fixo, uma
+  // usina pequena ficava sem nenhuma solução e o etanol dava zero
+  const passo = vazIn / 500;
+  let i = passo;
   while (i < vazIn) {
     const S1 = i;
     const S2 = p1 - p2 * S1;
@@ -183,7 +185,13 @@ export function colunaMN({
       S2List.push(S2);
       S3List.push(S3);
     }
-    i += 0.5;
+    i += passo;
+  }
+
+  if (S1List.length === 0) {
+    throw new Error(
+      `A ${nome} não tem solução com esse teor de etanol no fundo. Digite um valor menor.`,
+    );
   }
 
   // Calcular médias
@@ -197,9 +205,9 @@ export function colunaMN({
 
   return {
     [nome]: {
-      "S1 (ton/h)": arred(medS1, 2),
-      "S2 (ton/h)": arred(medS2, 2),
-      "S3 (ton/h)": arred(medS3, 2),
+      "S1 (ton/h)": arred(medS1, 4),
+      "S2 (ton/h)": arred(medS2, 4),
+      "S3 (ton/h)": arred(medS3, 4),
       "Retorno de etanol total (m³/h)": arred(etanolEmM3(etanolRetornado), 2),
       "Etanol perdido (m³/h)": arred(etanolEmM3(etanolPerdido), 2),
       "Balanço verificado (ton/h)": arred(medS1 + medS2 + medS3 - vazIn, 2),

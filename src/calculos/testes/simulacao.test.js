@@ -209,6 +209,39 @@ describe("disponibilidade", () => {
   });
 });
 
+describe("embebição", () => {
+  const simular = (toneladaCana) => {
+    const e = lerFormulario({ ...FORMULARIO, toneladaCana });
+    const ext = simularExtracao(e);
+    const fab = simularFabrica(e, ext);
+    const colunaB = simularDestilaria(e, ext, fab).ColunaB["Coluna B"];
+    return {
+      moenda: ext.Extração,
+      sacas: fab.Cozedores.Cozedores["Total de Sacas"],
+      etanol: colunaB["Total Produzido (m³/dia)"],
+    };
+  };
+  const base = simular(15000);
+
+  it("no cenário base, são os 90 t/h de água do TCC", () => {
+    expect(base.moenda["Vazão de Água de Embebição (ton/h)"]).toBeCloseTo(90, 1);
+  });
+  it.each([500, 5000, 30000])("em %i t por dia, a água, o açúcar e o etanol acompanham a cana", (cana) => {
+    const { moenda, sacas, etanol } = simular(cana);
+    const fibra = (cana / 24) * (FORMULARIO.fibraCana / 100);
+    expect(moenda["Embebição (%)"]).toBe(117.17);
+    expect(moenda["Vazão de Água de Embebição (ton/h)"]).toBeCloseTo(
+      fibra * 1.1717,
+      1,
+    );
+    expect(sacas / base.sacas / (cana / 15000)).toBeCloseTo(1, 2);
+    expect(etanol / base.etanol / (cana / 15000)).toBeCloseTo(1, 2);
+  });
+  it("sem cana, dá aviso", () => {
+    expect(() => simular(0)).toThrow("maior que zero");
+  });
+});
+
 // °INPM é % em massa e °GL é % em volume: 93,2 °INPM são 95,6 °GL
 describe("destilação", () => {
   const RHO_ETANOL = 0.789; // t/m³

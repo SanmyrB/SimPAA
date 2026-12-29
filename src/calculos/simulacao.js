@@ -59,6 +59,9 @@ const ultimo = (lista, padrao) =>
 
 /** Moenda. A parcela da fábrica vem de `mix` (%) ou de `vazCaldoFab` (m³/h). */
 export function simularExtracao(e) {
+  if (!(e.toneladaCana > 0)) {
+    throw new Error("A cana moída precisa ser maior que zero.");
+  }
   const Extracao = PrevLib.calcularMoenda({
     ton_cana_dia: e.toneladaCana,
     disponi_agric: e.disponibilidadeAgricola,
