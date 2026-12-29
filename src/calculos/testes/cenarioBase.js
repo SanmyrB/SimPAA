@@ -3,6 +3,7 @@ export const FORMULARIO = {
   toneladaCana: 15000,
   umidadeBagaço: 52.2,
   fibraCana: 12.29,
+  extracaoMoenda: 96,
   disponibilidadeIndustrial: 100,
   disponibilidadeAgricola: 100,
   disponibilidadeClimatica: 100,
@@ -27,18 +28,19 @@ export const FORMULARIO = {
   brixMelF: 68.54,
   purezMelF: 53.35,
   retenDecant: 17,
-  etanolVinhaca: 0.077, // °INPM
-  etanolFlegmaca: 0.077, // °INPM
+  etanolVinhaca: 0.058, // °INPM
+  etanolFlegmaca: 0.058, // °INPM
 };
 
 export const SAFRA_FIXOS = {
+  extracaoMoenda: 96,
   temperaturaCaldo: 27,
   pressaoVapor: 1.5,
   brixXarope: 65,
   efiCaldeira: 82,
   deltaH: 0.6,
-  etanolVinhaca: 0.077, // °INPM
-  etanolFlegmaca: 0.077, // °INPM
+  etanolVinhaca: 0.058, // °INPM
+  etanolFlegmaca: 0.058, // °INPM
   seqEvap1: "VE",
   seqEvap2: "V1",
   seqEvap3: "V2",

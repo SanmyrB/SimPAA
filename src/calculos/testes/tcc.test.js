@@ -22,39 +22,39 @@ describe("açúcar", () => {
   it("bagaço: 147,15 t/h", () => {
     expect(Extracao.Extração["Vazão de Bagaço (ton/h)"]).toBe(147.15);
   });
-  it("xarope: 71,58 t/h (TCC: 78,72) a 65 °Brix", () => {
-    expect(evap["Vazão de Caldo em Cada Efeito (kg/h)"].at(-1)).toBe(71.58);
+  it("xarope: 63,35 t/h (TCC: 78,72) a 65 °Brix", () => {
+    expect(evap["Vazão de Caldo em Cada Efeito (kg/h)"].at(-1)).toBe(63.35);
     expect(evap["Brix Final (º)"]).toBe(65);
   });
-  it("vapor de escape: 54,61 t/h (TCC: 56,58 na figura, 59,58 no texto)", () => {
-    expect(evap["Injeção de Vapor VE (ton/h)"]).toBe(54.61);
+  it("vapor de escape: 61,58 t/h (TCC: 56,58 na figura, 59,58 no texto)", () => {
+    expect(evap["Injeção de Vapor VE (ton/h)"]).toBe(61.58);
   });
-  it("13.716 sacas por dia (TCC: 15.084), com SJM de 74,90%", () => {
+  it("12.139 sacas por dia (TCC: 15.084), com SJM de 74,90%", () => {
     const cozedores = fabrica.Cozedores.Cozedores;
-    expect(cozedores["Total de Sacas"]).toBeCloseTo(13715.74, 2);
+    expect(cozedores["Total de Sacas"]).toBeCloseTo(12138.76, 2);
     expect(cozedores["SJM (%)"]).toBe("74.90");
   });
-  it("mel final: 26,19 t/h (TCC: 39)", () => {
+  it("mel final: 23,18 t/h (TCC: 39)", () => {
     const cozedores = fabrica.Cozedores.Cozedores;
-    expect(cozedores["Vazão de Mel Final"]).toBeCloseTo(26.19, 2);
+    expect(cozedores["Vazão de Mel Final"]).toBeCloseTo(23.18, 2);
   });
 });
 
 describe("etanol", () => {
-  it("mosto: 20,08 °Brix e 314,42 m³/h (TCC: 21,25 e 362,93)", () => {
+  it("mosto: 18,18 °Brix e 313,84 m³/h (TCC: 21,25 e 362,93)", () => {
     const mosto = destilaria.TanqueMistura["Tanque de Mistura"];
-    expect(mosto["ºBrix do Mosto"]).toBeCloseTo(20.08, 2);
-    expect(mosto["Vazão do Mosto (m³/h)"]).toBeCloseTo(314.42, 2);
+    expect(mosto["ºBrix do Mosto"]).toBeCloseTo(18.18, 2);
+    expect(mosto["Vazão do Mosto (m³/h)"]).toBeCloseTo(313.84, 2);
   });
-  it("vinho: 316,03 m³/h a 9,66 °GL (TCC: 364,92 a 10,05)", () => {
+  it("vinho: 315,46 m³/h a 8,69 °GL (TCC: 364,92 a 10,05)", () => {
     const vinho = destilaria.Fermentacao.Fermentacao;
-    expect(vinho["Vazão do Vinho Fermentado (m³/h)"]).toBe(316.03);
-    expect(vinho["GL do Vinho (% v/v)"]).toBe(9.66);
+    expect(vinho["Vazão do Vinho Fermentado (m³/h)"]).toBe(315.46);
+    expect(vinho["GL do Vinho (% v/v)"]).toBe(8.69);
   });
-  it("758 m³ por dia (TCC: 672), com 99% de eficiência na destilaria", () => {
+  it("682 m³ por dia (TCC: 672), com 99,1% de eficiência na destilaria", () => {
     const colunaB = destilaria.ColunaB["Coluna B"];
-    expect(colunaB["Total Produzido (m³/dia)"]).toBeCloseTo(758.47, 2);
-    expect(destilaria.Destilaria["Eficiência da Destilaria (%)"]).toBe(99);
+    expect(colunaB["Total Produzido (m³/dia)"]).toBeCloseTo(681.98, 2);
+    expect(destilaria.Destilaria["Eficiência da Destilaria (%)"]).toBeCloseTo(99.14, 2);
   });
 });
 

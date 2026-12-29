@@ -325,6 +325,7 @@ const PrevAcucar = () => {
     toneladaCana: 15000,
     umidadeBagaço: 52.2,
     fibraCana: 12.29,
+    extracaoMoenda: 96,
     disponibilidadeIndustrial: 100,
     disponibilidadeAgricola: 100,
     disponibilidadeClimatica: 100,
@@ -455,6 +456,17 @@ const PrevAcucar = () => {
                 value={dados.fibraCana}
                 onChange={(e) => handleInputChange("fibraCana", e.target.value)}
               />
+              <Input
+                label="Extração da Moenda (%)"
+                type="number"
+                placeholder="Ex: 96 %"
+                min="0"
+                max="100"
+                value={dados.extracaoMoenda}
+                onChange={(e) =>
+                  handleInputChange("extracaoMoenda", e.target.value)
+                }
+              />
             </div>
 
             {/* Disponibilidade */}
@@ -572,7 +584,7 @@ const PrevAcucar = () => {
                 />
               ) : (
                 <Input
-                  label="Vazão de Caldo Primário para a Fábrica (m³/h)"
+                  label="Vazão de Caldo Misto para a Fábrica (m³/h)"
                   type="number"
                   placeholder="Ex: 211 (m³/h)"
                   value={dados.vazaoCaldoPrimario}
@@ -789,13 +801,11 @@ const PrevAcucar = () => {
               />
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
                 <MetricCard
-                  title="Vazão de Caldo Primário"
+                  title="Vazão de Caldo Misto"
                   value={
-                    resultados.Extracao?.Extração?.[
-                      "Vazão de Caldo Primário (m³/h)"
-                    ]
+                    resultados.Extracao?.Extração?.["Vazão de Caldo Misto (m³/h)"]
                   }
-                  unit="m³/h"
+                  unit={`m³/h (${resultados.Extracao?.Extração?.["Brix do Caldo Misto (º)"]?.toFixed(2)} ºBx)`}
                   icon={Vegan}
                 />
                 <MetricCard

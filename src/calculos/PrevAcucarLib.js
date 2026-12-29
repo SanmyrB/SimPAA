@@ -76,7 +76,9 @@ export function calcularMoenda({
   disponi_clim,
   disponi_indust,
   extra_terno = 0.7,
+  extracao = 96, // % dos sólidos da cana que vão para o caldo (Rein, p. 154)
   embebi_fibra = 250, // % da fibra (TCC, eq. 4)
+  agua_fibra = 25, // % da fibra: água presa a ela, que não é caldo (Rein, p. 44)
   umid_bag,
   brix_prim,
   pol_prim,
@@ -96,21 +98,29 @@ export function calcularMoenda({
   const vaz_caldo_1 = tch * extra_terno;
   const vaz_caldo_26 = tch + vaz_embebi - vaz_caldo_1 - vaz_bagac;
 
-  const vaz_caldo_prim = vaz_caldo_1 + vaz_caldo_26;
+  const vaz_caldo_misto = vaz_caldo_1 + vaz_caldo_26;
   const purez_prim = (pol_prim / brix_prim) * 100;
-  const dens_prim =
-    0.000028 * Math.pow(brix_prim, 2) + (0.002951 * brix_prim + 1.01037);
-  const vaz_caldo_prim_m = vaz_caldo_prim / dens_prim; // t/h ÷ t/m³ = m³/h
+
+  // O Brix e a Pol digitados são do caldo primário, ainda sem água. A moenda
+  // extrai parte dos sólidos da cana, e a embebição só dilui o caldo misto.
+  const vaz_caldo_cana = tch - vaz_fibra * (1 + agua_fibra / 100);
+  const diluicao = (vaz_caldo_cana * (extracao / 100)) / vaz_caldo_misto;
+  const brix_misto = brix_prim * diluicao;
+  const pol_misto = pol_prim * diluicao;
+
+  const dens_misto =
+    0.000028 * Math.pow(brix_misto, 2) + (0.002951 * brix_misto + 1.01037);
+  const vaz_caldo_misto_m = vaz_caldo_misto / dens_misto; // t/h ÷ t/m³ = m³/h
 
   // Resolver vazão e mix com base no modo de entrada
   let vazCaldoFab_resolvido;
   let mix_resolvido;
   if (mix != null) {
     mix_resolvido = mix;
-    vazCaldoFab_resolvido = (mix / 100) * vaz_caldo_prim_m;
+    vazCaldoFab_resolvido = (mix / 100) * vaz_caldo_misto_m;
   } else {
     vazCaldoFab_resolvido = vazCaldoFab;
-    mix_resolvido = (vazCaldoFab / vaz_caldo_prim_m) * 100;
+    mix_resolvido = (vazCaldoFab / vaz_caldo_misto_m) * 100;
   }
 
   const resultados = {
@@ -118,15 +128,17 @@ export function calcularMoenda({
       "Tonelada de Cana por hora": roundTo(tch, 2),
       "Disponibilidade Geral (h)": roundTo(disponi_h, 2),
       "Vazão de Bagaço (ton/h)": roundTo(vaz_bagac, 2),
-      "Vazão de Caldo Primário (ton/h)": roundTo(vaz_caldo_prim, 2),
-      "Vazão de Caldo Primário (m³/h)": roundTo(vaz_caldo_prim_m, 2),
+      "Vazão de Caldo Misto (ton/h)": roundTo(vaz_caldo_misto, 2),
+      "Vazão de Caldo Misto (m³/h)": roundTo(vaz_caldo_misto_m, 2),
+      "Brix do Caldo Misto (º)": brix_misto,
+      "Pol do Caldo Misto (º)": pol_misto,
+      "Densidade do Caldo Misto": roundTo(dens_misto, 2),
       "Pureza do Caldo Primário (%)": roundTo(purez_prim, 2),
-      "Densidade do Caldo Primário": roundTo(dens_prim, 2),
       "Embebição (%)": roundTo(embebi_fibra, 2),
       "Vazão de Água de Embebição (ton/h)": roundTo(vaz_embebi, 2),
       "Vazão de Caldo para a Fábrica (m³/h)": roundTo(vazCaldoFab_resolvido, 2),
       "Vazão de Caldo para a Fábrica (ton/h)": roundTo(
-        vazCaldoFab_resolvido * dens_prim,
+        vazCaldoFab_resolvido * dens_misto,
         2,
       ),
       "Mix p/ Açúcar (%)": roundTo(mix_resolvido, 2),

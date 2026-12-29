@@ -84,7 +84,10 @@ describe("oscilação de mix", () => {
     const fab = simularFabrica(e, ext);
     expect(fab).toEqual({});
     const mosto = simularDestilaria(e, ext, fab).TanqueMistura["Tanque de Mistura"];
-    expect(mosto["ºBrix do Mosto"]).toBeCloseTo(FORMULARIO.brixCaldoPrimario, 6);
+    expect(mosto["ºBrix do Mosto"]).toBeCloseTo(
+      ext.Extração["Brix do Caldo Misto (º)"],
+      6,
+    );
     expect(mosto["Pureza do Mosto (%)"]).toBeCloseTo(
       (FORMULARIO.polCaldoPrimario / FORMULARIO.brixCaldoPrimario) * 100,
       6,
@@ -117,8 +120,9 @@ describe("balanço de massa do caldo e do mel", () => {
   const cozedores = fabrica.Cozedores.Cozedores;
 
   it("volume é a massa dividida pela massa específica", () => {
-    const rho = 0.000028 * 17.08 ** 2 + 0.002951 * 17.08 + 1.01037; // TCC, eq. 16
-    expect(ext["Vazão de Caldo Primário (m³/h)"]).toBeCloseTo(CALDO / rho, 1);
+    const brix = ext["Brix do Caldo Misto (º)"];
+    const rho = 0.000028 * brix ** 2 + 0.002951 * brix + 1.01037; // TCC, eq. 16
+    expect(ext["Vazão de Caldo Misto (m³/h)"]).toBeCloseTo(CALDO / rho, 1);
     expect(ext["Vazão de Caldo para a Fábrica (m³/h)"]).toBeCloseTo(
       (0.52 * CALDO) / rho,
       1,
@@ -165,16 +169,18 @@ describe("balanço de massa do caldo e do mel", () => {
     const fab = simularFabrica(e, moenda);
     const tanque = simularDestilaria(e, moenda, fab).TanqueMistura;
     const m = tanque["Tanque de Mistura"];
-    const caldo = moenda.Extração["Vazão de Caldo Primário (ton/h)"];
+    const caldo = moenda.Extração["Vazão de Caldo Misto (ton/h)"];
+    const brixCaldo = moenda.Extração["Brix do Caldo Misto (º)"];
+    const polCaldo = moenda.Extração["Pol do Caldo Misto (º)"];
     const acucar = fab.Cozedores?.Cozedores["Vazão de Açúcar Final"] ?? 0;
     const solidosMosto = m["Vazão do Mosto (ton/h)"] * (m["ºBrix do Mosto"] / 100);
     const sacaroseMosto = solidosMosto * (m["Pureza do Mosto (%)"] / 100);
 
-    const solidos = (acucar + solidosMosto) / (caldo * (e.brixCaldo / 100));
+    const solidos = (acucar + solidosMosto) / (caldo * (brixCaldo / 100));
     expect(solidos).toBeLessThan(1.0005);
     expect(solidos).toBeGreaterThan(0.995);
     // a perda vem dos valores de Pol do xarope e do filtrado, que são digitados
-    const sacarose = (acucar + sacaroseMosto) / (caldo * (e.polCaldo / 100));
+    const sacarose = (acucar + sacaroseMosto) / (caldo * (polCaldo / 100));
     expect(sacarose).toBeLessThan(1.0005);
     expect(sacarose).toBeGreaterThan(0.965);
   });
@@ -184,7 +190,7 @@ describe("balanço de massa do caldo e do mel", () => {
       modoEntradaFabrica: "vazao",
       vazaoCaldoPrimario: vazao,
     });
-    expect(() => simularExtracao(e)).toThrow("entre 0 e 626");
+    expect(() => simularExtracao(e)).toThrow("entre 0 e 636");
   });
 });
 
@@ -243,6 +249,80 @@ describe("embebição", () => {
   });
   it("sem cana, dá aviso", () => {
     expect(() => simular(0)).toThrow("maior que zero");
+  });
+});
+
+// O Brix e a Pol digitados são do caldo primário; a água dilui o caldo misto
+describe("extração da moenda e diluição do caldo", () => {
+  const moer = (dados) => simularExtracao({ ...entradas, ...dados }).Extração;
+  const solidos = (moenda) =>
+    (moenda["Vazão de Caldo Misto (ton/h)"] *
+      moenda["Brix do Caldo Misto (º)"]) /
+    100;
+
+  it("repete a composição da cana de Rein (p. 45): 15 t de sólidos em 100 t", () => {
+    const cana = { toneladaCana: 2400, fibraCana: 14, extracaoMoenda: 100 };
+    expect(solidos(moer({ ...cana, brixCaldo: 1500 / 82.5 }))).toBeCloseTo(15, 2);
+  });
+  it("repete a moenda de Rein (p. 154): 19,7 °Bx no primário e 13,8 no misto", () => {
+    const moenda = moer({
+      toneladaCana: 2400,
+      fibraCana: 15,
+      umidadeBagaco: (15 / 30.79) * 100, // o que dá as 30,79 t/h de bagaço do livro
+      embebicaoFibra: 280,
+      brixCaldo: 19.7,
+      extracaoMoenda: 95.8,
+    });
+    expect(moenda["Vazão de Caldo Misto (ton/h)"]).toBe(111.21);
+    expect(moenda["Brix do Caldo Misto (º)"]).toBeCloseTo(13.8, 1);
+  });
+  it("mais água dá mais caldo, mas os sólidos são os mesmos", () => {
+    const [pouca, muita] = [117.17, 250].map((embebicaoFibra) =>
+      moer({ embebicaoFibra }),
+    );
+    const caldo = "Vazão de Caldo Misto (ton/h)";
+    expect(muita[caldo] - pouca[caldo]).toBeCloseTo(102.03, 1);
+    expect(solidos(muita)).toBeCloseTo(solidos(pouca), 2);
+  });
+  it("o caldo leva a parte extraída dos sólidos, com a mesma pureza", () => {
+    const [toda, parte] = [100, 96].map((extracaoMoenda) =>
+      moer({ extracaoMoenda }),
+    );
+    expect(solidos(parte) / solidos(toda)).toBeCloseTo(0.96, 6);
+    expect(
+      parte["Pol do Caldo Misto (º)"] / parte["Brix do Caldo Misto (º)"],
+    ).toBeCloseTo(entradas.polCaldo / entradas.brixCaldo, 6);
+  });
+  it("com mais água, a evaporação gasta mais vapor", () => {
+    const vapor = (embebicaoFibra) => {
+      const e = { ...entradas, embebicaoFibra };
+      const evap = simularFabrica(e, simularExtracao(e)).Evaporadores;
+      return evap.Evaporadores["Injeção de Vapor VE (ton/h)"];
+    };
+    expect(vapor(250)).toBeGreaterThan(vapor(117.17) * 1.2);
+  });
+  it("vale nas telas de mix e de safra", async () => {
+    const menor = { extracaoMoenda: 48 };
+    const mix = (dados) => simularPontoMix({ ...FORMULARIO, ...dados }, 52);
+    const safra = async (dados) => {
+      const fixos = { ...SAFRA_FIXOS, ...dados };
+      const sorteio = sorteioFixo(1);
+      return (await gerarSafra(fixos, SAFRA_FAIXAS, 2e6, () => {}, sorteio)).totais;
+    };
+    for (const [baixa, normal] of [
+      [mix(menor), mix()],
+      [await safra(menor), await safra()],
+    ]) {
+      expect(baixa.sacas).toBeLessThan(normal.sacas * 0.6);
+      expect(baixa.alcool).toBeLessThan(normal.alcool * 0.6);
+    }
+  });
+  it.each([0, -5, 101])("extração de %i% dá aviso", (extracaoMoenda) => {
+    expect(() => moer({ extracaoMoenda })).toThrow("extração da moenda");
+  });
+  it("extração vazia dá aviso", () => {
+    const dados = { ...FORMULARIO, extracaoMoenda: "" };
+    expect(() => lerFormulario(dados)).toThrow("campo vazio");
   });
 });
 
@@ -330,7 +410,7 @@ describe("destilação", () => {
     );
   });
   it.each(["etanolVinhaca", "etanolFlegmaca"])("%s maior dá eficiência menor", (campo) => {
-    const valores = [0, 0.02, 0.077, 0.5, 2].map((teor) =>
+    const valores = [0, 0.02, 0.058, 0.5, 2].map((teor) =>
       eficiencia({ [campo]: teor }),
     );
     valores.reduce((anterior, atual) => {

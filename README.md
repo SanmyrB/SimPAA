@@ -62,13 +62,57 @@ Depois de mudar um cálculo, `npm run referencia` regrava esse arquivo com os re
 
 Toda mudança no sistema é registrada aqui, da mais nova para a mais antiga. O ponto de partida é a branch `v1.0`.
 
+### 28/12/2026: extração da moenda e caldo diluído pela embebição
+
+**Resultados:** no cenário base, o açúcar passa de 16.184 para 11.934 sacas por dia, e o etanol, de 895 para 686 m³. A diferença era produção que a cana não tinha. O vapor de escape sobe de 64,1 para 85,4 t/h, porque há mais água para evaporar.
+
+- **Antes:** o Brix e a Pol digitados são do caldo primário (TCC, p. 79), mas valiam para todo o caldo. A água da embebição entrava com esse Brix, e o caldo saía com 114,4 t/h de sólidos. A cana traz 90,4.
+- **Agora:** os sólidos vêm da cana, e a água só dilui o caldo misto, que é o primário mais o secundário (TCC, p. 45). As contas estão em `calcularMoenda` (`PrevAcucarLib.js`):
+  - caldo da cana = cana − 1,25 × fibra. Os 0,25 são a água presa à fibra, que não faz parte do caldo (Rein, p. 44 e 45);
+  - Brix do caldo misto = Brix do primário × caldo da cana × extração ÷ caldo misto. A Pol segue a mesma conta, e a pureza não muda.
+- **Campo novo:** "Extração da Moenda (%)", nas telas de açúcar, etanol, mix e safra. É a parte dos sólidos da cana que vai para o caldo; o resto fica no bagaço. O padrão é 96%, porque o exemplo de Rein (p. 154) tem 95,8%. Fora da faixa de 0% a 100%, a tela avisa.
+- **Prova com o livro:** com os dados do exemplo de Rein (p. 154 e 155), a conta dá 111,21 t/h de caldo misto a 13,79 °Bx. No livro são 111,21 t/h a 13,8 °Bx.
+- **Etanol na vinhaça e na flegmaça:** o padrão passa de 0,077 para 0,058 °INPM. O vinho ficou mais fraco, e com 0,077 a eficiência da destilaria cairia para 98,7%. Com 0,058 ela continua em 99%.
+- **Telas:** o cartão "Vazão de Caldo Primário" vira "Vazão de Caldo Misto", o nome que o TCC dá a essa corrente, e mostra o Brix dela. O campo da vazão para a fábrica muda de nome do mesmo jeito.
+- **Diagramas de fluxo:** estão desativados nas telas. Os dois arquivos (`FluxoCalculoAcucar.jsx` e `FluxoCalculoDest.jsx`) acompanham a mudança, para mostrarem o caldo que entra em cada etapa se voltarem a ser usados.
+
+| Com 250% de embebição | Antes | Depois |
+|---|---|---|
+| Caldo misto (669,88 t/h) | 17,08 °Bx | 12,95 °Bx |
+| Açúcar (sacas/dia) | 16.184 | 11.934 |
+| Etanol (m³/dia) | 895 | 686 |
+| Vapor de escape (t/h) | 64,1 | 85,4 |
+| Mosto | 20,08 °Bx | 15,70 °Bx |
+| Vinho | 9,66 °GL | 7,43 °GL |
+| Mix de 50%: etanol (m³/dia) | 915 | 701 |
+| Mix de 60%: etanol (m³/dia) | 814 | 626 |
+| Safra de 2 milhões de t, média de 20 sorteios: açúcar (sacas) | 1.278.191 | 921.595 |
+| Safra: etanol (m³) | 140.301 | 105.028 |
+| Safra: vapor VE consumido (t) | 198.943 | 270.988 |
+
+Mais água, com a mesma extração, não dá mais açúcar, só gasta mais vapor:
+
+| Cenário base | 117,17% da fibra (TCC) | 250% da fibra |
+|---|---|---|
+| Caldo misto | 567,85 t/h a 15,27 °Bx | 669,88 t/h a 12,95 °Bx |
+| Açúcar (sacas/dia) | 12.139 | 11.934 |
+| Etanol (m³/dia) | 682 | 686 |
+| Vapor de escape (t/h) | 61,6 | 85,4 |
+
+**Limites conhecidos:**
+
+- A extração é digitada. Na usina, mais água extrai mais açúcar (Hugot, p. 318), então quem mudar a embebição precisa mudar também a extração.
+- O caldo vai para a fermentação sem ser concentrado, e por isso o vinho fica em 7,43 °GL. O usual é cerca de 9 (Rein, p. 838).
+- Com 250% de embebição há mais caldo para aquecer, e ele chega ao balão flash a 98,7 °C (TCC, p. 82: 99,63). O balão trabalha a 99 °C, então não evapora nada. O código usa vapor a 102 °C no trocador; a tabela do TCC (p. 48) diz 110 °C.
+
+Dez testes novos conferem os dois exemplos de Rein, a diluição, os avisos e o campo nas telas de mix e safra. Em 1.600 casos sorteados, com o mesmo Brix no caldo misto, todos os resultados saem iguais aos de antes.
+
 ### 28/12/2026: embebição em 250% da fibra
 
-**Resultados, ainda provisórios:** o cenário base passa de 13.716 para 16.184 sacas e de 758 para 895 m³ de etanol por dia. Esse ganho não existe em uma usina. Falta o modelo diluir o caldo, como explicado abaixo.
+**Resultados:** o cenário base passou de 13.716 para 16.184 sacas e de 758 para 895 m³ de etanol por dia. Esse ganho não existe em uma usina e foi corrigido na mudança acima.
 
 - **Mudança:** `embebi_fibra` passa de 117,17% para 250%. No cenário base são 192 t/h de água, em vez de 90. Hugot (p. 272) mostra 150% e 292% em usinas de Java e do Havaí, e o exemplo de Rein (p. 154) usa 280%.
-- **Por que o açúcar sobe:** a água entra no balanço como caldo, com o Brix digitado. Com 250%, o caldo sai com 114,4 t/h de sólidos solúveis, e a cana traz cerca de 90.
-- **O que falta:** a água diluir o caldo e a moenda ter uma extração. No exemplo de Rein (p. 154 e 155), o caldo do primeiro terno tem 19,7 °Bx, e o caldo misto, 13,8 °Bx.
+- **Por que o açúcar subiu:** a água entrava no balanço como caldo, com o Brix digitado. Com 250%, o caldo saía com 114,4 t/h de sólidos solúveis, e a cana traz cerca de 90.
 - **Testes:** `tcc.test.js` continua com os 117,17% do TCC, para a comparação com o texto valer. Os outros usam os 250% das telas.
 
 ### 28/12/2026: embebição em % da fibra
@@ -95,7 +139,7 @@ Toda mudança no sistema é registrada aqui, da mais nova para a mais antiga. O 
 | Etanol (m³) | 124.131 | 117.548 |
 | Vapor VE consumido (t) | 176.826 | 168.001 |
 
-**Limite conhecido:** a água ainda não dilui o caldo, porque o Brix é digitado. Quem mudar os 117,17% precisa digitar também o Brix do caldo com essa água. Sem isso, 200% da fibra dariam 11% mais caldo com o mesmo Brix, e portanto açúcar que não existe.
+**Limite, já corrigido na mudança de cima:** a água ainda não diluía o caldo. Com 200% da fibra, sairiam 11% mais caldo com o mesmo Brix, e portanto açúcar que não existe.
 
 Cinco testes novos conferem os 90 t/h do cenário base, a produção por tonelada em 500, 5.000 e 30.000 t por dia e o aviso de moagem zero.
 

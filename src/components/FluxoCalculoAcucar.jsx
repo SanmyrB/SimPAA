@@ -179,6 +179,9 @@ const FluxoCalculoAcucar = ({ resultados, dados }) => {
   const evap = resultados?.Evaporadores?.Evaporadores;
   const coz = resultados?.Cozedores?.Cozedores;
 
+  const brixMisto = ext?.["Brix do Caldo Misto (º)"];
+  const caldoFabrica = ext?.["Vazão de Caldo para a Fábrica (m³/h)"];
+
   const tempRegOut = regen?.["Lista de Temperaturas (ºC)"]?.slice(-1)[0];
   const tempTCOut = tc?.["Lista de Temperaturas (ºC)"]?.slice(-1)[0];
 
@@ -200,6 +203,7 @@ const FluxoCalculoAcucar = ({ resultados, dados }) => {
               unit: "t/dia",
             },
             { label: "Fibra da Cana", value: dados?.fibraCana, unit: "%" },
+            { label: "Extração", value: dados?.extracaoMoenda, unit: "%" },
             {
               label: "Umidade do Bagaço",
               value: dados?.umidadeBagaço,
@@ -213,10 +217,11 @@ const FluxoCalculoAcucar = ({ resultados, dados }) => {
           ]}
           saidas={[
             {
-              label: "Caldo Primário",
-              value: ext?.["Vazão de Caldo Primário (m³/h)"],
+              label: "Caldo Misto",
+              value: ext?.["Vazão de Caldo Misto (m³/h)"],
               unit: "m³/h",
             },
+            { label: "Brix Caldo Misto", value: brixMisto, unit: "º" },
             {
               label: "Cana/hora",
               value: ext?.["Tonelada de Cana por hora"],
@@ -238,7 +243,7 @@ const FluxoCalculoAcucar = ({ resultados, dados }) => {
       </div>
 
       <div className="flex justify-center">
-        <Seta label="caldo primário" />
+        <Seta label="caldo misto" />
       </div>
 
       {/* ── 2. Tratamento (Regeneradores | Sulfitação | Caleação) ── */}
@@ -253,10 +258,10 @@ const FluxoCalculoAcucar = ({ resultados, dados }) => {
                 value: dados?.temperaturaCaldoPrimario,
                 unit: "ºC",
               },
-              { label: "Brix", value: dados?.brixCaldoPrimario, unit: "º" },
+              { label: "Brix", value: brixMisto, unit: "º" },
               {
                 label: "Vazão Entrada",
-                value: dados?.vazaoCaldoPrimario,
+                value: caldoFabrica,
                 unit: "m³/h",
               },
             ],
@@ -280,7 +285,7 @@ const FluxoCalculoAcucar = ({ resultados, dados }) => {
             entradas: [
               {
                 label: "Vazão Caldo",
-                value: dados?.vazaoCaldoPrimario,
+                value: caldoFabrica,
                 unit: "m³/h",
               },
             ],
@@ -303,12 +308,12 @@ const FluxoCalculoAcucar = ({ resultados, dados }) => {
             entradas: [
               {
                 label: "Vazão Caldo",
-                value: dados?.vazaoCaldoPrimario,
+                value: caldoFabrica,
                 unit: "m³/h",
               },
               {
                 label: "Brix Entrada",
-                value: dados?.brixCaldoPrimario,
+                value: brixMisto,
                 unit: "º",
               },
             ],
@@ -381,7 +386,7 @@ const FluxoCalculoAcucar = ({ resultados, dados }) => {
           entradas={[
             { label: "Temp. Entrada", value: tempTCOut, unit: "ºC" },
             { label: "Temp. Saída", value: 99, unit: "ºC" },
-            { label: "Brix", value: dados?.brixCaldoPrimario, unit: "º" },
+            { label: "Brix", value: cal?.["Brix Saída (°Bx)"], unit: "º" },
           ]}
           saidas={[
             {

@@ -81,13 +81,14 @@ const PlanSafra = () => {
   const [metaAnual, setMetaAnual] = useState(2000000);
 
   const [fixos, setFixos] = useState({
+    extracaoMoenda: 96,
     temperaturaCaldo: 27,
     pressaoVapor: 1.5,
     brixXarope: 65,
     efiCaldeira: 82,
     deltaH: 0.6,
-    etanolVinhaca: 0.077,
-    etanolFlegmaca: 0.077,
+    etanolVinhaca: 0.058,
+    etanolFlegmaca: 0.058,
     seqEvap1: "VE",
     seqEvap2: "V1",
     seqEvap3: "V2",
@@ -218,6 +219,15 @@ const PlanSafra = () => {
           {/* Parâmetros fixos */}
           <FormSection title="Parâmetros Fixos de Processo">
             <Input
+              label="Extração da Moenda (%)"
+              type="number"
+              placeholder="Ex: 96"
+              min="0"
+              max="100"
+              value={fixos.extracaoMoenda}
+              onChange={(e) => handleFixo("extracaoMoenda", e.target.value)}
+            />
+            <Input
               label="Temperatura do Caldo Primário (ºC)"
               type="number"
               value={fixos.temperaturaCaldo}
@@ -253,7 +263,7 @@ const PlanSafra = () => {
             <Input
               label="Etanol na Vinhaça (ºINPM)"
               type="number"
-              placeholder="Ex: 0,077"
+              placeholder="Ex: 0,058"
               min="0"
               step="0.01"
               value={fixos.etanolVinhaca}
@@ -264,7 +274,7 @@ const PlanSafra = () => {
             <Input
               label="Etanol na Flegmaça (ºINPM)"
               type="number"
-              placeholder="Ex: 0,077"
+              placeholder="Ex: 0,058"
               min="0"
               step="0.01"
               value={fixos.etanolFlegmaca}

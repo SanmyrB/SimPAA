@@ -173,6 +173,7 @@ const OscilMix = () => {
     toneladaCana: 15000,
     umidadeBagaço: 52.2,
     fibraCana: 12.29,
+    extracaoMoenda: 96,
     disponibilidadeIndustrial: 100,
     disponibilidadeAgricola: 100,
     disponibilidadeClimatica: 100,
@@ -193,8 +194,8 @@ const OscilMix = () => {
     brixMelF: 68.54,
     purezMelF: 53.35,
     retenDecant: 17,
-    etanolVinhaca: 0.077,
-    etanolFlegmaca: 0.077,
+    etanolVinhaca: 0.058,
+    etanolFlegmaca: 0.058,
   });
 
   const handleInputChange = (campo, valor) => {
@@ -295,6 +296,17 @@ const OscilMix = () => {
               max="100"
               value={dados.fibraCana}
               onChange={(e) => handleInputChange("fibraCana", e.target.value)}
+            />
+            <Input
+              label="Extração da Moenda (%)"
+              type="number"
+              placeholder="Ex: 96"
+              min="0"
+              max="100"
+              value={dados.extracaoMoenda}
+              onChange={(e) =>
+                handleInputChange("extracaoMoenda", e.target.value)
+              }
             />
           </div>
 
@@ -515,7 +527,7 @@ const OscilMix = () => {
               <Input
                 label="Etanol na Vinhaça (ºINPM)"
                 type="number"
-                placeholder="Ex: 0,077"
+                placeholder="Ex: 0,058"
                 min="0"
                 step="0.01"
                 value={dados.etanolVinhaca}
@@ -526,7 +538,7 @@ const OscilMix = () => {
               <Input
                 label="Etanol na Flegmaça (ºINPM)"
                 type="number"
-                placeholder="Ex: 0,077"
+                placeholder="Ex: 0,058"
                 min="0"
                 step="0.01"
                 value={dados.etanolFlegmaca}

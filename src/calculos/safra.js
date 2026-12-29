@@ -83,6 +83,7 @@ function simularDia(fixos, p, tch) {
     disponibilidadeIndustrial: dispon,
     umidadeBagaco: p.umidadeBagaco,
     fibraCana: p.fibraCana,
+    extracaoMoenda: lerNumero(fixos.extracaoMoenda),
     brixCaldo: p.brixCaldoPrimario,
     polCaldo,
     mix: MIX_ACUCAR,

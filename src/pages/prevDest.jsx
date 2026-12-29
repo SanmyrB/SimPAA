@@ -29,6 +29,7 @@ const PrevDest = () => {
     toneladaCana: 15000,
     umidadeBagaço: 52.2,
     fibraCana: 12.29,
+    extracaoMoenda: 96,
     disponibilidadeIndustrial: 100,
     disponibilidadeAgricola: 100,
     disponibilidadeClimatica: 100,
@@ -54,8 +55,8 @@ const PrevDest = () => {
     brixMelF: 68.54,
     purezMelF: 53.35,
     retenDecant: 17.0,
-    etanolVinhaca: 0.077,
-    etanolFlegmaca: 0.077,
+    etanolVinhaca: 0.058,
+    etanolFlegmaca: 0.058,
   });
   const {
     calculando,
@@ -162,6 +163,17 @@ const PrevDest = () => {
                 max="100"
                 value={dados.fibraCana}
                 onChange={(e) => handleInputChange("fibraCana", e.target.value)}
+              />
+              <Input
+                label="Extração da Moenda (%)"
+                type="number"
+                placeholder="Ex: 96 %"
+                min="0"
+                max="100"
+                value={dados.extracaoMoenda}
+                onChange={(e) =>
+                  handleInputChange("extracaoMoenda", e.target.value)
+                }
               />
             </div>
 
@@ -280,7 +292,7 @@ const PrevDest = () => {
                 />
               ) : (
                 <Input
-                  label="Vazão de Caldo Primário para a Fábrica (m³/h)"
+                  label="Vazão de Caldo Misto para a Fábrica (m³/h)"
                   type="number"
                   placeholder="Ex: 211 (m³/h)"
                   value={dados.vazaoCaldoPrimario}
@@ -457,7 +469,7 @@ const PrevDest = () => {
                 <Input
                   label="Etanol na Vinhaça (ºINPM)"
                   type="number"
-                  placeholder="Ex: 0,077"
+                  placeholder="Ex: 0,058"
                   min="0"
                   step="0.01"
                   value={dados.etanolVinhaca}
@@ -468,7 +480,7 @@ const PrevDest = () => {
                 <Input
                   label="Etanol na Flegmaça (ºINPM)"
                   type="number"
-                  placeholder="Ex: 0,077"
+                  placeholder="Ex: 0,058"
                   min="0"
                   step="0.01"
                   value={dados.etanolFlegmaca}
@@ -548,16 +560,16 @@ const PrevDest = () => {
               />
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
                 <MetricCard
-                  title="Vazão de Caldo Primário p/ Destilaria"
+                  title="Vazão de Caldo Misto p/ Destilaria"
                   value={
                     resultados.Extracao?.Extração?.[
-                      "Vazão de Caldo Primário (m³/h)"
+                      "Vazão de Caldo Misto (m³/h)"
                     ] -
                     (resultados.Extracao?.Extração?.[
                       "Vazão de Caldo para a Fábrica (m³/h)"
                     ] ?? 0)
                   }
-                  unit="m³/h"
+                  unit={`m³/h (${resultados.Extracao?.Extração?.["Brix do Caldo Misto (º)"]?.toFixed(2)} ºBx)`}
                   icon={Vegan}
                 />
                 <MetricCard

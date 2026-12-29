@@ -162,9 +162,9 @@ const FluxoCalculoDest = ({ resultados, resultadosDestilacao, dados }) => {
   // ── Extração ──
   const ext = resultados?.Extracao?.Extração;
   const caldoParaDest =
-    ext?.["Vazão de Caldo Primário (m³/h)"] != null &&
+    ext?.["Vazão de Caldo Misto (m³/h)"] != null &&
     ext?.["Vazão de Caldo para a Fábrica (m³/h)"] != null
-      ? ext["Vazão de Caldo Primário (m³/h)"] -
+      ? ext["Vazão de Caldo Misto (m³/h)"] -
         ext["Vazão de Caldo para a Fábrica (m³/h)"]
       : null;
 
@@ -204,13 +204,22 @@ const FluxoCalculoDest = ({ resultados, resultadosDestilacao, dados }) => {
               value: ext?.["Tonelada de Cana por hora"],
               unit: "t/h",
             },
-            { label: "Brix Caldo", value: dados?.brixCaldoPrimario, unit: "º" },
+            {
+              label: "Brix Caldo Primário",
+              value: dados?.brixCaldoPrimario,
+              unit: "º",
+            },
           ]}
           saidas={[
             {
               label: "Caldo p/ Destilaria",
               value: caldoParaDest,
               unit: "m³/h",
+            },
+            {
+              label: "Brix Caldo Misto",
+              value: ext?.["Brix do Caldo Misto (º)"],
+              unit: "º",
             },
           ]}
         />

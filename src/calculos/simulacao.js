@@ -62,12 +62,16 @@ export function simularExtracao(e) {
   if (!(e.toneladaCana > 0)) {
     throw new Error("A cana moída precisa ser maior que zero.");
   }
+  if (!(e.extracaoMoenda > 0 && e.extracaoMoenda <= 100)) {
+    throw new Error("A extração da moenda precisa ser maior que 0% e até 100%.");
+  }
   const Extracao = PrevLib.calcularMoenda({
     ton_cana_dia: e.toneladaCana,
     disponi_agric: e.disponibilidadeAgricola,
     disponi_clim: e.disponibilidadeClimatica,
     disponi_indust: e.disponibilidadeIndustrial,
     extra_terno: EXTRACAO_PRIMEIRO_TERNO,
+    extracao: e.extracaoMoenda,
     umid_bag: e.umidadeBagaco,
     brix_prim: e.brixCaldo,
     pol_prim: e.polCaldo,
@@ -79,7 +83,7 @@ export function simularExtracao(e) {
 
   const ext = Extracao.Extração;
   if (ext["Mix p/ Açúcar (%)"] < 0 || ext["Mix p/ Açúcar (%)"] > 100) {
-    const maximo = ext["Vazão de Caldo Primário (m³/h)"].toLocaleString("pt-BR");
+    const maximo = ext["Vazão de Caldo Misto (m³/h)"].toLocaleString("pt-BR");
     throw new Error(
       `O caldo para a fábrica deve ficar entre 0 e ${maximo} m³/h (mix de 0% a 100%).`,
     );
@@ -94,12 +98,13 @@ export function simularExtracao(e) {
 export function simularFabrica(e, Extracao) {
   const ext = Extracao.Extração;
   const caldoFab = ext["Vazão de Caldo para a Fábrica (ton/h)"];
+  const brixCaldo = ext["Brix do Caldo Misto (º)"];
   if (caldoFab <= 0) return {};
 
   const Regeneradores = PrevLib.calcularAquecimento({
     nome: "Aquecedor",
     temp_entrada: e.temperaturaCaldo,
-    brix: e.brixCaldo,
+    brix: brixCaldo,
     vaz_entrada: caldoFab,
   });
   const tempRegeneradores = ultimo(
@@ -111,7 +116,7 @@ export function simularFabrica(e, Extracao) {
 
   const Caleacao = PrevLib.calcularBrixPosCaleacao(
     caldoFab,
-    e.brixCaldo,
+    brixCaldo,
     ext["Tonelada de Cana por hora"],
   );
   const vazCaleado =
@@ -222,10 +227,10 @@ export function simularDestilaria(e, Extracao, fabrica) {
   const TanqueMistura = PrevDestLib.tanqMistura({
     // em m³/h: o tanque de mistura converte para t/h
     mCaldo:
-      ext["Vazão de Caldo Primário (m³/h)"] -
+      ext["Vazão de Caldo Misto (m³/h)"] -
       ext["Vazão de Caldo para a Fábrica (m³/h)"],
-    bCaldo: e.brixCaldo,
-    polCaldo: e.polCaldo,
+    bCaldo: ext["Brix do Caldo Misto (º)"],
+    polCaldo: ext["Pol do Caldo Misto (º)"],
     mMel: fabrica.Cozedores?.Cozedores?.["Vazão de Mel Final"] || 0,
     bMel: e.brixMel,
     purMel: e.purezaMel,
@@ -304,6 +309,7 @@ export function lerFormulario(dados) {
     disponibilidadeIndustrial: n("disponibilidadeIndustrial"),
     umidadeBagaco: n("umidadeBagaço"),
     fibraCana: n("fibraCana"),
+    extracaoMoenda: n("extracaoMoenda"),
     brixCaldo: n("brixCaldoPrimario"),
     polCaldo: n("polCaldoPrimario"),
     ...(dados.modoEntradaFabrica === "mix"
