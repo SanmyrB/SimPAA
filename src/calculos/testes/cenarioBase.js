@@ -27,6 +27,8 @@ export const FORMULARIO = {
   brixMelF: 68.54,
   purezMelF: 53.35,
   retenDecant: 17,
+  etanolVinhaca: 0.077, // °INPM
+  etanolFlegmaca: 0.077, // °INPM
 };
 
 export const SAFRA_FIXOS = {
@@ -35,6 +37,8 @@ export const SAFRA_FIXOS = {
   brixXarope: 65,
   efiCaldeira: 82,
   deltaH: 0.6,
+  etanolVinhaca: 0.077, // °INPM
+  etanolFlegmaca: 0.077, // °INPM
   seqEvap1: "VE",
   seqEvap2: "V1",
   seqEvap3: "V2",

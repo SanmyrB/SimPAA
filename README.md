@@ -62,9 +62,42 @@ Depois de mudar um cálculo, `npm run referencia` regrava esse arquivo com os re
 
 Toda mudança no sistema é registrada aqui, da mais nova para a mais antiga. O ponto de partida é a branch `v1.0`.
 
+### 28/12/2026: destilação, etanol na vinhaça e na flegmaça
+
+**Resultados:** só o etanol muda. No cenário base, passa de 672 para 758 m³ por dia. A eficiência da destilaria agora é calculada, e com os valores que a tela abre ela é de 99%.
+
+- **Antes:** o 0,01 da Tabela 9 do TCC (p. 64) era fixo, e a vinhaça e a flegmaça saíam com 1% de etanol. Como as vazões delas são grandes, 12,2% do etanol do vinho se perdia.
+- **Agora:** as telas de etanol, de mix e de safra têm dois campos novos, "Etanol na Vinhaça" e "Etanol na Flegmaça", em °INPM (% em massa).
+- **Eficiência da destilaria:** etanol do hidratado ÷ etanol do vinho. Aparece na tela de etanol, ao lado da produção diária.
+- **Valor padrão:** 0,077 °INPM nas duas correntes, cerca de 0,10 °GL. Com ele a eficiência do cenário base é de 99%, o valor que Rein (p. 841) diz ser comumente assumido.
+- **Normalização retirada:** `colunaMN` dividia as três frações pela soma delas (TCC, eq. 77 a 80). Com 0,92, 0,07 e 0,01 a soma é 1 e nada mudava. Com outro teor na vinhaça, o 0,92 e o 0,07 mudariam também. São teores de correntes diferentes, e a soma não precisa ser 1.
+- **Avisos:** a vinhaça não pode sair com teor igual ou maior que o do vinho, nem a flegmaça com o da flegma. Se isso for digitado, a tela avisa e não mostra resultado.
+
+| Etanol na vinhaça e na flegmaça (°INPM) | Eficiência | Etanol (m³/dia) |
+|---|---|---|
+| 0 | 99,93% | 766 |
+| 0,016 (0,02 °GL) | 99,74% | 764 |
+| 0,077 (padrão) | 99,00% | 758 |
+| 0,5 | 93,86% | 719 |
+| 1 (valor fixo de antes) | 87,73% | 672 |
+
+A linha de 0,02 °GL serve de prova: [Zanarotti (UFSCar, 2025, p. 20)](https://repositorio.ufscar.br/bitstreams/5e58114f-1f7f-4d8d-951e-23d1e577be1f/download) associa perdas abaixo desse teor a eficiência acima de 99,5%.
+
+| Etanol em outros casos | Antes | Depois |
+|---|---|---|
+| Mix de 0% (m³/dia) | 1.057 | 1.203 |
+| Mix de 50% (m³/dia) | 687 | 776 |
+| Mix de 60% (m³/dia) | 613 | 690 |
+| Mix de 100% (m³/dia) | 297 | 346 |
+| Safra de 2 milhões de t, média de 20 sorteios (m³) | 110.719 | 124.131 |
+
+Com os teores padrão, a eficiência fica entre 98,8% e 99,0% em qualquer mix, porque o vinho muda um pouco.
+
+Dez testes novos conferem a eficiência, os avisos e o efeito dos dois campos nas telas de etanol, mix e safra.
+
 ### 28/12/2026: destilação, passagem da coluna AA1 para a coluna B
 
-**Resultados:** só o etanol muda. No cenário base, passa de 578 para 672 m³ por dia. É o número do TCC, mas por coincidência: lá, erros para mais e para menos se compensavam. Falta rever a perda de 1% no fundo de cada coluna, que ainda muda o etanol.
+**Resultados:** só o etanol muda. No cenário base, passa de 578 para 672 m³ por dia. É o número do TCC, mas por coincidência: lá, erros para mais e para menos se compensavam. A perda no fundo de cada coluna é revista na seção acima.
 
 - **Erro:** as duas correntes de flegma saíam da coluna AA1 com 0,92 e 0,07 de etanol e entravam na coluna B com 0,94 e 0,05. Nessa troca sumiam 12,2% do etanol do vinho.
 - **Correção:** a flegma entra na coluna B com o mesmo teor com que sai da AA1, 0,92 no topo e 0,07 na lateral, como na Tabela 9 do TCC (p. 64). As frações da AA1 ficam em um lugar só, `COLUNA_AA1`, em `simulacao.js`.

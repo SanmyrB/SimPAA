@@ -193,6 +193,8 @@ const OscilMix = () => {
     brixMelF: 68.54,
     purezMelF: 53.35,
     retenDecant: 17,
+    etanolVinhaca: 0.077,
+    etanolFlegmaca: 0.077,
   });
 
   const handleInputChange = (campo, valor) => {
@@ -502,6 +504,35 @@ const OscilMix = () => {
                 max="100"
                 value={dados.purezMelF}
                 onChange={(e) => handleInputChange("purezMelF", e.target.value)}
+              />
+            </div>
+          </div>
+
+          {/* Destilação */}
+          <div>
+            <h3 className="text-lg font-bold mb-4">Destilação</h3>
+            <div className="grid grid-cols-2 gap-4">
+              <Input
+                label="Etanol na Vinhaça (ºINPM)"
+                type="number"
+                placeholder="Ex: 0,077"
+                min="0"
+                step="0.01"
+                value={dados.etanolVinhaca}
+                onChange={(e) =>
+                  handleInputChange("etanolVinhaca", e.target.value)
+                }
+              />
+              <Input
+                label="Etanol na Flegmaça (ºINPM)"
+                type="number"
+                placeholder="Ex: 0,077"
+                min="0"
+                step="0.01"
+                value={dados.etanolFlegmaca}
+                onChange={(e) =>
+                  handleInputChange("etanolFlegmaca", e.target.value)
+                }
               />
             </div>
           </div>

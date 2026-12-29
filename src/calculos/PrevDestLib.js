@@ -159,21 +159,9 @@ export function colunaMN({
   const calcMedia = (arr) =>
     arr.length > 0 ? arr.reduce((sum, val) => sum + val, 0) / arr.length : 0;
 
-  // Validação das frações de etanol
-  if (fracEtTopo <= 0 || fracEtLiq <= 0 || fracEtFundo <= 0) {
-    return { erro: "Erro: Fração de Etanol inválida." };
-  }
-
-  // Calcular frações normalizadas
-  const fracTotal = fracEtTopo + fracEtLiq + fracEtFundo;
-  const fracVapCalc = fracEtTopo / fracTotal;
-  const fracLiqCalc = fracEtLiq / fracTotal;
-  const fracFundoCalc = fracEtFundo / fracTotal;
-
   // Parâmetros da primeira equação
-  const p1 =
-    (vazIn * fracEtIn - vazIn * fracFundoCalc) / (fracLiqCalc - fracFundoCalc);
-  const p2 = (fracVapCalc - fracFundoCalc) / (fracLiqCalc - fracFundoCalc);
+  const p1 = (vazIn * fracEtIn - vazIn * fracEtFundo) / (fracEtLiq - fracEtFundo);
+  const p2 = (fracEtTopo - fracEtFundo) / (fracEtLiq - fracEtFundo);
   const p3 = p2 - 1;
   const p4 = vazIn - p1;
 

@@ -86,6 +86,8 @@ const PlanSafra = () => {
     brixXarope: 65,
     efiCaldeira: 82,
     deltaH: 0.6,
+    etanolVinhaca: 0.077,
+    etanolFlegmaca: 0.077,
     seqEvap1: "VE",
     seqEvap2: "V1",
     seqEvap3: "V2",
@@ -247,6 +249,28 @@ const PlanSafra = () => {
               step="0.01"
               value={fixos.deltaH}
               onChange={(e) => handleFixo("deltaH", e.target.value)}
+            />
+            <Input
+              label="Etanol na Vinhaça (ºINPM)"
+              type="number"
+              placeholder="Ex: 0,077"
+              min="0"
+              step="0.01"
+              value={fixos.etanolVinhaca}
+              onChange={(e) =>
+                handleFixo("etanolVinhaca", e.target.value)
+              }
+            />
+            <Input
+              label="Etanol na Flegmaça (ºINPM)"
+              type="number"
+              placeholder="Ex: 0,077"
+              min="0"
+              step="0.01"
+              value={fixos.etanolFlegmaca}
+              onChange={(e) =>
+                handleFixo("etanolFlegmaca", e.target.value)
+              }
             />
           </FormSection>
 

@@ -19,8 +19,10 @@ const EXTRACAO_PRIMEIRO_TERNO = 0.7;
 const TEMP_BALAO_FLASH = 99; // ºC
 const SOLIDOS_SUSPENSOS_LODO = 50; // kg/m³
 const FRACAO_SOLIDOS_TORTA = 0.3;
-// Frações de etanol na coluna AA1 (TCC, Tabela 9)
-const COLUNA_AA1 = { fracEtTopo: 0.92, fracEtLiq: 0.07, fracEtFundo: 0.01 };
+// Etanol no topo e na corrente intermediária de cada coluna, em fração mássica
+// (TCC, Tabela 9). O do fundo, a vinhaça e a flegmaça, vem da tela.
+const COLUNA_AA1 = { fracEtTopo: 0.92, fracEtLiq: 0.07 };
+const COLUNA_B = { fracEtTopo: 0.932, fracEtLiq: 0.058 }; // topo: AEHC a 93,2 ºINPM
 const OLEO_FUSEL = 0.0125; // ton por ton de etanol; Rein (p. 841) dá de 10 a 15 kg/t
 
 // tiposVapor: o vapor de cada evaporador, na ordem de EVAPORADORES_NOMES.
@@ -196,6 +198,18 @@ export function simularFabrica(e, Extracao) {
   };
 }
 
+/** Teor digitado (ºINPM) em fração. Tem de ser menor que o da corrente que a coluna esgota. */
+const lerFundo = (corrente, inpm, limite) => {
+  const fracao = inpm / 100;
+  if (!(fracao >= 0 && fracao < limite)) {
+    const maximo = (limite * 100).toFixed(2).replace(".", ",");
+    throw new Error(
+      `O etanol na ${corrente} precisa ser de 0 até menos de ${maximo} ºINPM.`,
+    );
+  }
+  return fracao;
+};
+
 /** Destilaria: o caldo que não foi para a fábrica, mais o mel e o filtrado dela. */
 export function simularDestilaria(e, Extracao, fabrica) {
   const ext = Extracao.Extração;
@@ -226,11 +240,18 @@ export function simularDestilaria(e, Extracao, fabrica) {
 
   // As colunas trabalham em massa: ton/h e ºINPM, e não m³/h e ºGL
   const vazVinho = vinho["Vazão do Vinho Fermentado (ton/h)"];
+  const etVinho = vinho["Vazão de Etanol Disponível (ton/h)"];
+  const fracVinho = etVinho / vazVinho;
   const ColunaAA1 = PrevDestLib.colunaMN({
     nome: "Coluna AA1",
     vazIn: vazVinho,
-    fracEtIn: vinho["Vazão de Etanol Disponível (ton/h)"] / vazVinho,
+    fracEtIn: fracVinho,
     ...COLUNA_AA1,
+    fracEtFundo: lerFundo(
+      "vinhaça",
+      e.etanolVinhaca,
+      Math.min(fracVinho, COLUNA_AA1.fracEtLiq),
+    ),
   });
 
   // A flegma sai da AA1 e entra na B com o mesmo teor
@@ -242,16 +263,22 @@ export function simularDestilaria(e, Extracao, fabrica) {
   const ColunaB = PrevDestLib.colunaB({
     vazIn: vazFlegma,
     fracEtIn: fracFlegma,
-    fracEtTopo: 0.932, // 93,2 ºINPM, o etanol hidratado (AEHC)
-    fracEtLiq: 0.058,
-    fracEtFundo: 0.01,
+    ...COLUNA_B,
+    fracEtFundo: lerFundo("flegmaça", e.etanolFlegmaca, fracFlegma),
     oleoFusel: OLEO_FUSEL,
     disponiAgric: e.disponibilidadeAgricola,
     disponiClima: e.disponibilidadeClimatica,
     disponiIndust: e.disponibilidadeIndustrial,
   });
 
-  return { TanqueMistura, Fermentacao, ColunaAA1, ColunaB };
+  // Eficiência: parte do etanol do vinho que sai como hidratado
+  const etAEHC = ColunaB["Coluna B"]["S1 (ton/h)"] * COLUNA_B.fracEtTopo;
+  const Destilaria = {
+    "Eficiência da Destilaria (%)":
+      Math.round((etAEHC / etVinho) * 10000) / 100,
+  };
+
+  return { TanqueMistura, Fermentacao, ColunaAA1, ColunaB, Destilaria };
 }
 
 /** O campo da tela chega como texto, e em texto "65" + 1 dá "651". */
@@ -288,5 +315,10 @@ export function lerFormulario(dados) {
     polXarope: n("polXarope"),
     brixMel: n("brixMelF"),
     purezaMel: n("purezMelF"),
+    // A tela de açúcar não tem a destilaria
+    ...("etanolVinhaca" in dados && {
+      etanolVinhaca: n("etanolVinhaca"),
+      etanolFlegmaca: n("etanolFlegmaca"),
+    }),
   };
 }

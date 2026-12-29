@@ -47,6 +47,7 @@ export const useCalculationDest = (dados) => {
       const mensagemErro =
         error.message || "Erro ao calcular destilação. Verifique os dados.";
       setErroDestilacao(mensagemErro);
+      setResultadosDestilacao(null);
       throw error;
     } finally {
       setCalculandoDestilacao(false);

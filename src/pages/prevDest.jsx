@@ -54,6 +54,8 @@ const PrevDest = () => {
     brixMelF: 68.54,
     purezMelF: 53.35,
     retenDecant: 17.0,
+    etanolVinhaca: 0.077,
+    etanolFlegmaca: 0.077,
   });
   const {
     calculando,
@@ -448,6 +450,35 @@ const PrevDest = () => {
               </div>
             </div>
 
+            {/* Destilação */}
+            <div>
+              <h3 className="text-lg font-bold mb-4">Destilação</h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-4">
+                <Input
+                  label="Etanol na Vinhaça (ºINPM)"
+                  type="number"
+                  placeholder="Ex: 0,077"
+                  min="0"
+                  step="0.01"
+                  value={dados.etanolVinhaca}
+                  onChange={(e) =>
+                    handleInputChange("etanolVinhaca", e.target.value)
+                  }
+                />
+                <Input
+                  label="Etanol na Flegmaça (ºINPM)"
+                  type="number"
+                  placeholder="Ex: 0,077"
+                  min="0"
+                  step="0.01"
+                  value={dados.etanolFlegmaca}
+                  onChange={(e) =>
+                    handleInputChange("etanolFlegmaca", e.target.value)
+                  }
+                />
+              </div>
+            </div>
+
             {/* Botões de Ação */}
             <div className="flex justify-end space-x-4 mt-8 pt-6 border-t border-gray-200">
               <button
@@ -500,7 +531,7 @@ const PrevDest = () => {
         {/* =====================================================================
             Resultados da Simulação
         ===================================================================== */}
-        {resultados && (
+        {resultados && resultadosDestilacao && (
           <div className="mt-10">
             <h2 className="text-xl font-semibold mb-4">
               Resultados da Simulação
@@ -724,7 +755,7 @@ const PrevDest = () => {
                   onInfoClick={() => setModalAberto("ColunaB")}
                   infoTooltip="Ver detalhes da Coluna B"
                 />
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
                   <MetricCard
                     title="Vazão de Topo — AEHC (S1)"
                     value={
@@ -755,6 +786,16 @@ const PrevDest = () => {
                     }
                     unit="m³/dia"
                     icon={Beaker}
+                  />
+                  <MetricCard
+                    title="Eficiência da Destilaria"
+                    value={
+                      resultadosDestilacao?.Destilaria?.[
+                        "Eficiência da Destilaria (%)"
+                      ] || 0
+                    }
+                    unit="% do etanol do vinho"
+                    icon={Percent}
                   />
                 </div>
               </div>

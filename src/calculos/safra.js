@@ -95,6 +95,8 @@ function simularDia(fixos, p, tch) {
     polXarope: p.polXarope,
     brixMel: p.brixMelFinal,
     purezaMel: p.purezMelFinal,
+    etanolVinhaca: lerNumero(fixos.etanolVinhaca),
+    etanolFlegmaca: lerNumero(fixos.etanolFlegmaca),
   };
 
   const Extracao = simularExtracao(entradas);

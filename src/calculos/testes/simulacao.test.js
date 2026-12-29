@@ -212,6 +212,15 @@ describe("disponibilidade", () => {
 // °INPM é % em massa e °GL é % em volume: 93,2 °INPM são 95,6 °GL
 describe("destilação", () => {
   const RHO_ETANOL = 0.789; // t/m³
+  const VINHACA = FORMULARIO.etanolVinhaca / 100;
+  const FLEGMACA = FORMULARIO.etanolFlegmaca / 100;
+  const destilar = (dados) => {
+    const e = lerFormulario({ ...FORMULARIO, ...dados });
+    const ext = simularExtracao(e);
+    return simularDestilaria(e, ext, simularFabrica(e, ext));
+  };
+  const eficiencia = (dados) =>
+    destilar(dados).Destilaria["Eficiência da Destilaria (%)"];
   const vazoes = (coluna) =>
     ["S1 (ton/h)", "S2 (ton/h)", "S3 (ton/h)"].map((s) => coluna[s]);
 
@@ -226,13 +235,10 @@ describe("destilação", () => {
 
     const [S1, S2, S3] = vazoes(destilaria.ColunaAA1["Coluna AA1"]);
     expect(S1 + S2 + S3).toBeCloseTo(massa, 1);
-    expect(S1 * 0.92 + S2 * 0.07 + S3 * 0.01).toBeCloseTo(etanol, 1);
+    expect(S1 * 0.92 + S2 * 0.07 + S3 * VINHACA).toBeCloseTo(etanol, 1);
   });
   it.each([0, 52, 100])("em %i%, o hidratado sai a 93,2 °INPM, que são 95,6 °GL", (mix) => {
-    const e = lerFormulario({ ...FORMULARIO, mixFabrica: mix });
-    const ext = simularExtracao(e);
-    const dest = simularDestilaria(e, ext, simularFabrica(e, ext));
-    const b = dest.ColunaB["Coluna B"];
+    const b = destilar({ mixFabrica: mix }).ColunaB["Coluna B"];
     const emMassa = b["S1 (ton/h)"] * 0.932;
     const emVolume = b["Vazão de AEHC (m³/h)"] * 0.956 * RHO_ETANOL;
     expect(emVolume / emMassa).toBeCloseTo(1, 2);
@@ -244,17 +250,15 @@ describe("destilação", () => {
     expect(kgPorTonelada).toBeLessThan(15);
   });
   it.each([0, 5, 52, 100])("em %i%, o etanol que sai da coluna AA1 é o que entra na B", (mix) => {
-    const e = lerFormulario({ ...FORMULARIO, mixFabrica: mix });
-    const ext = simularExtracao(e);
-    const dest = simularDestilaria(e, ext, simularFabrica(e, ext));
+    const dest = destilar({ mixFabrica: mix });
     const a = vazoes(dest.ColunaAA1["Coluna AA1"]);
     const b = vazoes(dest.ColunaB["Coluna B"]);
     const flegma = a[0] * 0.92 + a[1] * 0.07;
-    const saidasB = b[0] * 0.932 + b[1] * 0.058 + b[2] * 0.01;
+    const saidasB = b[0] * 0.932 + b[1] * 0.058 + b[2] * FLEGMACA;
     expect(saidasB).toBeCloseTo(flegma, 2);
 
     const vinho = dest.Fermentacao.Fermentacao;
-    expect(saidasB + a[2] * 0.01).toBeCloseTo(
+    expect(saidasB + a[2] * VINHACA).toBeCloseTo(
       vinho["Vazão de Etanol Disponível (ton/h)"],
       1,
     );
@@ -272,6 +276,62 @@ describe("destilação", () => {
     );
     expect(S1 + S2 + S3).toBeCloseTo(100, 1);
     expect(S1 * 0.932 + S2 * 0.058 + S3 * 0.01).toBeCloseTo(15, 1);
+  });
+  it("com os teores que a tela abre, a eficiência é de 99%", () => {
+    expect(eficiencia()).toBeCloseTo(99, 1);
+  });
+  it("a eficiência é o etanol do vinho menos o que sai na vinhaça, na flegmaça e no óleo fúsel", () => {
+    const dest = destilar({ etanolVinhaca: 0.3, etanolFlegmaca: 0.6 });
+    const vinho = dest.Fermentacao.Fermentacao;
+    const a = vazoes(dest.ColunaAA1["Coluna AA1"]);
+    const b = vazoes(dest.ColunaB["Coluna B"]);
+    const perdido = a[2] * 0.003 + b[2] * 0.006 + b[1] * 0.058;
+    const etanol = vinho["Vazão de Etanol Disponível (ton/h)"];
+    expect(dest.Destilaria["Eficiência da Destilaria (%)"]).toBeCloseTo(
+      (1 - perdido / etanol) * 100,
+      1,
+    );
+  });
+  it.each(["etanolVinhaca", "etanolFlegmaca"])("%s maior dá eficiência menor", (campo) => {
+    const valores = [0, 0.02, 0.077, 0.5, 2].map((teor) =>
+      eficiencia({ [campo]: teor }),
+    );
+    valores.reduce((anterior, atual) => {
+      expect(atual).toBeLessThan(anterior);
+      return atual;
+    });
+  });
+  it.each([
+    ["etanolVinhaca", -0.1, "vinhaça"],
+    ["etanolVinhaca", 7.8, "vinhaça"],
+    ["etanolFlegmaca", 14, "flegmaça"],
+    ["etanolFlegmaca", "", "campo vazio"],
+  ])("%s de '%s' dá aviso", (campo, teor, aviso) => {
+    expect(() => destilar({ [campo]: teor })).toThrow(aviso);
+  });
+  it("os teores digitados valem nas telas de mix e de safra", async () => {
+    const perdas = { etanolVinhaca: 1, etanolFlegmaca: 1 };
+    const mix = (dados) => simularPontoMix({ ...FORMULARIO, ...dados }, 52).alcool;
+    expect(mix(perdas)).toBeLessThan(mix() * 0.9);
+
+    const safra = async (dados) => {
+      const fixos = { ...SAFRA_FIXOS, ...dados };
+      const { totais } = await gerarSafra(
+        fixos,
+        SAFRA_FAIXAS,
+        2e6,
+        () => {},
+        sorteioFixo(1),
+      );
+      return totais.alcool;
+    };
+    expect(await safra(perdas)).toBeLessThan((await safra()) * 0.9);
+  });
+  it("a tela de açúcar não precisa informar os teores", () => {
+    const dados = { ...FORMULARIO };
+    delete dados.etanolVinhaca;
+    delete dados.etanolFlegmaca;
+    expect(() => lerFormulario(dados)).not.toThrow();
   });
 });
 
