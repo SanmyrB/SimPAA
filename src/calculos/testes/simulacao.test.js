@@ -130,6 +130,16 @@ describe("balanço de massa do caldo e do mel", () => {
       cal["Vazão de Cal (kg/h)"];
     expect(entrada / 1000).toBeCloseTo(0.52 * 567.85, 1);
   });
+  it("o balão flash recebe o caldo diluído pela caleação e só tira água", () => {
+    const cal = fabrica.Caleacao.Caleacao;
+    const flash = fabrica.Flash["Balao Flash"];
+    const entra =
+      (cal["Vazão Caldo Saída (kg/h)"] / 1000) * cal["Brix Saída (°Bx)"];
+    const sai =
+      flash["Vazão de Saída do Balão Flash (ton/h)"] *
+      flash["Brix de Saída do Balão Flash (º)"];
+    expect(sai).toBeCloseTo(entra, 6);
+  });
   it("a destilaria recebe os outros 48%, mais o mel e o filtrado", () => {
     const filtrado = fabrica.FiltroPrensa["Filtro Prensa"];
     const caldo =
@@ -147,20 +157,24 @@ describe("balanço de massa do caldo e do mel", () => {
       cozedores["Vazão de Mel Final"] * (FORMULARIO.brixMelF / 100);
     expect(saida).toBeCloseTo(xarope.at(-1) * 0.65, 6);
   });
-  it.each([0, 52, 100])("em %i%, a sacarose que entra no caldo é a que sai", (mix) => {
+  it.each([0, 5, 52, 100])("em %i%, não sai mais sólido nem sacarose do que entra", (mix) => {
     const e = lerFormulario({ ...FORMULARIO, mixFabrica: mix });
     const moenda = simularExtracao(e);
     const fab = simularFabrica(e, moenda);
     const tanque = simularDestilaria(e, moenda, fab).TanqueMistura;
     const m = tanque["Tanque de Mistura"];
-    const entra =
-      moenda.Extração["Vazão de Caldo Primário (ton/h)"] * (e.polCaldo / 100);
-    const noMosto =
-      m["Vazão do Mosto (ton/h)"] *
-      (m["ºBrix do Mosto"] / 100) *
-      (m["Pureza do Mosto (%)"] / 100);
-    const noAcucar = fab.Cozedores?.Cozedores["Vazão de Açúcar Final"] ?? 0;
-    expect(Math.abs((noAcucar + noMosto) / entra - 1)).toBeLessThan(0.02);
+    const caldo = moenda.Extração["Vazão de Caldo Primário (ton/h)"];
+    const acucar = fab.Cozedores?.Cozedores["Vazão de Açúcar Final"] ?? 0;
+    const solidosMosto = m["Vazão do Mosto (ton/h)"] * (m["ºBrix do Mosto"] / 100);
+    const sacaroseMosto = solidosMosto * (m["Pureza do Mosto (%)"] / 100);
+
+    const solidos = (acucar + solidosMosto) / (caldo * (e.brixCaldo / 100));
+    expect(solidos).toBeLessThan(1.0005);
+    expect(solidos).toBeGreaterThan(0.995);
+    // a perda vem dos valores de Pol do xarope e do filtrado, que são digitados
+    const sacarose = (acucar + sacaroseMosto) / (caldo * (e.polCaldo / 100));
+    expect(sacarose).toBeLessThan(1.0005);
+    expect(sacarose).toBeGreaterThan(0.965);
   });
   it.each([600, -10])("fábrica com %i m³/h de caldo dá aviso", (vazao) => {
     const e = lerFormulario({

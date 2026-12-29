@@ -64,9 +64,23 @@ Toda mudança no sistema é registrada aqui, da mais nova para a mais antiga. O 
 
 ### 28/12/2026: correção dos erros de cálculo
 
-**Resultados:** mudam. No cenário base do TCC, o açúcar passa de 15.084 para 14.135 sacas por dia, e o etanol, de 672 para 552 m³ por dia (item 7). Os itens 1 a 6 afetam as telas de mix e de safra e os casos fora do cenário base.
+**Resultados:** mudam. No cenário base, a diferença vem dos itens 7 e 8. Os itens 1 a 6 afetam as telas de mix e de safra e os casos fora do cenário base.
 
-Cada item traz o motivo, a correção e o antes e depois daquela mudança. As páginas do TCC são as impressas no texto.
+| Resultado | No TCC (p. 79 a 88) | Agora |
+|---|---|---|
+| Açúcar (sacas/dia) | 15.084 | 13.716 |
+| Etanol (m³/dia) | 672 | 546 |
+| Caldo para a fábrica (m³/h) | 315,64 | 276,24 |
+| Xarope (t/h) | 78,72 | 71,58 |
+| Vapor de escape (t/h) | 59,58 no texto, 56,58 na figura | 54,61 |
+| SJM | 74,90% | 74,90% |
+| Mel final (t/h) | 39 | 26,19 |
+| Mosto | 362,93 m³/h a 21,25 °Brix | 314,42 m³/h a 20,08 °Brix |
+| Vinho | 364,92 m³/h a 10,05 °GL | 316,03 m³/h a 9,66 °GL |
+| Safra de 2 milhões de t: açúcar (sacas) | 1.365.072 | 1.131.572, média de 20 sorteios |
+| Safra: etanol (m³) | 112.644 | 91.667, média de 20 sorteios |
+
+Cada item traz o motivo, a correção e o antes e depois só daquela mudança. As páginas do TCC são as impressas no texto.
 
 #### 1. Retenção do decantador, nas telas de mix e de safra
 
@@ -164,7 +178,7 @@ Com isso, as telas de açúcar, de etanol e de mix abrem com os mesmos dados.
 - **Erro:** a passagem de t/h para m³/h multiplicava pela massa específica em vez de dividir. Os 567,85 t/h de caldo da moenda apareciam como 607 m³/h, e são 531. Esse volume entrava na fábrica como se fosse massa. O mel final também saía multiplicado pela massa específica.
 - **Correção:** em `PrevAcucarLib.js`, `calcularMoenda` divide e devolve também o caldo para a fábrica em t/h, que é o valor usado em `simularFabrica`; `calcularCozedores` devolve o mel em t/h.
 - **Base:** massa específica do caldo (TCC, equação 16, p. 48) e mel final em massa (equação 67, p. 60). Hugot (vol. 1, p. 513) faz a mesma passagem: 100.000 kg/h ÷ 1,05 = 95.240 l/h.
-- **Conferência:** antes, saía no açúcar e no mosto 15% mais sacarose do que entrava no caldo (92,56 contra 80,69 t/h). Agora saem 80,60 t/h.
+- **Conferência:** antes, saía no açúcar e no mosto 15% mais sacarose do que entrava no caldo (92,56 contra 80,69 t/h). Depois, saem 80,60 t/h.
 
 | Resultado | Antes | Depois |
 |---|---|---|
@@ -186,9 +200,31 @@ Bagaço, cal e caldeiras não mudam. As curvas de açúcar e de etanol continuam
 
 Quem informa o caldo da fábrica em m³/h passa a ter 531,23 m³/h como limite no cenário base, e acima dele a tela avisa. Para repetir a Tabela 12 do TCC por vazão, use 276,24 no lugar de 315,64.
 
+#### 8. Brix do caldo no balão flash
+
+- **Erro:** o balão flash usava o Brix do caldo de antes da caleação, 17,08. A água do leite de cal dilui o caldo, e o Brix cai para 16,61. A vazão já era a do caldo diluído, então a conta criava 1,43 t/h de sólidos que não vieram da cana.
+- **Correção:** em `simularFabrica` (`simulacao.js`), o balão flash recebe o Brix que sai da caleação, o mesmo que o trocador de calor já usava.
+- **Base:** TCC, equações 12 a 14 (p. 47): os sólidos são os mesmos, a massa aumenta e o Brix cai. No balão flash só sai água (equação 26, p. 50).
+- **Conferência:** em qualquer mix, os sólidos do açúcar e do mosto somam de 99,6% a 100% dos que entram no caldo, e o que falta fica na torta do filtro. Antes, passavam de 101% em todo mix com fábrica.
+
+| Resultado | Antes | Depois |
+|---|---|---|
+| Xarope (t/h) | 73,77 | 71,58 |
+| Vapor de escape (t/h) | 52,96 | 54,61 |
+| Açúcar (sacas/dia) | 14.135 | 13.716 |
+| Mel final (t/h) | 26,99 | 26,19 |
+| Mosto | 315,02 m³/h a 20,19 °Brix | 314,42 m³/h a 20,08 °Brix |
+| Vinho | 316,65 m³/h a 9,69 °GL | 316,03 m³/h a 9,66 °GL |
+| Etanol (m³/dia) | 552 | 546 |
+| Safra de 2 milhões de t, média de 20 sorteios: açúcar (sacas) | 1.166.551 | 1.131.572 |
+| Safra: etanol (m³) | 92.515 | 91.667 |
+| Safra: vapor de escape (t) | 171.452 | 176.826 |
+
+O vapor sobe porque o caldo diluído tem mais água para evaporar. O excesso de açúcar era quase fixo, perto de 420 sacas por dia em qualquer mix, e pesava mais nos mix baixos: em 5%, o açúcar passa de 1.713 para 1.290 sacas.
+
 #### Testes
 
-Passaram de 38 para 72. Os novos conferem se as telas de açúcar, etanol, mix e safra concordam entre si, se a massa de caldo e a sacarose que entram são as que saem, e se os avisos aparecem. O comando `npm run referencia` (`testes/gerarReferencia.js`) é novo.
+Passaram de 38 para 74. Os novos conferem se as telas de açúcar, etanol, mix e safra concordam entre si, se não sai mais caldo, sólido ou sacarose do que entra, e se os avisos aparecem. O comando `npm run referencia` (`testes/gerarReferencia.js`) é novo.
 
 ### 28/12/2026: testes e sequência de cálculo única
 

@@ -107,11 +107,12 @@ export function simularFabrica(e, Extracao) {
   );
   const vazCaleado =
     (Caleacao?.Caleacao?.["Vazão Caldo Saída (kg/h)"] || 0) / 1000;
+  const brixCaleado = Caleacao?.Caleacao?.["Brix Saída (°Bx)"] || 0;
 
   const TrocadorCalor = PrevLib.calcularAquecimento({
     nome: "TrocadorCalor",
     temp_entrada: tempRegeneradores,
-    brix: Caleacao?.Caleacao?.["Brix Saída (°Bx)"],
+    brix: brixCaleado,
     vaz_entrada: vazCaleado,
   });
   const tempTrocador = ultimo(
@@ -121,7 +122,7 @@ export function simularFabrica(e, Extracao) {
 
   const Flash = PrevLib.calcularBalaoFlash(
     vazCaleado,
-    e.brixCaldo,
+    brixCaleado,
     tempTrocador,
     TEMP_BALAO_FLASH,
   );
