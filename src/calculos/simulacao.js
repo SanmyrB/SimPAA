@@ -424,3 +424,11 @@ export function lerFormulario(dados) {
     }),
   };
 }
+
+// No cenário base do TCC, a pureza cai 1,2 ponto do caldo primário (83,2%) para
+// o xarope (82,0%)
+const QUEDA_DE_PUREZA = 1.2;
+
+/** Pol do xarope que sai de um caldo primário com esse Brix e essa Pol. */
+export const polDoXarope = (brixCaldo, polCaldo, brixXarope) =>
+  (brixXarope * ((polCaldo / brixCaldo) * 100 - QUEDA_DE_PUREZA)) / 100;

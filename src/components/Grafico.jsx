@@ -3,6 +3,10 @@ import { Chart, registerables } from "chart.js";
 import ChartDataLabels from "chartjs-plugin-datalabels";
 
 Chart.register(...registerables);
+// A mesma letra e o mesmo cinza da tela
+Chart.defaults.font.family = "system-ui, 'Segoe UI', sans-serif";
+Chart.defaults.color = "#4b5563";
+Chart.defaults.borderColor = "#e5e7eb";
 
 const menosMovimento = () =>
   matchMedia("(prefers-reduced-motion: reduce)").matches;

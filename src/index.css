@@ -19,5 +19,13 @@
   --color-borda: #b9c2cc;
   --color-fundo: #f3f4f6;
   --color-cinza: #e5e7eb;
+  --color-grafite: #374151;
+  --color-certo: #047857;
+  --color-erro: #b91c1c;
   --font-titulo: "Sofia Sans Condensed", "Arial Narrow", sans-serif;
+}
+
+::selection {
+  background: #f6d3a5;
+  color: var(--color-azul-fundo);
 }

@@ -30,7 +30,15 @@ export default function GraficoMensal({ titulo, unidade, casas = 0, series, mens
           },
         },
         scales: {
-          x: { ticks: { font }, grid: { display: false } },
+          x: {
+            ticks: {
+              font,
+              maxRotation: 0,
+              // Abr, Mai... O nome inteiro fica na dica do gráfico
+              callback: (_, i) => mensal[i].mes.slice(0, 3),
+            },
+            grid: { display: false },
+          },
           y: { beginAtZero: true, ticks: { font }, title: { display: true, text: unidade, font } },
         },
       },

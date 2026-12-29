@@ -30,59 +30,68 @@ const Pedidos = () => {
 
   if (!ativou)
     return (
-      <div className="max-w-xl p-6">
-        <h1 className="mb-2 text-2xl font-bold">Pedidos de professores</h1>
-        <p>
-          Para responder pedidos, a sua conta precisa da verificação em duas
-          etapas.{" "}
-          <Link to="/home/conta" className="text-blue-600 hover:text-blue-800">
+      <div className="simulador">
+        <header className="topo">
+          <div>
+            <h1>Pedidos de professores</h1>
+            <p>
+              Para responder pedidos, a sua conta precisa da verificação em duas
+              etapas.
+            </p>
+          </div>
+          <Link to="/home/conta" className="acao">
             Ativar em Minha conta
           </Link>
-        </p>
+        </header>
       </div>
     );
 
   return (
-    <div className="p-6">
-      <h1 className="mb-2 text-2xl font-bold">Pedidos de professores</h1>
-      <p className="mb-4 text-gray-700">
-        Antes de aprovar, confira se a pessoa dá aula nessa instituição. Um
-        e-mail da própria faculdade ajuda.
-      </p>
+    <div className="simulador">
+      <header className="topo">
+        <div>
+          <h1>Pedidos de professores</h1>
+          <p>
+            Antes de aprovar, confira se a pessoa dá aula nessa instituição. Um
+            e-mail da própria faculdade ajuda.
+          </p>
+        </div>
+      </header>
       <Aviso aviso={aviso} />
-      {pedidos?.length === 0 && <p>Nenhum pedido ainda.</p>}
+      {!pedidos && enviando && <span className="osso h-72" />}
+      {pedidos?.length === 0 && <p className="folha">Nenhum pedido ainda.</p>}
       {pedidos?.length > 0 && (
-        <div className="overflow-x-auto rounded-md bg-white shadow">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-gray-200">
+        <div className="folha tabela lista">
+          <table>
+            <thead>
               <tr>
                 {["Pessoa", "Curso", "Instituição", "Pedido em", "Situação", ""].map((t) => (
-                  <th key={t} className="p-3">
-                    {t}
+                  <th key={t} scope="col">
+                    {t || <span className="sr-only">Ação</span>}
                   </th>
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-200">
+            <tbody>
               {pedidos.map((p) => (
                 <tr key={p.user_id}>
-                  <td className="p-3">
-                    <div className="font-medium">{p.nome}</div>
-                    <div className="text-gray-600">{p.email}</div>
-                  </td>
-                  <td className="p-3">{p.curso}</td>
-                  <td className="p-3">{p.ies}</td>
-                  <td className="p-3">
+                  <th scope="row">
+                    {p.nome}
+                    <small>{p.email}</small>
+                  </th>
+                  <td>{p.curso}</td>
+                  <td>{p.ies}</td>
+                  <td>
                     {new Date(p.pedido_em).toLocaleDateString("pt-BR")}
                   </td>
-                  <td className="p-3">{SITUACAO[p.situacao]}</td>
-                  <td className="space-x-4 p-3 whitespace-nowrap">
+                  <td>{SITUACAO[p.situacao]}</td>
+                  <td>
                     {p.situacao !== "liberado" && (
                       <button
                         type="button"
                         disabled={enviando}
                         onClick={() => decidir(p, true)}
-                        className="font-medium text-green-700"
+                        className="aprovar"
                       >
                         Aprovar
                       </button>
@@ -96,7 +105,7 @@ const Pedidos = () => {
                             ? decidir(p, false)
                             : setTirando(p.user_id)
                         }
-                        className="font-medium text-red-700"
+                        className="recusar"
                       >
                         {p.situacao === "pedido"
                           ? "Recusar"

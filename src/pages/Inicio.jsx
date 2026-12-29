@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useOutletContext } from "react-router-dom";
 import { simularUsina, sortearUsina } from "../calculos/usina";
 import CartoesDeEquipamentos from "../components/CartoesDeEquipamentos";
@@ -11,6 +11,7 @@ import {
   RESUMO,
   SORTEADOS,
 } from "../usina/equipamentos";
+import { tutorialVisto } from "../usina/tutorial";
 
 const Inicio = () => {
   const [dados, setDados] = useState(() => sortearUsina());
@@ -18,7 +19,12 @@ const Inicio = () => {
   const resultado = useMemo(() => simularUsina(dados), [dados]);
   const equipamentos = buscarEquipamentos(PECAS_DA_USINA[peca].abre);
 
-  const { mudarUsina } = useOutletContext();
+  const { mudarUsina, abrirTutorial } = useOutletContext();
+  // No primeiro acesso, o tutorial abre sozinho
+  useEffect(() => {
+    if (!tutorialVisto()) abrirTutorial();
+  }, [abrirTutorial]);
+
   const navigate = useNavigate();
   const usarNaSimulacao = () => {
     mudarUsina({ rascunho: dados, aberto: true });
@@ -57,7 +63,8 @@ const Inicio = () => {
             <div key={campo}>
               <dt>{nome}</dt>
               <dd>
-                {dados[campo].toLocaleString("pt-BR")} {unidade}
+                {dados[campo].toLocaleString("pt-BR")}
+                {/[%°]/.test(unidade) ? unidade : ` ${unidade}`}
               </dd>
             </div>
           ))}

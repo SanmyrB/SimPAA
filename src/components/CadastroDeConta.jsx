@@ -4,6 +4,7 @@ import * as Yup from "yup";
 import Button from "./Button";
 import Input from "./Input";
 import CampoSenha from "./CampoSenha";
+import CaixaDeAceite from "./CaixaDeAceite";
 import Aviso from "./Aviso";
 import { criarConta } from "../services/conta";
 import { useAuth } from "../context/useAuth";
@@ -61,10 +62,12 @@ export default function CadastroDeConta({ tipo, convite }) {
     initialValues: {
       ...Object.fromEntries(campos.map(([nome]) => [nome, ""])),
       curso: convite?.curso ?? "",
+      aceite: false,
     },
-    validationSchema: Yup.object(
-      Object.fromEntries(campos.map(([nome]) => [nome, REGRAS[nome]])),
-    ),
+    validationSchema: Yup.object({
+      ...Object.fromEntries(campos.map(([nome]) => [nome, REGRAS[nome]])),
+      aceite: Yup.boolean().oneOf([true], "Para criar a conta, leia e aceite os termos"),
+    }),
     onSubmit: async ({ email, senha, nome, ies, curso, semestre }) => {
       setAviso(null);
       try {
@@ -107,6 +110,15 @@ export default function CadastroDeConta({ tipo, convite }) {
           )}
         </div>
       ))}
+      <div>
+        <CaixaDeAceite
+          marcado={formik.values.aceite}
+          aoMudar={(v) => formik.setFieldValue("aceite", v)}
+        />
+        {formik.touched.aceite && formik.errors.aceite && (
+          <Aviso aviso={{ erro: formik.errors.aceite }} />
+        )}
+      </div>
       <Aviso aviso={aviso} />
       <Button type="submit" disabled={formik.isSubmitting || !configurado || !!aviso?.certo}>
         {formik.isSubmitting

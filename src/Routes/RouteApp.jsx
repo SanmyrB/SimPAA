@@ -10,18 +10,20 @@ import MinhaConta from "../pages/MinhaConta";
 import MinhaTurma from "../pages/MinhaTurma";
 import Convite from "../pages/Convite";
 import Pedidos from "../pages/Pedidos";
+import Termos from "../pages/Termos";
+import Privacidade from "../pages/Privacidade";
+import AceiteDosTermos from "../components/AceiteDosTermos";
+import Esqueleto from "../components/Esqueleto";
 import MolduraDeEntrada from "../components/MolduraDeEntrada";
 import VerificarCodigo from "../components/VerificarCodigo";
 import { useAuth } from "../context/useAuth";
 import { sair } from "../services/conta";
+import { precisaAceitar } from "../utils/legal";
 
 // As telas do simulador chegam só quando são abertas (o Esqueleto fica no lugar, em Home.jsx)
 const Inicio = lazy(() => import("../pages/Inicio"));
 const Simulacao = lazy(() => import("../pages/Simulacao"));
-const PrevAcucar = lazy(() => import("../pages/PrevAcucar"));
-const PrevVap = lazy(() => import("../pages/prevVap"));
-const PrevDest = lazy(() => import("../pages/prevDest"));
-const OscilMix = lazy(() => import("../pages/Mix"));
+const Mix = lazy(() => import("../pages/Mix"));
 const Safra = lazy(() => import("../pages/Safra"));
 
 // Tudo que fica em /home: só abre com a sessão completa e o perfil lido.
@@ -30,7 +32,7 @@ const Private = ({ children }) => {
   const { carregando, usuario, recuperando, precisaCodigo, perfil, falhou, reler } =
     useAuth();
 
-  if (carregando) return <p className="p-6">Carregando...</p>;
+  if (carregando) return <Esqueleto />;
   if (!usuario) return <Navigate to="/" replace />;
   if (recuperando) return <Navigate to="/nova-senha" replace />;
   if (precisaCodigo)
@@ -39,19 +41,27 @@ const Private = ({ children }) => {
         <VerificarCodigo />
       </MolduraDeEntrada>
     );
+  if (precisaAceitar(usuario))
+    return (
+      <MolduraDeEntrada>
+        <AceiteDosTermos />
+      </MolduraDeEntrada>
+    );
   if (falhou)
     return (
-      <div className="space-y-4 p-6">
+      <div className="simulador">
         <p>Não foi possível ler a sua conta. Confira a internet e tente de novo.</p>
-        <button type="button" onClick={reler} className="mr-6 text-blue-600">
-          Tentar de novo
-        </button>
-        <button type="button" onClick={sair} className="text-blue-600">
-          Sair
-        </button>
+        <div className="acoes mt-4">
+          <button type="button" onClick={reler} className="acao">
+            Tentar de novo
+          </button>
+          <button type="button" onClick={sair} className="acao clara">
+            Sair
+          </button>
+        </div>
       </div>
     );
-  if (!perfil) return <p className="p-6">Carregando...</p>;
+  if (!perfil) return <Esqueleto />;
   return children;
 };
 
@@ -74,11 +84,7 @@ const RoutesApp = () => {
           <Route path="pedidos" element={<SoAdministrador><Pedidos /></SoAdministrador>} />
 
           <Route path="simulacao" element={<Simulacao />} />
-          {/* As três telas que a Simulação da Usina substitui, fora do menu */}
-          <Route path="previsibilidade-acucar" element={<PrevAcucar />} />
-          <Route path="previsibilidade-vapor" element={<PrevVap />} />
-          <Route path="previsibilidade-destilaria" element={<PrevDest />} />
-          <Route path="oscilacao-mix" element={<OscilMix />} />
+          <Route path="oscilacao-mix" element={<Mix />} />
           <Route path="planejamento-safra" element={<Safra />} />
           <Route path="*" element={<Navigate to="/home" replace />} />
         </Route>
@@ -91,6 +97,8 @@ const RoutesApp = () => {
           <Route path="/redefinir-senha" element={<RedefinirSenha />} />
           <Route path="/nova-senha" element={<NovaSenha />} />
         </Route>
+        <Route path="/termos" element={<Termos />} />
+        <Route path="/privacidade" element={<Privacidade />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>

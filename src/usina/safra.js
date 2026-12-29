@@ -8,7 +8,6 @@ export const FAIXAS = [
   ["disponibilidadeGeral", "Disponibilidade geral", "%"],
   ["brixCaldoPrimario", "Brix do caldo primário", "°"],
   ["polCaldoPrimario", "Pol do caldo primário", "°"],
-  ["polXarope", "Pol do xarope", "°"],
   ["brixLodo", "Brix do lodo", "°"],
   ["polFiltrado", "Pol do filtrado", "°"],
   ["brixMelFinal", "Brix do mel final", "°"],

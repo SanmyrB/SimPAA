@@ -20,10 +20,14 @@ function Mudanca({ valor, antes, casas }) {
 /**
  * Números de um resultado. itens: [nome, unidade, valor, casas].
  * Com `anterior` (o cenário A), mostra também o valor dele e a diferença.
+ * A última linha nunca fica com um número só: 7 itens viram 4 e 3.
  */
 export default function Medidas({ itens, resultado, anterior, className = "" }) {
   return (
-    <dl className={`medidas ${className}`}>
+    <dl
+      className={`medidas ${className}`}
+      style={{ "--colunas": itens.length > 6 ? Math.ceil(itens.length / 2) : itens.length }}
+    >
       {itens.map(([nome, unidade, valor, casas], i) => (
         <div key={i} className="medida">
           <dt>{nome}</dt>

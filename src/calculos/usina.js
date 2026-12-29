@@ -4,6 +4,7 @@ import { calPoderesCalorificos, simularCaldeira } from "./PrevVapLib.js";
 import {
   lerFormulario,
   lerNumero,
+  polDoXarope,
   simularDestilaria,
   simularExtracao,
   simularFabrica,
@@ -124,7 +125,7 @@ export function sortearUsina(sorte = Math.random) {
     brixCaldoPrimario: brix,
     polCaldoPrimario: Number(((brix * pureza) / 100).toFixed(2)),
     mixFabrica: entre(40, 65, 0),
-    polXarope: Number(((USINA_BASE.brixXarope * (pureza - 1.2)) / 100).toFixed(2)),
+    polXarope: Number(polDoXarope(100, pureza, USINA_BASE.brixXarope).toFixed(2)),
     brixLodo: naFaixa("brixLodo"),
     brixMelF: naFaixa("brixMelFinal", 2),
     purezMelF: entre(53, 60, 2),

@@ -76,7 +76,7 @@ describe("conferência", () => {
 
 it("exporta os meses, as 13 safras, as faixas e as entradas", () => {
   const abas = Object.fromEntries(abasDaSafra(SAFRA_BASE, base));
-  expect(Object.values(abas).map((a) => a.length)).toEqual([9, 14, 13, abas.Entradas.length]);
+  expect(Object.values(abas).map((a) => a.length)).toEqual([9, 14, 12, abas.Entradas.length]);
   expect(abas.Safra.at(-1)[2]).toBe(base.totais.sacas);
   expect(abas.Entradas.flat()).toEqual(expect.arrayContaining(["Número do sorteio", "Vapor do Caixa 6", "Vinhaça"]));
   expect(abas.Entradas.flat()).not.toContain(undefined);

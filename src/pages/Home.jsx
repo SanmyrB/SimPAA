@@ -1,8 +1,12 @@
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { SAFRA_BASE, USINA_BASE } from "../calculos/cenarioBase";
 import Aside from "../components/Aside";
 import Esqueleto from "../components/Esqueleto";
+import LinksLegais from "../components/LinksLegais";
+import MenuDaConta from "../components/MenuDaConta";
+import Tutorial from "../components/Tutorial";
+import { marcarTutorialVisto, TUTORIAL } from "../usina/tutorial";
 import "../simulador.css";
 
 const Home = () => {
@@ -11,6 +15,13 @@ const Home = () => {
   useEffect(() => {
     scrollTo(0, 0);
   }, [pathname]);
+
+  const [tutorial, setTutorial] = useState(false);
+  const abrirTutorial = useCallback(() => setTutorial(true), []);
+  const fecharTutorial = () => {
+    marcarTutorialVisto();
+    setTutorial(false);
+  };
 
   // Fica aqui para os dados não se perderem ao trocar de tela
   const [usina, setUsina] = useState({
@@ -36,6 +47,7 @@ const Home = () => {
     erro: null,
   });
   const contexto = {
+    abrirTutorial,
     usina,
     mudarUsina: (parte) => setUsina((antes) => ({ ...antes, ...parte })),
     mix,
@@ -46,12 +58,20 @@ const Home = () => {
 
   return (
     <div className="casca">
-      <Aside />
+      <Aside aoAbrirTutorial={abrirTutorial} />
+      <MenuDaConta />
       <main className="min-w-0 bg-fundo">
         <Suspense fallback={<Esqueleto />}>
           <Outlet context={contexto} />
         </Suspense>
       </main>
+      {/* No celular, os links legais descem para o fim da página */}
+      <footer className="pe">
+        <LinksLegais />
+      </footer>
+      {tutorial && TUTORIAL[pathname] && (
+        <Tutorial passos={TUTORIAL[pathname]} aoFechar={fecharTutorial} />
+      )}
     </div>
   );
 };

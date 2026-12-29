@@ -7,7 +7,7 @@ const COLUNAS = [
   ["melFinal", "Mel final (t/h)", 2, 0],
   ["vaporVE", "Vapor VE (t/h)", 2, -1],
 ];
-const DICA = { 1: "↑ melhor", "-1": "↓ melhor" };
+const DICA = { 1: "maior é melhor", "-1": "menor é melhor" };
 
 // Do vermelho (0) ao verde (1)
 const calor = (nota) => `hsla(${Math.round(nota * 120)}, 70%, 88%, 0.9)`;

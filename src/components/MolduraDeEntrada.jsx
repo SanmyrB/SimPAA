@@ -1,5 +1,6 @@
 import { Outlet } from "react-router-dom";
 import Cena from "./Cena";
+import LinksLegais from "./LinksLegais";
 import "../entrada.css";
 
 // Marca, formulário e paisagem das telas antes do login. Fica montada quando
@@ -16,6 +17,7 @@ export default function MolduraDeEntrada({ children }) {
           </div>
         </header>
         {children ?? <Outlet />}
+        <LinksLegais />
       </section>
       <Cena />
     </main>

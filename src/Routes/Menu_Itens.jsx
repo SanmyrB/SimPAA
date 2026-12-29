@@ -10,7 +10,7 @@ import { NavLink } from "react-router-dom";
 import { useAuth } from "../context/useAuth";
 
 // O simulador é de todos; soProfessor e soAdmin aparecem só para eles.
-// A conta abre pelo quadro com o nome do usuário (Aside.jsx).
+// A conta abre pelo círculo com as iniciais (MenuDaConta.jsx).
 const OPCOES = [
   { label: "Início", icon: House, path: "/home/inicio" },
   { label: "Simulação da Usina", icon: Factory, path: "/home/simulacao" },

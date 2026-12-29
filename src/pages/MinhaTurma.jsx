@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import Button from "../components/Button";
 import Input from "../components/Input";
 import Aviso from "../components/Aviso";
 import { useEnvio } from "../hooks/useEnvio";
@@ -45,20 +44,28 @@ const MinhaTurma = () => {
     });
 
   return (
-    <div className="max-w-3xl space-y-6 p-6">
-      <h1 className="text-2xl font-bold">Minha turma</h1>
+    <div className="simulador">
+      <header className="topo">
+        <div>
+          <h1>Minha turma</h1>
+          <p>O link de cadastro e os alunos que entraram por ele.</p>
+        </div>
+      </header>
       <Aviso aviso={aviso} />
+      {!turma && enviando && <span className="osso h-72" />}
       {turma && (
-        <>
-          <section className="rounded-md bg-white p-6 shadow">
-            <h2 className="text-lg font-bold">Link de cadastro dos alunos</h2>
+        <div className="cartoes conta">
+          <section className="folha quadro">
+            <div>
+              <h2>Link de cadastro dos alunos</h2>
+              <p className="apoio">
+                {turma.convite.aberto
+                  ? "Envie este link para a turma. Quem se cadastra por ele entra como seu aluno. Se o link vazar, troque: o antigo para de funcionar na hora, e quem já entrou continua."
+                  : "Os cadastros estão fechados. Ninguém entra pelo link até você abrir de novo."}
+              </p>
+            </div>
             {turma.convite.aberto ? (
-              <>
-                <p className="mt-1 mb-4 text-sm text-gray-600">
-                  Envie este link para a turma. Quem se cadastra por ele entra
-                  como seu aluno. Se o link vazar, troque: o antigo para de
-                  funcionar na hora, e quem já entrou continua.
-                </p>
+              <div>
                 <Input
                   name="link"
                   aria-label="Link de cadastro"
@@ -66,66 +73,70 @@ const MinhaTurma = () => {
                   value={link}
                   onFocus={(e) => e.target.select()}
                 />
-                <div className="mt-4 grid gap-3 sm:grid-cols-3">
-                  <Button onClick={copiar} disabled={enviando}>
+                <div className="acoes mt-4">
+                  <button type="button" className="acao" onClick={copiar} disabled={enviando}>
                     Copiar link
-                  </Button>
-                  <Button
+                  </button>
+                  <button
+                    type="button"
+                    className="acao clara"
                     disabled={enviando}
                     onClick={() => fazer(trocarConvite, "Link trocado. O antigo não funciona mais.")}
                   >
                     Trocar link
-                  </Button>
-                  <Button
+                  </button>
+                  <button
+                    type="button"
+                    className="acao clara"
                     disabled={enviando}
                     onClick={() => fazer(() => abrirConvite(false), "Cadastros fechados.")}
                   >
                     Fechar cadastros
-                  </Button>
+                  </button>
                 </div>
-              </>
+              </div>
             ) : (
-              <>
-                <p className="mt-1 mb-4 text-sm text-gray-600">
-                  Os cadastros estão fechados. Ninguém entra pelo link até você
-                  abrir de novo.
-                </p>
-                <Button
+              <div>
+                <button
+                  type="button"
+                  className="acao"
                   disabled={enviando}
                   onClick={() => fazer(() => abrirConvite(true), "Cadastros abertos.")}
                 >
                   Abrir cadastros
-                </Button>
-              </>
+                </button>
+              </div>
             )}
           </section>
 
-          <section className="overflow-x-auto rounded-md bg-white p-6 shadow">
-            <h2 className="text-lg font-bold">Meus alunos ({turma.alunos.length})</h2>
+          <section className="folha tabela lista">
+            <h2>Meus alunos ({turma.alunos.length})</h2>
             {turma.alunos.length === 0 ? (
-              <p className="mt-1 text-sm text-gray-600">
+              <p className="apoio">
                 Ninguém entrou ainda. O aluno aparece aqui depois de confirmar o e-mail.
               </p>
             ) : (
-              <table className="mt-4 w-full text-left text-sm">
-                <thead className="bg-gray-200">
+              <table>
+                <thead>
                   <tr>
-                    {["Nome", "Semestre", "Entrou em", ""].map((t) => (
-                      <th key={t} className="p-3">
-                        {t}
-                      </th>
-                    ))}
+                    <th scope="col">Nome</th>
+                    <th scope="col">Semestre</th>
+                    <th scope="col">Entrou em</th>
+                    <th scope="col">
+                      <span className="sr-only">Ação</span>
+                    </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-200">
+                <tbody>
                   {turma.alunos.map((a) => (
                     <tr key={a.aluno_id}>
-                      <td className="p-3 font-medium">{a.nome}</td>
-                      <td className="p-3">{a.semestre ? `${a.semestre}º` : "não informado"}</td>
-                      <td className="p-3">{new Date(a.entrou_em).toLocaleDateString("pt-BR")}</td>
-                      <td className="p-3">
+                      <th scope="row">{a.nome}</th>
+                      <td>{a.semestre ? `${a.semestre}º` : "não informado"}</td>
+                      <td>{new Date(a.entrou_em).toLocaleDateString("pt-BR")}</td>
+                      <td>
                         <button
                           type="button"
+                          className="recusar"
                           disabled={enviando}
                           aria-label={`Remover ${a.nome} da turma`}
                           onClick={() =>
@@ -134,7 +145,6 @@ const MinhaTurma = () => {
                               `${a.nome} saiu da turma. A conta continua, agora sem professor.`,
                             )
                           }
-                          className="font-medium text-red-700"
                         >
                           Remover
                         </button>
@@ -145,7 +155,7 @@ const MinhaTurma = () => {
               </table>
             )}
           </section>
-        </>
+        </div>
       )}
     </div>
   );

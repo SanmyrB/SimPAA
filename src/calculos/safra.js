@@ -6,6 +6,7 @@ import {
 import {
   lerAquecimento,
   lerNumero,
+  polDoXarope,
   simularDestilaria,
   simularExtracao,
   simularFabrica,
@@ -112,6 +113,7 @@ function simularDia(fixos, p, tch) {
   // Restrição física: pol ≤ brix
   const polCaldo = Math.min(p.polCaldoPrimario, p.brixCaldoPrimario - 0.01);
 
+  const brixXarope = lerNumero(fixos.brixXarope);
   const entradas = {
     toneladaCana,
     disponibilidadeAgricola: dispon,
@@ -130,8 +132,8 @@ function simularDia(fixos, p, tch) {
     polFiltrado: p.polFiltrado,
     pressaoVapor: lerNumero(fixos.pressaoVapor),
     tiposVapor: [1, 2, 3, 4, 5, 6].map((i) => fixos[`seqEvap${i}`]),
-    brixXarope: lerNumero(fixos.brixXarope),
-    polXarope: p.polXarope,
+    brixXarope,
+    polXarope: polDoXarope(p.brixCaldoPrimario, polCaldo, brixXarope),
     brixMel: p.brixMelFinal,
     purezaMel: p.purezMelFinal,
     etanolVinhaca: lerNumero(fixos.etanolVinhaca),
@@ -140,6 +142,13 @@ function simularDia(fixos, p, tch) {
 
   const Extracao = simularExtracao(entradas);
   const fabrica = simularFabrica(entradas, Extracao);
+
+  const sacas = fabrica.Cozedores.Cozedores["Total de Sacas"];
+  if (sacas < 0) {
+    throw new Error(
+      "Em alguns dias, a pureza do xarope fica abaixo da pureza do mel final. Confira as faixas de Brix e Pol do caldo e de pureza do mel.",
+    );
+  }
 
   // Restrição: pol filtrado ≤ brix filtrado calculado
   const brixFiltrado =
@@ -171,7 +180,7 @@ function simularDia(fixos, p, tch) {
     }).Caldeira.vazaoVapor_kg_s * 3.6; // kg/s → ton/h
 
   return {
-    sacas: fabrica.Cozedores.Cozedores["Total de Sacas"],
+    sacas,
     alcool: destilaria.ColunaB["Coluna B"]["Total Produzido (m³/dia)"],
     vaporVE_th:
       fabrica.Evaporadores.Evaporadores["Injeção de Vapor VE (ton/h)"],
@@ -195,9 +204,12 @@ export async function gerarSafra(
   for (let dia = 1; dia <= 210; dia++) {
     const periodo = getPeriodo(dia);
     const p = {};
+    // Cana mais madura tem Brix e Pol maiores: os dois usam o mesmo sorteio
+    const maturacao = sortear();
     for (const param of Object.keys(vars)) {
       const [lo, hi] = getSubRange(param, periodo, vars);
-      p[param] = lo + sortear() * (hi - lo);
+      const doCaldo = param === "brixCaldoPrimario" || param === "polCaldoPrimario";
+      p[param] = lo + (doCaldo ? maturacao : sortear()) * (hi - lo);
     }
     diasParams.push(p);
   }

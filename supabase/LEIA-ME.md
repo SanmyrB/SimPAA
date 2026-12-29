@@ -15,11 +15,12 @@ O site fala direto com o Supabase, sem servidor próprio. Quem protege os dados 
    | `04-excluir-conta.sql` | a pessoa apaga a própria conta (LGPD) |
 
 3. Ajuste o painel, na tabela mais abaixo.
-4. No `.env` do projeto, preencha as duas linhas (Project Settings › API Keys). A chave é a **publicável**:
+4. No `.env` do projeto, preencha as três linhas. As duas primeiras estão em Project Settings › API Keys, e a chave é a **publicável**. A terceira é o e-mail que aparece em Termos, Privacidade e Quem faz; sem ela, o site mostra só o nome:
 
    ```
    VITE_SUPABASE_URL=https://SEU-PROJETO.supabase.co
    VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+   VITE_EMAIL_CONTATO=
    ```
 
 5. `npm run dev`, crie a sua conta no site e confirme o e-mail.
@@ -61,7 +62,12 @@ A senha de app fica só no painel do Supabase: nunca no `.env` nem no repositór
 
 ## Ao publicar
 
-No `vercel.json`, troque `TROQUE-PELO-PROJETO` pelo endereço do projeto. A política de segurança (CSP) só deixa o site falar com o endereço que estiver ali; com o marcador, o login não funciona.
+1. Na Vercel, importe o repositório e escolha a branch `production`. O `vercel.json` já diz que é um site Vite; a pasta `server` não é publicada.
+2. Em Environment Variables, ponha só as três variáveis `VITE_` do passo 4. As `MYSQL_` ficam fora: o site não as usa.
+3. Com o endereço do site em mãos, volte ao painel do Supabase, em Authentication › URL Configuration: ponha o endereço em Site URL e, com `/**` no fim, em Redirect URLs. Sem isso, os links dos e-mails abrem no endereço errado.
+4. Teste no site publicado: cadastro, link do e-mail, login com as duas etapas e troca de senha.
+
+A política de segurança (CSP) do `vercel.json` só deixa o site falar com ele mesmo e com endereços `supabase.co`.
 
 ## Quem pode o quê
 

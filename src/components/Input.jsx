@@ -22,7 +22,7 @@ export default function Input({
       {label && (
         <label
           htmlFor={id || name}
-          className="text-[12px] mb-2 font-medium text-gray-700"
+          className="mb-2 text-sm"
         >
           {label}
         </label>
@@ -32,7 +32,7 @@ export default function Input({
         id={id || name}
         name={name}
         placeholder={placeholder}
-        className={`w-full border border-slate-300 outline-slate-400 px-4 py-2 rounded-md focus:ring-2 focus:ring-blue-500 transition-all ${className}`}
+        className={`w-full rounded-md border border-borda px-4 py-2 transition-colors ${className}`}
         value={value}
         onChange={onChange}
         onBlur={onBlur}

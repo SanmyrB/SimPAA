@@ -84,6 +84,10 @@ export default function FormularioDaSafra({
                   ))}
                 </div>
               ))}
+              <p className="apoio">
+                O Brix e a Pol do caldo sobem e descem juntos. A Pol do xarope sai
+                deles.
+              </p>
             </div>
             <div className="periodos">
               {PERIODOS.map(([nome, ...regras]) => (

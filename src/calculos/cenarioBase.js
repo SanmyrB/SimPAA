@@ -61,7 +61,6 @@ export const SAFRA_FAIXAS = {
   polCaldoPrimario: { min: 11.25, max: 17 },
   brixLodo: { min: 7.2, max: 10.5 },
   polFiltrado: { min: 2.5, max: 9.5 },
-  polXarope: { min: 40.31, max: 55.35 },
   brixMelFinal: { min: 65.21, max: 75 },
   purezMelFinal: { min: 53, max: 64.83 },
   vazBagCal1: { min: 30, max: 45 },

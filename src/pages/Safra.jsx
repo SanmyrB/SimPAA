@@ -7,7 +7,7 @@ import GraficoMensal from "../components/GraficoMensal";
 import Medidas from "../components/Medidas";
 import TabelaDaSafra from "../components/TabelaDaSafra";
 import { abasDaSafra, objetoDaSafra } from "../usina/exportar";
-import { conferirSafra } from "../usina/safra";
+import { conferirSafra, FAIXAS } from "../usina/safra";
 import { numero } from "../utils/numero";
 
 const RESUMO = [
@@ -105,8 +105,8 @@ const Safra = () => {
         <div>
           <h1>Planejamento de Safra</h1>
           <p>
-            Simula 210 dias, de abril a outubro, com 12 parâmetros sorteados
-            dentro das faixas. Mix fixo: {MIX_ACUCAR}% açúcar e{" "}
+            Simula 210 dias, de abril a outubro, com {FAIXAS.length} parâmetros
+            sorteados dentro das faixas. Mix fixo: {MIX_ACUCAR}% açúcar e{" "}
             {100 - MIX_ACUCAR}% etanol.
           </p>
         </div>

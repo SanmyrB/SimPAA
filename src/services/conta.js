@@ -1,4 +1,5 @@
 import { supabase } from "./supabase";
+import { dadosDoAceite } from "../utils/legal";
 import { comConfirmacao, conferirSenha, verificarCodigo } from "./doisFatores";
 
 const semErro = ({ data, error }) => {
@@ -12,15 +13,19 @@ export const entrar = async (email, senha) =>
   semErro(await supabase.auth.signInWithPassword({ email, password: senha }));
 
 // A conta só abre depois do clique no link de confirmação do e-mail. dados:
-// nome, ies, curso, semestre, e também tipo "professor" ou o código do convite
+// nome, ies, curso, semestre, e também tipo "professor" ou o código do convite.
+// A versão e a hora do aceite dos termos vão junto.
 export const criarConta = async ({ email, senha, dados }) =>
   semErro(
     await supabase.auth.signUp({
       email,
       password: senha,
-      options: { data: dados, emailRedirectTo: window.location.origin },
+      options: { data: { ...dados, ...dadosDoAceite() }, emailRedirectTo: window.location.origin },
     }),
   );
+
+export const aceitarTermos = async () =>
+  semErro(await supabase.auth.updateUser({ data: dadosDoAceite() }));
 
 export const pedirLinkDeSenha = async (email) =>
   semErro(

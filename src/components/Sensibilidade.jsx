@@ -39,7 +39,7 @@ function configurar(lista, alvo, nomeDoAlvo) {
       scales: {
         x: {
           grace: innerWidth < 760 ? "75%" : "20%", // lugar para os rótulos
-          title: { display: true, text: `Mudança em ${nomeDoAlvo} (%)` },
+          title: { display: true, text: `Mudança em ${nomeDoAlvo[0].toLowerCase()}${nomeDoAlvo.slice(1)} (%)` },
         },
         y: { grid: { display: false }, ticks: { font: { size: innerWidth < 760 ? 11 : 13 } } },
       },

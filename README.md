@@ -2,7 +2,7 @@
 
 Plataforma web que simula a produção de açúcar, etanol e vapor de uma usina. Trabalho de Conclusão de Curso de Sanmyr B. M. Albuquerque (UFMS, 2026).
 
-- [Texto do TCC](docs/tcc/TCC.pdf) e [apresentação](docs/tcc/apresentacao.pdf)
+- [Texto do TCC](docs/tcc/TCC.pdf), também [no repositório da UFMS](https://repositorio.ufms.br/items/67de6282-61a4-4a0e-830f-30c3128aaa00), e [apresentação](docs/tcc/apresentacao.pdf)
 
 ## Branches
 
@@ -24,7 +24,7 @@ flowchart LR
 
 - **Os cálculos rodam no navegador.** O servidor não participa da simulação.
 - **Quem protege os dados é o banco.** As regras ficam na pasta `supabase`, e a tela só organiza.
-- **O `server` antigo** (Express e MySQL) não é mais usado no login. Só a consulta de coletores da tela inicial ainda o chama.
+- **O `server` antigo** (Express e MySQL) não é mais usado no login. Nenhuma tela o chama mais.
 
 ## Onde fica cada coisa
 
@@ -33,7 +33,7 @@ flowchart LR
 | `src/calculos` | modelos da usina, sem nada de tela: `Prev*Lib.js` têm as fórmulas de cada equipamento; `simulacao.js`, a ordem das etapas; `usina.js`, a usina inteira com um formulário só; `oscilacaoMix.js` e `safra.js`, as simulações dessas telas; `cenarioBase.js`, os valores do cenário base do TCC |
 | `src/calculos/testes` | testes dos cálculos |
 | `src/usina` | `desenhos.js`, os desenhos dos equipamentos e o fluxograma; `equipamentos.js`, o que cada equipamento mostra; `formulario.js`, os dados de entrada; `sensibilidade.js` e `exportar.js` |
-| `src/hooks` | ligam as telas de açúcar, etanol e vapor aos modelos |
+| `src/hooks` | envio de formulários |
 | `src/pages`, `src/components`, `src/Routes`, `src/context` | telas, peças de tela, rotas e sessão |
 | `src/services`, `src/utils` | conversa com o Supabase e regras do login |
 | `supabase` | scripts `.sql` do banco, com o [guia para ligar](supabase/LEIA-ME.md) e os testes deles |
@@ -46,7 +46,7 @@ flowchart LR
 Precisa do Node 20.19 ou mais novo e de um projeto no Supabase.
 
 1. `npm install`
-2. Siga o [guia do Supabase](supabase/LEIA-ME.md): scripts, painel e as duas linhas do `.env`.
+2. Siga o [guia do Supabase](supabase/LEIA-ME.md): scripts, painel e as três linhas do `.env`.
 3. `npm run dev` e abra <http://localhost:5173>.
 
 ## Testes
@@ -86,6 +86,65 @@ A marca 📖 mostra, em cada mudança abaixo, o que veio destes dois livros:
 | Erros de cálculo: retenção do decantador | vol. 1, p. 496 | |
 | Erros de cálculo: vapor dos evaporadores | vol. 2, p. 555 | p. 318 |
 | Erros de cálculo: massa e volume do caldo | vol. 1, p. 513 | |
+
+### 29/12/2026: Pronto para publicar
+
+- **Login no site publicado** (`vercel.json`): a política de segurança tinha um marcador no lugar do endereço do Supabase e bloquearia o login. Agora aceita endereços `supabase.co`.
+- **Só o site vai para o ar:** a configuração diz que o projeto é um site Vite. O `server` antigo não é publicado.
+- **Passo a passo:** em [`supabase/LEIA-ME.md`](supabase/LEIA-ME.md), na parte "Ao publicar".
+
+### 29/12/2026: Conta no canto direito, tutorial e revisão item por item
+
+**Resultado:** o menu lateral fica só com as telas, a conta vai para um círculo no canto direito, e cada tela ganha um tutorial. As telas passaram por uma revisão medida no navegador, em computador, tablet e celular.
+
+- **Conta** (`MenuDaConta.jsx`): o círculo com as iniciais abre nome, curso, "Ver e editar perfil" e "Sair". Antes, um quadro no menu lateral ocupava o espaço das telas.
+- **Menu lateral:** termina com um maço de canas desenhado (`canavial.svg`) e, embaixo do chão dele, "Quem faz", "Termos" e "Privacidade" numa linha só.
+- **Tutorial** (`Tutorial.jsx`, textos em `usina/tutorial.js`): destaca uma parte da tela por vez. Abre sozinho no primeiro acesso e depois fica em "Como usar esta tela". Depois de calcular, mostra também os passos dos resultados.
+- **Celular:** todas as telas ficam à vista no menu; antes, metade ficava escondida para o lado. Os botões e campos das telas do simulador têm 44 px de altura. "Vazão" e "Mix" não passam mais por cima do campo ao lado.
+- **Números:** nome e valor ficam alinhados na linha toda, e a unidade não quebra mais no meio.
+- **Letras e espaços:** as 39 combinações de tamanho e peso viraram 19, e os espaços seguem passos de 4 px.
+- **Gráficos:** usam a letra da tela, e os meses aparecem sem inclinar (Abr, Mai...).
+- **Tabela do mix:** "maior é melhor" no lugar da seta, e a linha escolhida ganha contorno.
+
+A revisão usou as skills `impeccable`, `frontend-design` e [`unslop`](https://github.com/heydamir/unslop), de Damir Sokolovsky (CC BY 4.0). As cores dos gráficos, os desenhos e as funções não mudaram.
+
+### 29/12/2026: Termos, Privacidade e Quem faz
+
+**Resultado:** o site ganha as páginas `/termos` e `/privacidade` e a janela "Quem faz", nos moldes do hub pessoal do autor. Os textos são do SimPAA e dizem o que ele guarda de verdade.
+
+- **Onde aparecem:** no pé das telas de entrada, no pé do menu e nas próprias páginas (`LinksLegais.jsx`).
+- **Aceite** (`legal.js`): o cadastro só segue com a caixa marcada. Quem já tinha conta aceita no próximo acesso. A versão e a hora ficam no login do Supabase, sem script novo. Trocar `VERSAO_DOS_TERMOS` pede um novo aceite a todos.
+- **Quem faz** (`QuemFaz.jsx`): autor, LinkedIn, este repositório e o [TCC no repositório da UFMS](https://repositorio.ufms.br/items/67de6282-61a4-4a0e-830f-30c3128aaa00).
+- **E-mail de contato:** vem de `VITE_EMAIL_CONTATO`, no `.env`, para não ficar escrito neste repositório.
+
+### 29/12/2026: Conta, turma e pedidos no visual novo
+
+**Resultado:** as três telas ocupam a largura toda, com a explicação à esquerda e os campos à direita. Antes, Minha Conta tinha 576 px fixos e deixava o lado direito vazio. Nenhuma função mudou.
+
+- **Espera:** enquanto a conta, a turma ou os pedidos carregam, aparece o contorno da tela, e não mais "Carregando...".
+- **Apagar a conta:** o botão é vermelho, para não se confundir com os outros.
+
+### 29/12/2026: Telas antigas apagadas
+
+Saíram as cinco telas que as novas substituíram (açúcar, vapor, etanol, mix e safra), com as peças e os `hooks` que só elas usavam, e o pacote `axios`, sem uso. São 20 arquivos. O código continua no histórico e na branch `v1.0`. O ESLint passou de 15 erros para 2, os dois no `server` antigo.
+
+### 29/12/2026: Pol do xarope calculada na safra
+
+**Resultado:** nenhum dia da safra produz mais açúcar negativo, e o açúcar da safra sobe cerca de 45%.
+
+- **Erro:** Brix do caldo, Pol do caldo e Pol do xarope eram sorteados um sem relação com o outro. A pureza do xarope ia de 62% a 85%, e em cerca de 1,5% dos dias ficava abaixo da pureza do mel final. A conta dava produção negativa nesses dias.
+- **Caldo:** Brix e Pol agora usam o mesmo sorteio, porque cana mais madura tem os dois maiores. Nas faixas do formulário, a pureza do caldo fica de 79% a 85%.
+- **Xarope** (`polDoXarope`): a pureza é a do caldo menos 1,2 ponto, a mesma diferença do cenário base do TCC (83,2% e 82,0%). O Início já usava essa conta. O campo da faixa saiu do formulário, que fica com 11 parâmetros.
+- **Aviso:** se as faixas digitadas ainda derem um xarope menos puro que o mel, a tela avisa.
+
+| Safra de 2 milhões de t, sorteio 2026 | Antes | Agora |
+|---|---|---|
+| Açúcar (sacas) | 918.749 | 1.328.785 |
+| Etanol (m³) | 105.211 | 98.214 |
+| Vapor VE (t) | 286.206 | 284.097 |
+| Açúcar, da menor à maior das 13 safras (sorteio 1) | 862 a 990 mil | 1.309 a 1.350 mil |
+
+A diferença de 1,2 ponto vem do TCC, e não dos livros. As outras telas não mudam.
 
 ### 29/12/2026: Planejamento de Safra no visual novo, com sorteio que se repete
 
@@ -268,7 +327,7 @@ Oito testes novos: um compara a safra com a tela de vapor, e outro confere a rel
 - **Simulador:** toda conta abre as cinco telas. Antes, cada área abria só a sua.
 - **Link da turma:** o código vai depois do `#`, que o navegador não envia ao servidor do site.
 - **Trocar a senha, desativar as duas etapas e apagar a conta** pedem a senha de novo, e o código de quem o ativou.
-- **Cabeçalhos** (`vercel.json`): o site só roda scripts próprios, só fala com o projeto do Supabase e não abre dentro de outra página.
+- **Cabeçalhos** (`vercel.json`): o site só roda scripts próprios, só fala com o Supabase e não abre dentro de outra página.
 
 **Limites conhecidos:**
 

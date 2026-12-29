@@ -9,6 +9,7 @@ import { simularCaldeira } from "../PrevVapLib";
 import { gerarSafra } from "../safra";
 import {
   lerFormulario,
+  polDoXarope,
   simularDestilaria,
   simularExtracao,
   simularFabrica,
@@ -673,13 +674,15 @@ describe("planejamento de safra", () => {
       polCaldoPrimario: fixo(FORMULARIO.polCaldoPrimario),
       brixLodo: fixo(FORMULARIO.brixLodo),
       polFiltrado: fixo(FORMULARIO.polFiltrado),
-      polXarope: fixo(FORMULARIO.polXarope),
       brixMelFinal: fixo(FORMULARIO.brixMelF),
       purezMelFinal: fixo(FORMULARIO.purezMelF),
     };
     const meta = FORMULARIO.toneladaCana * 210;
     const { totais } = await gerarSafra(SAFRA_FIXOS, faixas, meta, () => {});
-    const dia = simularPontoMix(FORMULARIO, 50);
+    const { brixCaldoPrimario, polCaldoPrimario, brixXarope } = FORMULARIO;
+    const polXarope = polDoXarope(brixCaldoPrimario, polCaldoPrimario, brixXarope);
+    expect(polXarope).toBeCloseTo(FORMULARIO.polXarope, 1);
+    const dia = simularPontoMix({ ...FORMULARIO, polXarope }, 50);
     expect(totais.sacas / 210).toBeCloseTo(dia.sacas, 6);
     expect(totais.alcool / 210).toBeCloseTo(dia.alcool, 6);
     expect(totais.vaporVE / 210 / 24).toBeCloseTo(dia.vaporVE, 6);
@@ -749,6 +752,18 @@ describe("planejamento de safra", () => {
   });
   it("meta vazia dá aviso", async () => {
     await expect(rodar(2026, SAFRA_FIXOS, "")).rejects.toThrow("campo vazio");
+  });
+  it("nenhum dia produz açúcar negativo: a pureza do xarope vem do caldo", async () => {
+    // O pior caso das faixas: cana verde e mel com a maior pureza
+    const { brixCaldoPrimario: brix, polCaldoPrimario: pol, purezMelFinal } = SAFRA_FAIXAS;
+    for (const ponta of ["min", "max"]) {
+      const pureza = polDoXarope(brix[ponta], pol[ponta], 65) / 0.65;
+      expect(pureza).toBeGreaterThan(purezMelFinal.max);
+    }
+  });
+  it("mel com pureza maior que a do xarope dá aviso", async () => {
+    const faixas = { ...SAFRA_FAIXAS, purezMelFinal: { min: 85, max: 90 } };
+    await expect(gerarSafra(SAFRA_FIXOS, faixas, 2e6, () => {}, sorteioFixo(1))).rejects.toThrow("pureza");
   });
   it("mói a meta anual, qualquer que seja o sorteio", async () => {
     expect((await rodar(1)).totais.toneladaCana).toBeCloseTo(2e6, 3);

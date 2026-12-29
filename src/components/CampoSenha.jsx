@@ -12,7 +12,7 @@ export default function CampoSenha(props) {
         type={mostrar ? "text" : "password"}
         className="[&::-ms-reveal]:hidden"
       />
-      <label className="mt-1 flex w-fit items-center gap-2 text-sm text-gray-700">
+      <label className="mt-1 flex min-h-6 w-fit items-center gap-2 text-sm">
         <input
           type="checkbox"
           checked={mostrar}
