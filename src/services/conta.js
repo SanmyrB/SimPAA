@@ -1,18 +1,25 @@
-import { supabase } from "./supabase";
+import { clientePassageiro, supabase } from "./supabase";
 import { dadosDoAceite } from "../utils/legal";
 import { comConfirmacao, conferirSenha, verificarCodigo } from "./doisFatores";
+import { limparCodigoDoEmail } from "../utils/doisFatores";
+import { LIMITE_DE_EMAIL, erroCom } from "../utils/erros";
 
 const semErro = ({ data, error }) => {
   if (error) throw error;
   return data;
 };
 
-export const sair = () => supabase.auth.signOut();
+// Sem internet, o Supabase não encerra a sessão em todos os aparelhos e a deixa
+// aberta aqui: nesse caso, encerra ao menos a deste navegador.
+export async function sair() {
+  const { error } = await supabase.auth.signOut();
+  if (error) await supabase.auth.signOut({ scope: "local" });
+}
 
 export const entrar = async (email, senha) =>
   semErro(await supabase.auth.signInWithPassword({ email, password: senha }));
 
-// A conta só abre depois do clique no link de confirmação do e-mail. dados:
+// A conta só abre depois do código que vai por e-mail (confirmarConta). dados:
 // nome, ies, curso, semestre, e também tipo "professor" ou o código do convite.
 // A versão e a hora do aceite dos termos vão junto.
 export const criarConta = async ({ email, senha, dados }) =>
@@ -24,12 +31,43 @@ export const criarConta = async ({ email, senha, dados }) =>
     }),
   );
 
+// O código do e-mail prova que a pessoa é a dona dele, e a senha, que a conta é
+// dela. Se a senha não abre a conta, outra pessoa começou o cadastro antes com
+// este e-mail: aquele é apagado, e o cadastro recomeça com os dados certos.
+// Devolve "entrou" ou "recomecou" (chegou outro código).
+export async function confirmarConta({ email, senha, dados }, texto) {
+  const token = limparCodigoDoEmail(texto);
+  if (!token) throw erroCom("codigo_do_email_invalido");
+  const cliente = clientePassageiro();
+  semErro(await cliente.auth.verifyOtp({ email, token, type: "signup" }));
+  try {
+    await entrar(email, senha);
+  } catch (erro) {
+    if (erro.code !== "invalid_credentials" || !dados) throw erro;
+    semErro(await cliente.rpc("recomecar_cadastro"));
+    await criarConta({ email, senha, dados });
+    return "recomecou";
+  }
+  await cliente.auth.signOut({ scope: "local" });
+  return "entrou";
+}
+
+// Quando o limite de envio só aparece para e-mail que tem conta, a tela não
+// pode contar isso a quem está adivinhando: segue como se tivesse enviado.
+async function semContarSeExiste(envio) {
+  const { error } = await envio;
+  if (error && error.code !== LIMITE_DE_EMAIL) throw error;
+}
+
+export const pedirOutroCodigo = (email) =>
+  semContarSeExiste(supabase.auth.resend({ type: "signup", email }));
+
 export const aceitarTermos = async () =>
   semErro(await supabase.auth.updateUser({ data: dadosDoAceite() }));
 
-export const pedirLinkDeSenha = async (email) =>
-  semErro(
-    await supabase.auth.resetPasswordForEmail(email, {
+export const pedirLinkDeSenha = (email) =>
+  semContarSeExiste(
+    supabase.auth.resetPasswordForEmail(email, {
       redirectTo: `${window.location.origin}/nova-senha`,
     }),
   );

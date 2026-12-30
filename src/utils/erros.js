@@ -6,10 +6,15 @@ export function erroCom(codigo) {
   return e;
 }
 
+// Um e-mail por minuto para cada conta, ou o limite de e-mails do projeto
+export const LIMITE_DE_EMAIL = "over_email_send_rate_limit";
+
 const MENSAGENS = {
   invalid_credentials: "E-mail ou senha incorretos.",
   // O servidor só responde isto depois de conferir a senha
-  email_not_confirmed: "Confirme o seu e-mail pelo link que enviamos.",
+  email_not_confirmed: "Confirme o seu e-mail com o código que enviamos.",
+  otp_expired: "Código errado ou vencido. Confira os números ou peça outro código.",
+  codigo_do_email_invalido: "Digite só os números do código que chegou no seu e-mail.",
   senha_atual_errada: "A senha está errada.",
   same_password: "A senha nova precisa ser diferente da atual.",
   weak_password: `Senha fraca ou já vazada na internet. Use ${REGRA_DA_SENHA}.`,

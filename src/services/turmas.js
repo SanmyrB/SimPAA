@@ -29,5 +29,8 @@ export const removerAluno = (id) => chamar("remover_aluno", { p_aluno: id });
 
 // Só para o administrador
 export const buscarPedidos = () => chamar("pedidos_de_professor");
-export const decidirProfessor = (id, liberar) =>
-  chamar("decidir_professor", { p_user: id, p_liberar: liberar });
+// Vai junto o que estava na tela: o banco não aprova se o perfil mudou depois
+export const decidirProfessor = ({ user_id, nome, email, curso, ies }, liberar) => {
+  const visto = { nome, email, curso, ies };
+  return chamar("decidir_professor", { p_user: user_id, p_liberar: liberar, p_visto: visto });
+};

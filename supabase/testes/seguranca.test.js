@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { beforeAll, describe, expect, it } from "vitest";
-import { SCRIPTS, como, criarBanco, ler } from "./banco.js";
+import { SCRIPTS, como, comoLogin, criarBanco, ler } from "./banco.js";
 
 let db, ana, bia, chefe, carlos, codigo;
 
@@ -23,19 +23,24 @@ beforeAll(async () => {
   ana = await conta("ana@exemplo.com", { nome: "Ana" });
   bia = await conta("bia@exemplo.com");
   chefe = await conta("chefe@exemplo.com", { nome: "Chefe" });
+  await ativarDuasEtapas(chefe);
   await tornarAdministrador("Chefe@exemplo.com");
   carlos = await conta("carlos@exemplo.com", { nome: "Carlos", ies: "UFMS", curso: "Engenharia Química", tipo: "professor" });
 });
 
 // Atalhos: chama uma função do banco como a pessoa
 const chamar = (quem, funcao, valores) => como(db, quem, `select * from public.${funcao}`, valores);
+// Aprova ou recusa com o que a tela do administrador mostra agora
+const decidir = async (id, liberar) => {
+  const visto = (await chamar(comCodigo(chefe), "pedidos_de_professor()")).find((p) => p.user_id === id);
+  return chamar(comCodigo(chefe), "decidir_professor($1, $2, $3)", [id, liberar, visto ?? {}]);
+};
 const vinculo = async (id) => (await chamar(token(id), "meu_vinculo()"))[0];
 const perfil = async (id) =>
   (await como(db, token(id), "select nome, ies, curso, semestre from public.perfis"))[0];
 
 describe("scripts", () => {
   it("rodam de novo sem erro, e toda conferência sai OK", async () => {
-    await ativarDuasEtapas(chefe);
     for (const nome of [...SCRIPTS, "06-conferencia.sql"]) {
       const saida = (await db.exec(ler(nome))).at(-1).rows;
       expect(saida.length).toBeGreaterThan(0);
@@ -104,10 +109,16 @@ describe("scripts", () => {
     await expect(db.exec(ler("05-administrador.sql"))).rejects.toThrow("Não há conta");
     await db.exec("rollback").catch(() => {});
   });
+
+  it("o de administrador recusa conta sem as duas etapas", async () => {
+    await expect(tornarAdministrador("ana@exemplo.com")).rejects.toThrow("Ative antes");
+    await db.exec("rollback").catch(() => {});
+    expect((await db.query("select user_id from public.administradores")).rows).toEqual([{ user_id: chefe }]);
+  });
 });
 
 describe("quem não entrou", () => {
-  it.each(["perfis", "professores", "convites", "alunos", "administradores", "erros_do_site"])("não lê %s", (t) =>
+  it.each(["perfis", "professores", "convites", "alunos", "administradores", "erros_do_site", "erros_descartados"])("não lê %s", (t) =>
     expect(como(db, null, `select * from public.${t}`)).rejects.toThrow("permission denied"));
   it.each([
     "meu_vinculo()",
@@ -119,7 +130,8 @@ describe("quem não entrou", () => {
     "meus_alunos()",
     "remover_aluno(gen_random_uuid())",
     "pedidos_de_professor()",
-    "decidir_professor(gen_random_uuid(), true)",
+    "decidir_professor(gen_random_uuid(), true, '{}')",
+    "recomecar_cadastro()",
     "vincular(gen_random_uuid(), 'x')",
     "sou_administrador()",
     "apagar_minha_conta()",
@@ -156,7 +168,7 @@ describe("cada pessoa", () => {
     ]) await expect(como(db, token(ana), sql)).rejects.toThrow("permission denied");
     for (const f of ["meu_convite()", "trocar_convite()", "abrir_convite(true)", "meus_alunos()", "remover_aluno(auth.uid())"])
       await expect(chamar(token(ana), f)).rejects.toThrow("Só um professor aprovado");
-    for (const f of ["pedidos_de_professor()", "decidir_professor(auth.uid(), true)"])
+    for (const f of ["pedidos_de_professor()", "decidir_professor(auth.uid(), true, '{}')"])
       await expect(chamar(comCodigo(ana), f)).rejects.toThrow("Só o administrador");
   });
 });
@@ -169,7 +181,7 @@ describe("professor", () => {
   });
 
   it("o administrador só decide depois do código do app autenticador", async () => {
-    await expect(chamar(token(chefe), "decidir_professor($1, true)", [carlos])).rejects.toThrow("Só o administrador");
+    await expect(chamar(token(chefe), "decidir_professor($1, true, '{}')", [carlos])).rejects.toThrow("Só o administrador");
     await db.query("delete from auth.mfa_factors where user_id = $1", [chefe]);
     await expect(chamar(token(chefe), "pedidos_de_professor()")).rejects.toThrow("duas etapas");
     await ativarDuasEtapas(chefe);
@@ -179,13 +191,24 @@ describe("professor", () => {
     const id = await conta("falso@exemplo.com", { confirmada: false, tipo: "professor" });
     expect(await chamar(comCodigo(chefe), "pedidos_de_professor()")).toMatchObject([
       { nome: "Carlos", email: "carlos@exemplo.com", curso: "Engenharia Química", ies: "UFMS", situacao: "pedido" }]);
-    await expect(chamar(comCodigo(chefe), "decidir_professor($1, true)", [id])).rejects.toThrow("não existe mais");
-    await expect(chamar(comCodigo(chefe), "decidir_professor($1, true)", [ana])).rejects.toThrow("não existe mais");
-    await expect(chamar(comCodigo(chefe), "decidir_professor($1, null)", [carlos])).rejects.toThrow("Escolha");
+    for (const [quem, email, nome] of [[id, "falso@exemplo.com", "falso"], [ana, "ana@exemplo.com", "Trocado"]]) {
+      const visto = { ...(await db.query("select nome, curso, ies from public.perfis where id = $1", [quem])).rows[0], email };
+      expect(visto.nome).toBe(nome);
+      await expect(chamar(comCodigo(chefe), "decidir_professor($1, true, $2)", [quem, visto])).rejects.toThrow("não existe mais");
+    }
+    await expect(decidir(carlos, null)).rejects.toThrow("Escolha");
+  });
+
+  it("só é aprovado com os dados que o administrador viu", async () => {
+    const visto = { nome: "Carlos", email: "carlos@exemplo.com", curso: "Engenharia Química", ies: "UFMS" };
+    for (const mudou of [{ nome: "Outro" }, { email: "x@exemplo.com" }, { curso: null }, { ies: "UFGD" }])
+      await expect(chamar(comCodigo(chefe), "decidir_professor($1, true, $2)", [carlos, { ...visto, ...mudou }])).rejects.toThrow("mudaram");
+    await expect(chamar(comCodigo(chefe), "decidir_professor($1, true, null)", [carlos])).rejects.toThrow("mudaram");
+    expect(await vinculo(carlos)).toMatchObject({ pedido: "pedido" });
   });
 
   it("aprovado, ganha um link difícil de adivinhar", async () => {
-    await chamar(comCodigo(chefe), "decidir_professor($1, true)", [carlos]);
+    await decidir(carlos, true);
     expect(await vinculo(carlos)).toMatchObject({ papel: "professor", pedido: "liberado" });
     const [c] = await chamar(token(carlos), "meu_convite()");
     expect(c.aberto).toBe(true);
@@ -194,6 +217,15 @@ describe("professor", () => {
     const [l] = (await db.query("select decidido_por from public.professores where user_id = $1", [carlos])).rows;
     expect(l.decidido_por).toBe(chefe);
     await expect(chamar(token(carlos), "entrar_na_turma($1)", [codigo])).rejects.toThrow("professor não entra");
+  });
+
+  it("aprovado, não troca o nome nem o curso que o link mostra", async () => {
+    for (const campo of ["nome = 'Outra Pessoa'", "curso = 'Direito'"])
+      await expect(como(db, token(carlos), `update public.perfis set ${campo}`)).rejects.toThrow("fale com o administrador");
+    // o site manda o perfil inteiro, mesmo sem mudança; e o SQL Editor pode mudar
+    await como(db, token(carlos), "update public.perfis set nome = 'Carlos', curso = 'Engenharia Química', ies = 'UFMS'");
+    await db.query("update public.perfis set nome = 'Carlos A.' where id = $1", [carlos]);
+    await db.query("update public.perfis set nome = 'Carlos' where id = $1", [carlos]);
   });
 });
 
@@ -204,10 +236,13 @@ describe("turma", () => {
       expect(await chamar(null, "ver_convite($1)", [errado])).toEqual([]);
   });
 
-  it("quem se cadastra pelo link já entra, mas só aparece com o e-mail confirmado", async () => {
+  it("quem se cadastra pelo link entra quando confirma o e-mail", async () => {
     const id = await conta("davi@exemplo.com", { confirmada: false, nome: "Davi", ies: "Outra", semestre: 7, convite: codigo });
+    expect((await perfil(id)).ies).toBe("Outra");
+    expect((await db.query("select 1 from public.alunos where aluno_id = $1", [id])).rows).toEqual([]);
+    await db.query("update auth.users set email_confirmed_at = now() where id = $1", [id]);
     expect(await perfil(id)).toEqual({ nome: "Davi", ies: "UFMS", curso: "Engenharia Química", semestre: 7 });
-    expect(await chamar(token(carlos), "meus_alunos()")).toEqual([]);
+    // outra mudança na conta não refaz o vínculo
     await db.query("update auth.users set email_confirmed_at = now() where id = $1", [id]);
     const alunos = await chamar(token(carlos), "meus_alunos()");
     expect(alunos).toMatchObject([{ aluno_id: id, nome: "Davi", semestre: 7 }]);
@@ -246,9 +281,18 @@ describe("turma", () => {
     expect(await chamar(token(carlos), "meus_alunos()")).toHaveLength(2);
   });
 
+  it("cadastro sem confirmar não entra depois que o link é trocado ou fechado", async () => {
+    const id = await conta("tarde@exemplo.com", { confirmada: false, convite: codigo });
+    const [{ trocar_convite: novo }] = await chamar(token(carlos), "trocar_convite()");
+    codigo = novo;
+    await db.query("update auth.users set email_confirmed_at = now() where id = $1", [id]);
+    expect(await vinculo(id)).toMatchObject({ papel: "estudante", professor: null });
+    expect(await chamar(token(carlos), "meus_alunos()")).toHaveLength(2);
+  });
+
   it("um professor não vê nem remove aluno de outro", async () => {
     const outra = await conta("outra@exemplo.com", { nome: "Outra", ies: "UFGD", curso: "Alimentos", tipo: "professor" });
-    await chamar(comCodigo(chefe), "decidir_professor($1, true)", [outra]);
+    await decidir(outra, true);
     expect(await chamar(token(outra), "meus_alunos()")).toEqual([]);
     await expect(chamar(token(outra), "remover_aluno($1)", [ana])).rejects.toThrow("não está na sua turma");
     await chamar(token(carlos), "remover_aluno($1)", [ana]);
@@ -257,13 +301,13 @@ describe("turma", () => {
 
   it("tirar o professor desfaz o link e a turma, sem apagar os alunos", async () => {
     await chamar(token(ana), "entrar_na_turma($1)", [codigo]);
-    await chamar(comCodigo(chefe), "decidir_professor($1, false)", [carlos]);
+    await decidir(carlos, false);
     expect(await vinculo(carlos)).toMatchObject({ papel: "estudante", pedido: "recusado" });
     expect(await vinculo(ana)).toMatchObject({ professor: null });
     expect(await chamar(null, "ver_convite($1)", [codigo])).toEqual([]);
     await expect(chamar(token(carlos), "meus_alunos()")).rejects.toThrow("Só um professor aprovado");
     // aprovado de novo, volta com outro link
-    await chamar(comCodigo(chefe), "decidir_professor($1, true)", [carlos]);
+    await decidir(carlos, true);
     const [c] = await chamar(token(carlos), "meu_convite()");
     expect(c.codigo).not.toBe(codigo);
     codigo = c.codigo;
@@ -283,6 +327,62 @@ describe("verificação em duas etapas", () => {
   });
 });
 
+describe("ligar e desligar as duas etapas", () => {
+  const entrou = async (id, metodo, atras) => {
+    const [s] = (await db.query("insert into auth.sessions (user_id) values ($1) returning id", [id])).rows;
+    await db.query("insert into auth.mfa_amr_claims values ($1, $2, now() - $3::interval)", [s.id, metodo, atras]);
+  };
+  const ligar = (id, status = "verified") =>
+    comoLogin(db, "insert into auth.mfa_factors (user_id, status) values ($1, $2) returning id", [id, status]);
+  const desligar = (id) => comoLogin(db, "delete from auth.mfa_factors where user_id = $1", [id]);
+
+  it("só com a senha digitada há menos de 2 minutos", async () => {
+    const id = await conta("fabio@exemplo.com");
+    const outra = await conta("gil@exemplo.com");
+    await entrou(id, "password", "3 minutes");
+    await entrou(id, "otp", "0 minutes");
+    await entrou(outra, "password", "0 minutes");
+    await expect(ligar(id, "unverified")).rejects.toThrow("Confirme a senha");
+    await entrou(id, "password", "10 seconds");
+    await ligar(id);
+    await db.query("update auth.mfa_amr_claims set updated_at = now() - interval '3 minutes'");
+    await expect(desligar(id)).rejects.toThrow("Confirme a senha");
+    await entrou(id, "password", "10 seconds");
+    await desligar(id);
+    expect((await db.query("select 1 from auth.mfa_factors where user_id = $1", [id])).rows).toEqual([]);
+  });
+
+  it("não impede apagar a conta, limpar ativação pela metade nem o SQL Editor", async () => {
+    const id = await conta("hugo@exemplo.com");
+    await db.query("insert into auth.mfa_factors (user_id, status) values ($1, 'unverified')", [id]);
+    await desligar(id);
+    await ativarDuasEtapas(id);
+    await db.query("delete from auth.mfa_factors where user_id = $1", [id]);
+    await ativarDuasEtapas(id);
+    await comoLogin(db, "delete from auth.users where id = $1", [id]);
+    expect((await db.query("select 1 from auth.mfa_factors where user_id = $1", [id])).rows).toEqual([]);
+  });
+});
+
+describe("cadastro começado por outra pessoa", () => {
+  const comEmail = (id) => token(id, { amr: [{ method: "otp", timestamp: 1 }] });
+  it("o dono do e-mail recomeça logo depois do código", async () => {
+    const id = await conta("dona@exemplo.com", { nome: "Invasor", tipo: "professor" });
+    await chamar(comEmail(id), "recomecar_cadastro()");
+    expect((await db.query("select 1 from auth.users where id = $1", [id])).rows).toEqual([]);
+    expect((await db.query("select 1 from public.professores where user_id = $1", [id])).rows).toEqual([]);
+  });
+  it("não vale com a senha, nem para conta antiga, nem sem o código das duas etapas", async () => {
+    const id = await conta("ines@exemplo.com");
+    for (const amr of [undefined, "x", [{ method: "password", timestamp: 1 }]])
+      await expect(chamar(token(id, { amr }), "recomecar_cadastro()")).rejects.toThrow("já foi concluído");
+    await db.query("update auth.users set email_confirmed_at = now() - interval '6 minutes' where id = $1", [id]);
+    await expect(chamar(comEmail(id), "recomecar_cadastro()")).rejects.toThrow("já foi concluído");
+    await ativarDuasEtapas(id);
+    await expect(chamar(comEmail(id), "recomecar_cadastro()")).rejects.toThrow("Confirme o código");
+  });
+});
+
 describe("registro de erros", () => {
   const avisar = async (quem, mensagem) =>
     (await chamar(token(quem), "registrar_erro($1, 'pilha', '/home/mix', 'Teste', 'abc')", [mensagem]))[0].registrar_erro;
@@ -299,6 +399,17 @@ describe("registro de erros", () => {
     for (let i = 0; i < 19; i++) expect(await avisar(ana, `erro ${i} ${"x".repeat(900)}`)).toBeTruthy();
     expect(await avisar(ana, "mais um")).toBeNull();
     expect((await db.query("select 1 from public.erros_do_site where id = $1", [velho])).rows).toEqual([]);
+  });
+  it("com o total cheio, quem ainda não avisou nada avisa, e o resto é contado", async () => {
+    const novo = await conta("joao@exemplo.com");
+    await db.query(`insert into public.erros_do_site (user_id, mensagem) select $1, 'cheio ' || n from generate_series(1, 300) n`, [bia]);
+    await db.query("update public.erros_do_site set primeiro_em = now() - interval '2 hours' where user_id = $1 and mensagem in ('cheio 1')", [bia]);
+    const outro = await conta("lia@exemplo.com");
+    expect(await avisar(novo, "de verdade")).toBeTruthy();
+    expect(await avisar(outro, "também")).toBeTruthy();
+    expect(await avisar(novo, "segundo")).toBeNull();
+    expect(await avisar(novo, "terceiro")).toBeNull();
+    expect((await db.query("select vezes from public.erros_descartados")).rows).toEqual([{ vezes: 2 }]);
   });
 });
 

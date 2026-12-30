@@ -204,9 +204,10 @@ begin
 end;
 $$;
 
--- Cadastro: guarda o pedido de professor ou entra na turma do link. O que vem
--- do navegador só PEDE: ninguém vira professor aqui. Link que não vale mais
--- não impede o cadastro, e a conta nasce própria.
+-- Quando o e-mail é confirmado: guarda o pedido de professor ou entra na turma
+-- do link. O que vem do navegador só PEDE: ninguém vira professor aqui. O link
+-- é conferido nesta hora: se já foi trocado ou fechado, a conta nasce própria,
+-- e ninguém fica esperando fora da vista do professor.
 create or replace function public.novo_vinculo()
 returns trigger
 language plpgsql
@@ -216,9 +217,18 @@ as $$
 declare
   v jsonb := coalesce(new.raw_user_meta_data, '{}'::jsonb);
 begin
+  if new.email_confirmed_at is null then
+    return new;
+  end if;
+  if tg_op = 'UPDATE' then
+    if old.email_confirmed_at is not null then
+      return new;
+    end if;
+  end if;
   if v ->> 'tipo' = 'professor' then
     insert into public.professores (user_id) values (new.id) on conflict do nothing;
-  elsif v ->> 'convite' is not null then
+  elsif v ->> 'convite' is not null
+        and not exists (select 1 from public.alunos a where a.aluno_id = new.id) then
     perform public.vincular(new.id, v ->> 'convite');
   end if;
   return new;
@@ -228,11 +238,44 @@ $$;
 -- Roda depois do simpaa_novo_usuario (ordem alfabética), que cria o perfil
 drop trigger if exists simpaa_novo_vinculo on auth.users;
 create trigger simpaa_novo_vinculo
-  after insert on auth.users
+  after insert or update of email_confirmed_at on auth.users
   for each row execute function public.novo_vinculo();
 
--- A IES não muda para quem está numa turma nem para professor: foi ela que o
--- administrador conferiu.
+-- Quem entrou pela versão antiga sem confirmar o e-mail: entra de novo, com o
+-- link conferido, quando confirmar
+delete from public.alunos a using auth.users u
+ where u.id = a.aluno_id and u.email_confirmed_at is null;
+
+-- Recomeça um cadastro que outra pessoa começou com o e-mail de alguém. Quem
+-- digitou o código do e-mail, mas não sabe a senha da conta, é o dono do e-mail
+-- e não de quem a criou: a conta é apagada, e o site a cria de novo com a senha
+-- certa. Só vale logo depois do código, para uma sessão aberta por ele.
+create or replace function public.recomecar_cadastro()
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  perform public.exigir_dois_fatores();
+  if not exists (
+       select 1
+         from jsonb_array_elements(
+                case when jsonb_typeof(auth.jwt() -> 'amr') = 'array'
+                     then auth.jwt() -> 'amr' else '[]'::jsonb end) as a
+        where a ->> 'method' = 'otp')
+     or not exists (
+       select 1 from auth.users u
+        where u.id = auth.uid() and u.email_confirmed_at > now() - interval '5 minutes') then
+    raise exception 'Este cadastro já foi concluído. Use "Esqueceu a senha?".';
+  end if;
+  delete from auth.users where id = auth.uid();
+end;
+$$;
+
+-- A IES não muda para quem está numa turma nem para professor. O nome e o curso
+-- também não, depois de aprovado: são os que o administrador conferiu, e o link
+-- da turma os mostra. O administrador muda pelo SQL Editor, sem sessão do site.
 create or replace function public.travar_ies()
 returns trigger
 language plpgsql
@@ -240,6 +283,14 @@ security definer
 set search_path = ''
 as $$
 begin
+  if auth.uid() is null then
+    return new;
+  end if;
+  if (new.nome is distinct from old.nome or new.curso is distinct from old.curso)
+     and exists (select 1 from public.professores p
+                  where p.user_id = new.id and p.situacao = 'liberado') then
+    raise exception 'O nome e o curso foram conferidos na aprovação. Para mudar, fale com o administrador.';
+  end if;
   if new.ies is distinct from old.ies and (
        exists (select 1 from public.alunos a where a.aluno_id = new.id)
     or exists (select 1 from public.professores p
@@ -363,7 +414,10 @@ $$;
 
 -- p_liberar falso: recusa um pedido, ou tira um professor já aprovado. A turma
 -- dele se desfaz, e os alunos ficam com conta própria.
-create or replace function public.decidir_professor(p_user uuid, p_liberar boolean)
+-- p_visto: nome, email, curso e ies que estavam na tela. Para aprovar, precisam
+-- ser os de agora: a pessoa pode ter mudado o perfil depois que a lista abriu.
+drop function if exists public.decidir_professor(uuid, boolean);
+create or replace function public.decidir_professor(p_user uuid, p_liberar boolean, p_visto jsonb)
 returns void
 language plpgsql
 security definer
@@ -373,6 +427,17 @@ begin
   perform public.exigir_administrador();
   if p_liberar is null then
     raise exception 'Escolha aprovar ou recusar.';
+  end if;
+  if p_liberar then
+    -- segura o perfil: ele não muda entre a conferência e a aprovação
+    perform 1 from public.perfis p where p.id = p_user for update;
+    if exists (
+      select 1 from public.perfis p join auth.users u on u.id = p.id
+       where p.id = p_user
+         and (p.nome, u.email::text, p.curso, p.ies) is distinct from
+             (p_visto ->> 'nome', p_visto ->> 'email', p_visto ->> 'curso', p_visto ->> 'ies')) then
+      raise exception 'Os dados desta pessoa mudaram. Confira de novo antes de aprovar.';
+    end if;
   end if;
   update public.professores s
      set situacao = case when p_liberar then 'liberado' else 'recusado' end,
@@ -403,18 +468,18 @@ revoke all on function
 from public, anon, authenticated;
 revoke all on function
   public.sou_administrador(), public.exigir_administrador(), public.exigir_professor(),
-  public.meu_vinculo(), public.entrar_na_turma(text), public.sair_da_turma(),
+  public.meu_vinculo(), public.recomecar_cadastro(), public.entrar_na_turma(text), public.sair_da_turma(),
   public.meu_convite(), public.trocar_convite(), public.abrir_convite(boolean),
   public.meus_alunos(), public.remover_aluno(uuid),
-  public.pedidos_de_professor(), public.decidir_professor(uuid, boolean),
+  public.pedidos_de_professor(), public.decidir_professor(uuid, boolean, jsonb),
   public.ver_convite(text)
 from public, anon;
 grant execute on function
   public.sou_administrador(), public.exigir_administrador(), public.exigir_professor(),
-  public.meu_vinculo(), public.entrar_na_turma(text), public.sair_da_turma(),
+  public.meu_vinculo(), public.recomecar_cadastro(), public.entrar_na_turma(text), public.sair_da_turma(),
   public.meu_convite(), public.trocar_convite(), public.abrir_convite(boolean),
   public.meus_alunos(), public.remover_aluno(uuid),
-  public.pedidos_de_professor(), public.decidir_professor(uuid, boolean),
+  public.pedidos_de_professor(), public.decidir_professor(uuid, boolean, jsonb),
   public.ver_convite(text)
 to authenticated;
 grant execute on function public.ver_convite(text) to anon;

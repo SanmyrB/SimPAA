@@ -14,6 +14,7 @@ O site fala direto com o Supabase, sem servidor próprio. Quem protege os dados 
    | `03-acessos.sql` | professores, link da turma, alunos e administrador |
    | `04-excluir-conta.sql` | a pessoa apaga a própria conta (LGPD) |
    | `07-registro-de-erros.sql` | quando uma tela quebra, o navegador avisa o banco. Sem ele o site funciona, mas ninguém fica sabendo |
+   | `08-senha-nas-duas-etapas.sql` | ligar e desligar as duas etapas pede a senha também no banco |
 
 3. Ajuste o painel, na tabela mais abaixo.
 4. No `.env` do projeto, preencha as três linhas. As duas primeiras estão em Project Settings › API Keys, e a chave é a **publicável**. A terceira é o e-mail que aparece em Termos, Privacidade e Quem faz; sem ela, o site mostra só o nome:
@@ -24,9 +25,9 @@ O site fala direto com o Supabase, sem servidor próprio. Quem protege os dados 
    VITE_EMAIL_CONTATO=
    ```
 
-5. `npm run dev`, crie a sua conta no site e confirme o e-mail.
-6. Troque o e-mail no `05-administrador.sql` e rode no SQL Editor. Não envie esse arquivo ao GitHub com o e-mail preenchido.
-7. No site, em Minha Conta, ative a verificação em duas etapas. Sem ela, o banco não deixa aprovar professores.
+5. `npm run dev`, crie a sua conta no site e confirme o e-mail com o código.
+6. No site, em Minha Conta, ative a verificação em duas etapas. Sem ela, o próximo passo não funciona.
+7. Troque o e-mail no `05-administrador.sql` e rode no SQL Editor. Confira na resposta se a data das duas etapas é a da sua ativação. Não envie esse arquivo ao GitHub com o e-mail preenchido.
 8. Rode `06-conferencia.sql`. Rode de novo sempre que criar uma tabela ou função.
 
 **Nunca** ponha a chave secreta (`sb_secret_...` ou `service_role`) numa variável que começa com `VITE_`: essas variáveis vão para o navegador, e a secreta passa por cima de todas as regras do banco.
@@ -43,7 +44,39 @@ O site fala direto com o Supabase, sem servidor próprio. Quem protege os dados 
 | Authentication › Sessions | token de acesso com validade de **15 minutos** |
 | Authentication › Emails › SMTP | envio próprio de e-mails. Sem ele, o Supabase só manda para quem é do time do projeto |
 
+| Authentication › Emails, avisos de segurança | se houver, ligue os de verificação em duas etapas ativada e removida |
+
 Os nomes podem mudar um pouco conforme a versão do painel.
+
+### Código no lugar do link
+
+Com um link, basta um clique distraído para confirmar a conta que outra pessoa abriu com o seu e-mail. Em Authentication › Emails, troque o texto de dois modelos. **Nenhum dos dois pode ter `{{ .ConfirmationURL }}`.**
+
+**Confirm signup**, assunto `Seu código do SimPAA`:
+
+```html
+<h2>Confirme o seu e-mail</h2>
+<p>Digite este código no SimPAA para concluir o cadastro:</p>
+<p style="font-size: 24px"><strong>{{ .Token }}</strong></p>
+<p>Não foi você? Ignore este e-mail e não passe o código a ninguém.</p>
+```
+
+**Change email address**, assunto `Troca de e-mail no SimPAA`. O site não tem essa troca, e um pedido assim não veio dele:
+
+```html
+<h2>Pedido de troca de e-mail</h2>
+<p>Alguém pediu para usar este e-mail em uma conta do SimPAA. O código é {{ .Token }}.</p>
+<p>Não foi você? Ignore este e-mail e não passe o código a ninguém.</p>
+```
+
+O modelo de senha esquecida (**Reset password**) continua com o link.
+
+### Atualizar um projeto que já funciona
+
+1. Rode de novo o `03` e o `07`, depois o `08`, e por fim o `06`. Todas as linhas devem sair "OK".
+2. Troque os dois modelos de e-mail acima.
+3. Publique o site em seguida. Entre um passo e outro, cadastro e aprovação de professor ficam parados.
+4. Crie uma conta de teste, digite o código e apague a conta.
 
 ### Envio de e-mails pelo Gmail do sistema
 
@@ -66,7 +99,7 @@ A senha de app fica só no painel do Supabase: nunca no `.env` nem no repositór
 1. Na Vercel, importe o repositório e escolha a branch `production`. O `vercel.json` já diz que é um site Vite; a pasta `server` não é publicada.
 2. Em Environment Variables, ponha só as três variáveis `VITE_` do passo 4. As `MYSQL_` ficam fora: o site não as usa.
 3. Com o endereço do site em mãos, volte ao painel do Supabase, em Authentication › URL Configuration: ponha o endereço em Site URL e, com `/**` no fim, em Redirect URLs. Sem isso, os links dos e-mails abrem no endereço errado.
-4. Teste no site publicado: cadastro, link do e-mail, login com as duas etapas e troca de senha.
+4. Teste no site publicado: cadastro, código do e-mail, login com as duas etapas e troca de senha.
 
 A política de segurança (CSP) do `vercel.json` só deixa o site falar com ele mesmo e com endereços `supabase.co`.
 
@@ -97,7 +130,7 @@ No GitHub, em Settings › Secrets and variables › Actions › **New repositor
 ### Restaurar
 
 1. Baixe o arquivo na aba Actions, na execução do dia, e descompacte. No Git Bash, abra com `gpg -o dados.sql -d simpaa-AAAA-MM-DD.sql.gpg`, que pede a `BACKUP_SENHA`.
-2. Num projeto novo do Supabase, rode os scripts `01`, `02`, `03`, `04` e `07`.
+2. Num projeto novo do Supabase, rode os scripts `01`, `02`, `03`, `04`, `07` e `08`.
 3. Com o `psql` instalado: `psql --single-transaction --variable ON_ERROR_STOP=1 --file dados.sql --dbname "ENDEREÇO_DO_PROJETO_NOVO"`.
 4. Rode o `06`, refaça os ajustes do painel e troque o endereço e a chave na Vercel e nos segredos.
 5. Apague de novo as contas excluídas depois da cópia, e apague o `dados.sql` do computador.
@@ -112,6 +145,8 @@ Para ver o que quebrou, no SQL Editor:
 select id, vezes, ultimo_em, pagina, mensagem, versao
   from public.erros_do_site order by ultimo_em desc limit 50;
 ```
+
+Se muitos erros chegarem na mesma hora, parte fica de fora. Quantos: `select * from public.erros_descartados order by hora desc;`
 
 O `id` é o número que a pessoa vê no aviso e que vai no e-mail de "Problema ou sugestão". A `versao` é o commit publicado.
 
@@ -130,6 +165,13 @@ O `id` é o número que a pessoa vê no aviso e que vai no e-mail de "Problema o
 - **Conta própria é aberta:** qualquer pessoa com e-mail confirmado entra como estudante. Ela não vê dados de ninguém.
 - **Tirar um aluno da turma** não apaga a conta dele. Com o link aberto, ele pode voltar: troque o link também.
 - **A instituição fica travada** para professor e para quem está numa turma.
+- **O nome e o curso ficam travados** depois que o professor é aprovado, porque o link da turma os mostra. Para corrigir um deles, no SQL Editor:
+
+  ```sql
+  update public.perfis set nome = 'NOME CERTO'
+   where id = (select id from auth.users where email = 'EMAIL');
+  ```
+- **Antes de aprovar um professor,** confirme com ele por outro meio que o pedido é dele.
 
 As simulações rodam no navegador e não guardam nada no banco. As fórmulas são públicas neste repositório.
 
@@ -137,7 +179,12 @@ As simulações rodam no navegador e não guardam nada no banco. As fórmulas s�
 
 Em `signUp`, `options.data` leva `nome`, `ies`, `curso`, `semestre` e um destes: `tipo: "professor"` ou `convite: "<código do link>"`. Sem nenhum dos dois, nasce uma conta própria de estudante.
 
-**Celular perdido:** confirme que é a pessoa, e remova o app autenticador dela em Authentication › Users.
+**Celular perdido:** confirme que é a pessoa e remova o app autenticador dela no SQL Editor. O botão do painel pode ser recusado pelo script `08`:
+
+```sql
+delete from auth.mfa_factors
+ where user_id = (select id from auth.users where email = 'EMAIL');
+```
 
 ## Testes
 

@@ -10,30 +10,35 @@ const TIPOS = [
 
 const SignUp = () => {
   const [tipo, setTipo] = useState("estudante");
+  const [enviado, setEnviado] = useState(false); // falta só o código do e-mail
 
   return (
-    <TelaDeEntrada titulo="Crie sua conta">
-      <fieldset className="mt-4">
-        <legend className="mb-2 font-semibold">Você é</legend>
-        <div className="tipo">
-          {TIPOS.map(([id, nome]) => (
-            <label key={id}>
-              <input
-                type="radio"
-                name="tipo"
-                value={id}
-                checked={tipo === id}
-                onChange={() => setTipo(id)}
-              />
-              {nome}
-            </label>
-          ))}
-        </div>
-      </fieldset>
-      <p className="mt-2 text-sm text-gray-600">
-        {TIPOS.find(([id]) => id === tipo)[2]}
-      </p>
-      <CadastroDeConta key={tipo} tipo={tipo} />
+    <TelaDeEntrada titulo={enviado ? "Confirme o seu e-mail" : "Crie sua conta"}>
+      {!enviado && (
+        <>
+          <fieldset className="mt-4">
+            <legend className="mb-2 font-semibold">Você é</legend>
+            <div className="tipo">
+              {TIPOS.map(([id, nome]) => (
+                <label key={id}>
+                  <input
+                    type="radio"
+                    name="tipo"
+                    value={id}
+                    checked={tipo === id}
+                    onChange={() => setTipo(id)}
+                  />
+                  {nome}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <p className="mt-2 text-sm text-gray-600">
+            {TIPOS.find(([id]) => id === tipo)[2]}
+          </p>
+        </>
+      )}
+      <CadastroDeConta key={tipo} tipo={tipo} aoEnviar={() => setEnviado(true)} />
       <p className="mt-4 text-center">
         Já tem uma conta?{" "}
         <Link to="/">

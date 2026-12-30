@@ -50,6 +50,12 @@ select 'conta nova ganha perfil e vínculo (gatilhos ligados)',
                          and tgname in ('simpaa_novo_usuario', 'simpaa_novo_vinculo'))
             then 'OK' else 'ERRO' end
 union all
+select 'duas etapas: ligar e desligar pedem a senha (script 08)',
+       case when exists (select 1 from pg_trigger
+                          where tgrelid = 'auth.mfa_factors'::regclass and tgenabled <> 'D'
+                            and tgname = 'simpaa_conferir_fator')
+            then 'OK' else 'ERRO' end
+union all
 select 'há administrador com as duas etapas ativas',
        case when exists (select 1 from public.administradores a
                            join auth.mfa_factors f on f.user_id = a.user_id

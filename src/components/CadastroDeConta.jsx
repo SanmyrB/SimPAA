@@ -6,9 +6,10 @@ import Input from "./Input";
 import CampoSenha from "./CampoSenha";
 import CaixaDeAceite from "./CaixaDeAceite";
 import Aviso from "./Aviso";
+import ConfirmarEmail from "./ConfirmarEmail";
 import { criarConta } from "../services/conta";
 import { useAuth } from "../context/useAuth";
-import { mensagemDoErro } from "../utils/erros";
+import { LIMITE_DE_EMAIL, mensagemDoErro } from "../utils/erros";
 import { REGRA_DA_SENHA, senhaForte } from "../utils/senha";
 
 const texto = (nome) =>
@@ -34,10 +35,12 @@ const REGRAS = {
 };
 
 // tipo: "professor" ou "estudante". convite: { codigo, curso } de quem abriu o
-// link de um professor; a instituição vem dele.
-export default function CadastroDeConta({ tipo, convite }) {
+// link de um professor; a instituição vem dele. aoEnviar: chamado quando os
+// dados foram aceitos e falta só o código do e-mail.
+export default function CadastroDeConta({ tipo, convite, aoEnviar }) {
   const { configurado } = useAuth();
   const [aviso, setAviso] = useState(null);
+  const [conta, setConta] = useState(null); // enviada, à espera do código
   const professor = tipo === "professor";
 
   const campos = [
@@ -70,35 +73,34 @@ export default function CadastroDeConta({ tipo, convite }) {
     }),
     onSubmit: async ({ email, senha, nome, ies, curso, semestre }) => {
       setAviso(null);
+      const nova = {
+        email,
+        senha,
+        dados: {
+          nome,
+          ies,
+          curso,
+          semestre,
+          ...(professor && { tipo }),
+          ...(convite && { convite: convite.codigo }),
+        },
+      };
       try {
-        await criarConta({
-          email,
-          senha,
-          dados: {
-            nome,
-            ies,
-            curso,
-            semestre,
-            ...(professor && { tipo }),
-            ...(convite && { convite: convite.codigo }),
-          },
-        });
+        await criarConta(nova);
       } catch (erro) {
-        // "Já existe" recebe a mesma resposta de uma conta nova
-        if (!["user_already_exists", "email_exists"].includes(erro.code)) {
+        // "Já existe" recebe a mesma resposta de uma conta nova, e também o
+        // pedido repetido, que só esbarra no limite se já houver cadastro
+        if (!["user_already_exists", "email_exists", LIMITE_DE_EMAIL].includes(erro.code)) {
           setAviso({ erro: mensagemDoErro(erro) });
           return;
         }
       }
-      setAviso({
-        certo:
-          "Enviamos um link de confirmação para o seu e-mail. Abra-o neste navegador. Confira também o spam." +
-          (professor
-            ? " Depois disso, o administrador confere o seu pedido. Quando ele aprovar, o link da sua turma aparece em Minha Turma."
-            : ""),
-      });
+      setConta(nova);
+      aoEnviar?.();
     },
   });
+
+  if (conta) return <ConfirmarEmail conta={conta} professor={professor} />;
 
   return (
     <form onSubmit={formik.handleSubmit} noValidate className="cadastro mt-4">
@@ -120,7 +122,7 @@ export default function CadastroDeConta({ tipo, convite }) {
         )}
       </div>
       <Aviso aviso={aviso} />
-      <Button type="submit" disabled={formik.isSubmitting || !configurado || !!aviso?.certo}>
+      <Button type="submit" disabled={formik.isSubmitting || !configurado}>
         {formik.isSubmitting
           ? "Cadastrando..."
           : professor

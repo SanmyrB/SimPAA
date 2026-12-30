@@ -23,8 +23,12 @@ const Pedidos = () => {
   const decidir = (pedido, liberar) =>
     enviar(async () => {
       setTirando(null);
-      await decidirProfessor(pedido.user_id, liberar);
-      setPedidos(await buscarPedidos());
+      try {
+        await decidirProfessor(pedido, liberar);
+      } finally {
+        // também quando o banco recusa: a pessoa pode ter mudado o perfil
+        setPedidos(await buscarPedidos());
+      }
       if (pedido.user_id === usuario.id) await reler();
     });
 
@@ -52,8 +56,8 @@ const Pedidos = () => {
         <div>
           <h1>Pedidos de professores</h1>
           <p>
-            Antes de aprovar, confira se a pessoa dá aula nessa instituição. Um
-            e-mail da própria faculdade ajuda.
+            Antes de aprovar, confira se a pessoa dá aula nessa instituição e
+            confirme com ela, por outro meio, que o pedido é dela.
           </p>
         </div>
       </header>

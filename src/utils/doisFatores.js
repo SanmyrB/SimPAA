@@ -18,8 +18,11 @@ export function nivelDaSessao(sessao) {
 export const precisaDoCodigo = (sessao) =>
   !!sessao && temDoisFatores(sessao.user) && nivelDaSessao(sessao) !== "aal2";
 
-// "123 456" vira "123456"; null se não tiver 6 números
-export function limparCodigo(texto) {
+// "123 456" vira "123456"; null se não for só número ou faltar algum
+const soNumeros = (texto, tamanho) => {
   const digitos = String(texto ?? "").replace(/\s/g, "");
-  return /^\d{6}$/.test(digitos) ? digitos : null;
-}
+  return tamanho.test(digitos) ? digitos : null;
+};
+export const limparCodigo = (texto) => soNumeros(texto, /^\d{6}$/);
+// O código do e-mail tem de 6 a 10 números, conforme o painel do Supabase
+export const limparCodigoDoEmail = (texto) => soNumeros(texto, /^\d{6,10}$/);

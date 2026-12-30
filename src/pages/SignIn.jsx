@@ -6,6 +6,7 @@ import Button from "../components/Button";
 import Input from "../components/Input";
 import CampoSenha from "../components/CampoSenha";
 import Aviso from "../components/Aviso";
+import ConfirmarEmail from "../components/ConfirmarEmail";
 import TelaDeEntrada from "../components/TelaDeEntrada";
 import { useAuth } from "../context/useAuth";
 import { entrar } from "../services/conta";
@@ -21,6 +22,7 @@ const validationSchema = Yup.object({
 const SignIn = () => {
   const { configurado, usuario } = useAuth();
   const [erro, setErro] = useState("");
+  const [semConfirmar, setSemConfirmar] = useState(null); // conta sem o código do e-mail
 
   const formik = useFormik({
     initialValues: { email: "", senha: "" },
@@ -30,12 +32,20 @@ const SignIn = () => {
       try {
         await entrar(email, senha);
       } catch (e) {
+        // O servidor só responde isto depois de conferir a senha
+        if (e.code === "email_not_confirmed") return setSemConfirmar({ email, senha });
         setErro(mensagemDoErro(e));
       }
     },
   });
 
   if (usuario) return <Navigate to="/home" replace />;
+  if (semConfirmar)
+    return (
+      <TelaDeEntrada titulo="Confirme o seu e-mail">
+        <ConfirmarEmail conta={semConfirmar} />
+      </TelaDeEntrada>
+    );
 
   return (
     <TelaDeEntrada titulo="Entre com sua conta">

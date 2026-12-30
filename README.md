@@ -70,6 +70,7 @@ Precisa do Node 20.19 ou mais novo e de um projeto no Supabase.
 - `tcc.test.js`: os resultados do cenário base do TCC. Onde uma correção mudou o valor, o teste traz também o publicado.
 - `simulacao.test.js`: cada etapa do cenário base, os 21 pontos da oscilação de mix e uma safra de 210 dias com sorteio fixo, comparados com `referencia.json`. Confere também se as telas concordam entre si.
 
+- `conta.test.js`: o código do cadastro, inclusive quando outra pessoa se adiantou, e a saída sem internet.
 - `login.test.js`: regra da senha, código de 6 números e mensagens de erro.
 - `supabase/testes/seguranca.test.js`: roda os scripts `.sql` num Postgres em memória e tenta burlar cada regra.
 
@@ -100,6 +101,27 @@ A marca 📖 mostra, em cada mudança abaixo, o que veio destes dois livros:
 | Erros de cálculo: retenção do decantador | vol. 1, p. 496 | |
 | Erros de cálculo: vapor dos evaporadores | vol. 2, p. 555 | p. 318 |
 | Erros de cálculo: massa e volume do caldo | vol. 1, p. 513 | |
+
+### 30/12/2026: Correções da auditoria de segurança
+
+**Resultado:** as falhas que uma auditoria do código encontrou foram corrigidas. A mais importante deixava alguém criar uma conta com o e-mail de outra pessoa. Nenhum cálculo muda.
+
+| Onde | Antes | Agora |
+|---|---|---|
+| Cadastro (`ConfirmarEmail.jsx`, `conta.js`) | o e-mail trazia um link. Quem clicasse confirmava a conta, mesmo criada por outra pessoa, com a senha dela | o e-mail traz um código, digitado no site junto com a senha. Se outra pessoa se adiantou, a conta dela é apagada e o cadastro recomeça |
+| Duas etapas (`08-senha-nas-duas-etapas.sql`) | só a tela pedia a senha para ligar ou desligar | o banco também confere: senha digitada há menos de 2 minutos |
+| Administrador (`05-administrador.sql`) | recebia o papel antes de ativar as duas etapas | o script só aceita conta com as duas etapas ativas e mostra quando foram ativadas |
+| Aprovar professor (`03-acessos.sql`, `Pedidos.jsx`) | valia mesmo se a pessoa mudasse o perfil depois que a lista abriu | o banco confere se nome, e-mail, curso e instituição são os que estavam na tela |
+| Professor aprovado (`03-acessos.sql`, `MinhaConta.jsx`) | podia trocar o nome e o curso que o link da turma mostra | ficam travados, como a instituição. O administrador muda pelo SQL Editor |
+| Link da turma (`03-acessos.sql`) | quem se cadastrava sem confirmar o e-mail ficava na turma, sem o professor ver, mesmo com o link trocado | a entrada acontece ao confirmar o e-mail, se o link ainda valer |
+| Sair (`conta.js`) | sem internet, a conta continuava aberta e a tela não avisava | a sessão deste navegador sempre fecha |
+| Esqueceu a senha (`conta.js`) | pedir duas vezes seguidas mostrava se o e-mail tinha conta | a mesma resposta com ou sem conta |
+| Registro de erros (`07-registro-de-erros.sql`) | umas 15 contas enchiam o limite de 300 por hora e calavam as outras | quem ainda não avisou nada na última hora sempre avisa um erro, e o que ficou de fora é contado |
+| `server` antigo (`server/index.js`) | listava os e-mails sem login e atendia a rede toda | só atende o próprio computador, sem as listas, com limite de tentativas e sem detalhes do banco nos erros |
+
+- **Ao publicar:** rodar `03`, `07`, `08` e `06`, e trocar o modelo de dois e-mails no painel. O passo a passo está no [guia do banco](supabase/LEIA-ME.md#código-no-lugar-do-link).
+- **O que continua:** quem fala direto com o login do Supabase, sem passar pelo site, ainda consegue notar se um e-mail tem conta. Isso é do serviço, não deste código.
+- **Testes:** os casos acima entraram em `seguranca.test.js` e `conta.test.js`. O cadastro também foi percorrido num navegador, com um Supabase imitado.
 
 ### 29/12/2026: Banco sempre ativo e com cópia de segurança
 

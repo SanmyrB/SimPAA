@@ -137,7 +137,7 @@ const MinhaTurma = () => {
             <h2>Meus alunos ({turma.alunos.length})</h2>
             {turma.alunos.length === 0 ? (
               <p className="apoio">
-                Ninguém entrou ainda. O aluno aparece aqui depois de confirmar o e-mail.
+                Ninguém entrou ainda. O aluno entra quando confirma o e-mail.
               </p>
             ) : (
               <table>

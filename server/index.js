@@ -49,59 +49,42 @@ api.get("/", (req, res) => {
   });
 });
 
-api.get("/coletores", async (req, res) => {
-  try {
-    const horaAtual = new Date().toTimeString().split(" ")[0];
+// Até 10 tentativas por endereço a cada 10 minutos, para ninguém adivinhar senhas
+const JANELA = 10 * 60 * 1000;
+const tentativas = new Map();
+function limitar(req, res, next) {
+  const agora = Date.now();
+  for (const [ip, t] of tentativas) if (agora - t.inicio > JANELA) tentativas.delete(ip);
+  const t = tentativas.get(req.ip) ?? { inicio: agora, vezes: 0 };
+  tentativas.set(req.ip, t);
+  t.vezes += 1;
+  if (t.vezes <= 10) return next();
+  res.status(429).json({
+    success: false,
+    message: "Muitas tentativas seguidas. Espere alguns minutos e tente de novo.",
+  });
+}
 
-    const [results] = await pool.execute(
-      "SELECT * FROM dbinputpross WHERE hora <= ?",
-      [horaAtual],
-    );
+// A mesma resposta com ou sem conta: não conta a ninguém quem é cadastrado
+const CADASTRO_RECEBIDO = {
+  success: true,
+  message: "Cadastro recebido. Se este e-mail ainda não tinha conta, ela foi criada.",
+};
 
-    res.json({
-      success: true,
-      data: results,
-      count: results.length,
-    });
-  } catch (err) {
-    console.error("Erro ao buscar coletores:", err);
-    res.status(500).json({
-      success: false,
-      message: "Erro ao buscar coletores",
-      error: err.message,
-    });
-  }
-});
+const textos = (...valores) =>
+  valores.every((v) => typeof v === "string" && v !== "" && v.length <= 200);
 
-api.get("/usuarios", async (req, res) => {
-  try {
-    const [results] = await pool.execute(
-      "SELECT idUser, address, section FROM dblogin",
-    );
+// Conferido quando o e-mail não existe, para a resposta demorar o mesmo tempo
+const SENHA_DE_NINGUEM = bcrypt.hashSync("ninguém usa esta senha", 10);
 
-    res.json({
-      success: true,
-      data: results,
-      count: results.length,
-    });
-  } catch (err) {
-    console.error("Erro ao buscar usuários:", err);
-    res.status(500).json({
-      success: false,
-      message: "Erro ao buscar usuários",
-      error: err.message,
-    });
-  }
-});
-
-api.post("/cadastrar", async (req, res) => {
-  const { email, senha, area } = req.body;
+api.post("/cadastrar", limitar, async (req, res) => {
+  const { email, senha, area } = req.body ?? {};
 
   req.setTimeout(30000, () => {
     console.log("Timeout na requisição de cadastro");
   });
 
-  if (!email || !senha || !area) {
+  if (!textos(email, senha, area)) {
     return res.status(400).json({
       success: false,
       message: "Todos os campos são obrigatórios",
@@ -124,62 +107,37 @@ api.post("/cadastrar", async (req, res) => {
 
   let connection;
   try {
+    const senhaCriptografada = await bcrypt.hash(senha, 10);
     connection = await pool.getConnection();
-
-    console.log("Criptografando senha...");
-    const saltRounds = 10;
-    const senhaCriptografada = await bcrypt.hash(senha, saltRounds);
-
-    console.log("Senha criptografada com sucesso");
 
     const [existingUsers] = await connection.execute(
       "SELECT idUser FROM dblogin WHERE address = ?",
       [email],
     );
 
-    if (existingUsers.length > 0) {
-      return res.status(409).json({
-        success: false,
-        message: "Este e-mail já está cadastrado",
-      });
-    }
+    if (existingUsers.length > 0) return res.json(CADASTRO_RECEBIDO);
 
-    const [result] = await connection.execute(
+    await connection.execute(
       "INSERT INTO dblogin (address, password, section) VALUES (?, ?, ?)",
       [email, senhaCriptografada, area],
     );
 
-    res.status(201).json({
-      success: true,
-      message: "Usuário cadastrado com sucesso!",
-      data: {
-        id: result.insertId,
-        email: email,
-        area: area,
-      },
-    });
+    res.json(CADASTRO_RECEBIDO);
   } catch (error) {
     console.error("ERRO no cadastro:", error);
 
-    if (error.code === "ER_DUP_ENTRY") {
-      return res.status(409).json({
-        success: false,
-        message: "Este e-mail já está cadastrado",
-      });
-    }
+    if (error.code === "ER_DUP_ENTRY") return res.json(CADASTRO_RECEBIDO);
 
     if (error.code === "ER_NO_SUCH_TABLE") {
       return res.status(500).json({
         success: false,
         message: "Tabela 'dblogin' não encontrada",
-        error: error.message,
       });
     }
 
     return res.status(500).json({
       success: false,
       message: "Erro no banco de dados",
-      error: error.message,
     });
   } finally {
     if (connection) {
@@ -188,14 +146,14 @@ api.post("/cadastrar", async (req, res) => {
   }
 });
 
-api.post("/login", async (req, res) => {
-  const { email, senha } = req.body;
+api.post("/login", limitar, async (req, res) => {
+  const { email, senha } = req.body ?? {};
 
   // Timeout
   req.setTimeout(30000, () => {});
 
   // Validação
-  if (!email || !senha) {
+  if (!textos(email, senha)) {
     return res.status(400).json({
       success: false,
       message: "E-mail e senha são obrigatórios",
@@ -215,18 +173,10 @@ api.post("/login", async (req, res) => {
       [email],
     );
 
-    if (results.length === 0) {
-      return res.status(401).json({
-        success: false,
-        message: "E-mail ou senha incorretos",
-      });
-    }
-
     const usuario = results[0];
+    const senhaValida = await bcrypt.compare(senha, usuario?.password ?? SENHA_DE_NINGUEM);
 
-    const senhaValida = await bcrypt.compare(senha, usuario.password);
-
-    if (!senhaValida) {
+    if (!usuario || !senhaValida) {
       return res.status(401).json({
         success: false,
         message: "E-mail ou senha incorretos",
@@ -247,7 +197,6 @@ api.post("/login", async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "Erro interno do servidor",
-      error: error.message,
     });
   }
 });
@@ -294,7 +243,8 @@ app.use((err, req, res, next) => {
   });
 });
 
-app.listen(PORT, () => {
+// Só este computador alcança o servidor: ele é do tempo do TCC, e nenhuma tela o usa
+app.listen(PORT, "127.0.0.1", () => {
   console.log(`Servidor rodando: http://localhost:${PORT}`);
   console.log(`Banco: ${DB}`);
   console.log(`Bcrypt: Ativado`);

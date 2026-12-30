@@ -69,9 +69,9 @@ Uma linha por conta, criada por gatilho.
 | Coluna | Tipo | Regra |
 |---|---|---|
 | `id` | uuid | chave; é o `id` do login |
-| `nome` | text | obrigatório, de 1 a 80 letras |
+| `nome` | text | obrigatório, de 1 a 80 letras. Travado para professor aprovado |
 | `ies` | text | opcional, de 1 a 80 letras. Travada para professor e para quem está numa turma |
-| `curso` | text | opcional, de 1 a 80 letras |
+| `curso` | text | opcional, de 1 a 80 letras. Travado para professor aprovado |
 | `semestre` | smallint | opcional, de 1 a 12 |
 | `criado_em` | timestamptz | automático |
 
@@ -113,6 +113,10 @@ Só `user_id`. O site nunca grava aqui: a linha entra pelo script `05`, no SQL E
 
 O que quebrou no navegador, sem e-mail nem o que a pessoa digitou. Só `registrar_erro` grava. Colunas: `id`, `user_id`, `mensagem`, `pilha`, `pagina`, `navegador`, `versao`, `vezes`, `primeiro_em` e `ultimo_em`. Cada linha sai 90 dias depois da última vez, ou junto com a conta.
 
+### `erros_descartados`
+
+Quantos avisos o limite de 300 por hora deixou de fora: `hora` (chave) e `vezes`. Cada linha sai em 90 dias.
+
 ### Aceite dos termos
 
 Fica em `auth.users.raw_user_meta_data`, como `termos_versao` e `termos_aceitos_em`. Um aceite novo substitui o anterior, e a própria pessoa consegue alterar esses dados pela API. Serve para a tela pedir o aceite, mas é um registro fraco como prova.
@@ -130,7 +134,7 @@ stateDiagram-v2
 
 - **Aprovar** cria o link e tira a pessoa da turma em que ela estivesse como aluna.
 - **Recusar ou tirar** apaga o link e desfaz a turma. As contas dos alunos continuam.
-- O pedido só aparece para o administrador depois que a pessoa confirma o e-mail.
+- O pedido só nasce quando a pessoa confirma o e-mail.
 - Não há função para pedir depois do cadastro. Uma conta de estudante não vira professor pelo site.
 
 ## 4. Quem acessa o quê
@@ -140,7 +144,7 @@ O site usa dois papéis do Supabase: `anon` (não entrou) e `authenticated` (ent
 | Tabela | Não entrou | Entrou |
 |---|---|---|
 | `perfis` | nada | lê a própria linha; muda `nome`, `ies`, `curso` e `semestre` |
-| `administradores`, `professores`, `convites`, `alunos`, `erros_do_site` | nada | nada direto; só pelas funções |
+| `administradores`, `professores`, `convites`, `alunos`, `erros_do_site`, `erros_descartados` | nada | nada direto; só pelas funções |
 
 ### Três travas em toda tabela
 
@@ -165,11 +169,12 @@ Todas rodam com `security definer` e `search_path` fixo, e conferem quem chama. 
 | `meus_alunos()` | professor aprovado | nome, semestre e data dos alunos com e-mail confirmado |
 | `remover_aluno(aluno)` | professor aprovado | tira um aluno da própria turma |
 | `pedidos_de_professor()` | administrador com o código digitado | lista pedidos e professores, com e-mail |
-| `decidir_professor(pessoa, liberar)` | administrador com o código digitado | aprova, recusa ou tira |
-| `registrar_erro(...)` | quem entrou | registra um erro do site; até 20 diferentes por hora |
+| `decidir_professor(pessoa, liberar, visto)` | administrador com o código digitado | aprova, recusa ou tira. Para aprovar, `visto` traz os dados da tela, que precisam ser os atuais |
+| `recomecar_cadastro()` | quem acabou de digitar o código do e-mail, sem a senha da conta | apaga o cadastro que outra pessoa começou com esse e-mail |
+| `registrar_erro(...)` | quem entrou | registra um erro do site; até 20 diferentes por hora por pessoa e 300 no total |
 | `apagar_minha_conta()` | quem digitou a senha há menos de 2 minutos | apaga a conta |
 
-**Internas, fechadas para o site:** `fechar_tabela`, `texto_curto`, `vincular`, `novo_usuario`, `novo_vinculo` e `travar_ies`.
+**Internas, fechadas para o site:** `fechar_tabela`, `texto_curto`, `vincular`, `novo_usuario`, `novo_vinculo`, `travar_ies` e `conferir_fator`.
 
 **Conferências, que as outras funções chamam:** `dois_fatores_ok`, `exigir_dois_fatores`, `exigir_professor` e `exigir_administrador`.
 
@@ -178,10 +183,11 @@ Todas rodam com `security definer` e `search_path` fixo, e conferem quem chama. 
 | Gatilho | Quando | O que faz |
 |---|---|---|
 | `simpaa_novo_usuario` | conta criada | cria o perfil com os dados do cadastro, cortados em 80 letras |
-| `simpaa_novo_vinculo` | logo depois, por ordem alfabética | registra o pedido de professor ou entra na turma do link |
-| `simpaa_travar_ies` | perfil alterado | recusa trocar a instituição de professor e de aluno de turma |
+| `simpaa_novo_vinculo` | e-mail confirmado | registra o pedido de professor ou entra na turma do link |
+| `simpaa_travar_ies` | perfil alterado | recusa trocar a instituição de professor e de aluno de turma, e o nome e o curso de professor aprovado |
+| `simpaa_conferir_fator` | duas etapas ligadas ou desligadas | recusa sem a senha digitada há menos de 2 minutos |
 
-Um link vencido não impede o cadastro: a conta nasce sem turma.
+Um link trocado ou fechado antes da confirmação não impede o cadastro: a conta nasce sem turma.
 
 ```mermaid
 sequenceDiagram
@@ -195,10 +201,12 @@ sequenceDiagram
   E->>S: preenche e aceita os termos
   S->>L: signUp com os dados e o código
   L->>B: conta criada
-  B->>B: gatilhos criam o perfil e o vínculo
-  L-->>E: e-mail de confirmação
-  E->>L: abre o link
-  Note over B: só agora o professor vê o aluno
+  B->>B: gatilho cria o perfil
+  L-->>E: e-mail com o código
+  E->>S: digita o código
+  S->>L: confere o código e entra com a senha
+  L->>B: e-mail confirmado
+  B->>B: gatilho confere o link e põe na turma
 ```
 
 ## 7. Apagar uma conta
@@ -222,7 +230,8 @@ A cópia de segurança semanal guarda os dados por mais 30 dias, e os registros 
 | `03-acessos.sql` | professores, links, turmas e administrador | sim |
 | `04-excluir-conta.sql` | apagar a própria conta | sim |
 | `05-administrador.sql` | cadastra o administrador | sim, com o e-mail preenchido só na hora |
-| `07-registro-de-erros.sql` | registro de erros; rode antes do `06` | sim |
+| `07-registro-de-erros.sql` | registro de erros | sim |
+| `08-senha-nas-duas-etapas.sql` | senha para ligar e desligar as duas etapas; rode antes do `06` | sim |
 | `06-conferencia.sql` | confere tudo, sem mudar nada | sim, sempre que algo mudar |
 
 **Para criar uma tabela nova:** chame `fechar_tabela`, dê só as permissões necessárias, crie a regra de RLS, ponha um teste em `supabase/testes`, rode `npm test` e depois o script `06` no projeto real.

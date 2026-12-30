@@ -128,10 +128,10 @@ flowchart LR
 | Camada | Proteção |
 |---|---|
 | Senha | 12 caracteres ou mais, com minúscula, maiúscula, número e símbolo |
-| Conta | só abre depois da confirmação do e-mail |
+| Conta | só abre com o código do e-mail e a senha, digitados juntos no site |
 | Duas etapas | app autenticador (TOTP). Quem ativou não lê nem grava nada antes do código |
-| Ações sensíveis | trocar a senha, desativar as duas etapas e apagar a conta pedem a senha de novo |
-| Links de e-mail | fluxo PKCE: só abrem sessão no navegador que fez o pedido |
+| Ações sensíveis | trocar a senha, ligar ou desligar as duas etapas e apagar a conta pedem a senha de novo. O servidor também confere |
+| Link de senha esquecida | fluxo PKCE: só abre sessão no navegador que fez o pedido |
 | Link da turma | o código vem depois do `#`, que o navegador não envia ao servidor do site |
 | Chaves | o site só aceita a chave publicável; `supabase.js` recusa a secreta (`sb_secret_`) |
 | Cabeçalhos | CSP sem scripts de fora, e o site não abre dentro de outra página (`vercel.json`) |
@@ -192,7 +192,7 @@ Em 29/12/2026, 385 testes passam, também no GitHub a cada envio, e a compilaç�
 |---|---|
 | A CSP do `vercel.json` aceita qualquer projeto em `*.supabase.co` | trocar pelo endereço do projeto, para o site só falar com ele |
 | O `.env.example` não tem as três variáveis `VITE_` e traz `SUPABASE_API_URL` e `SUPABASE_API_KEY`, que o código não lê | alinhar com o [guia do banco](../supabase/LEIA-ME.md) |
-| O `server` antigo segue no projeto, com rotas sem proteção, e o `npm run dev` ainda o inicia | não publicar; decidir se sai. Com ele saem `express`, `mysql2`, `bcrypt`, `dotenv` e `concurrently` |
+| O `server` antigo segue no projeto, e o `npm run dev` ainda o inicia. Só atende o próprio computador | não publicar; decidir se sai. Com ele saem `express`, `mysql2`, `bcrypt`, `dotenv` e `concurrently` |
 | `imagem_fundo.png` (2,9 MB), `Logo_Usina.png` e `icone.png` não são citados pelo código e vão para o site | apagar, se ninguém os usar fora daqui |
 | O arquivo principal tem 654 kB (200 kB comprimido) | separar só se o login demorar no celular |
 | Sem arquivo de licença | decidir; ver o [PRD](PRD.md#12-decisões-em-aberto) |

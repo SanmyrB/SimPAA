@@ -12,7 +12,10 @@
 -- nada do que a pessoa digitou no simulador.
 --
 -- O site não lê nem grava a tabela: só chama registrar_erro. O mesmo erro em
--- 24 horas soma em "vezes". Limite por hora: 20 por pessoa e 300 no total.
+-- 24 horas soma em "vezes". Limite por hora: 20 por pessoa e 300 no total. Com
+-- o total cheio, quem ainda não avisou nada na última hora avisa um erro: poucas
+-- contas não calam as outras. O que ficou de fora é contado:
+--   select * from public.erros_descartados order by hora desc;
 -- Cada linha sai 90 dias depois da última vez, ou junto com a conta.
 -- =====================================================================
 begin;
@@ -32,7 +35,13 @@ create table if not exists public.erros_do_site (
 create index if not exists erros_do_site_ultimo_idx on public.erros_do_site (ultimo_em);
 create index if not exists erros_do_site_pessoa_idx on public.erros_do_site (user_id, primeiro_em);
 
-select public.fechar_tabela('erros_do_site');
+-- Quantos avisos o limite total deixou de fora em cada hora
+create table if not exists public.erros_descartados (
+  hora  timestamptz primary key,
+  vezes integer not null default 1
+);
+
+select public.fechar_tabela(t) from unnest(array['erros_do_site', 'erros_descartados']) t;
 revoke all on sequence public.erros_do_site_id_seq from public, anon, authenticated;
 
 -- Devolve o número do erro, ou nada quando passa do limite. Não pede o código
@@ -50,11 +59,13 @@ declare
   v_pagina   text := left(p_pagina, 200);
   v_versao   text := left(p_versao, 40);
   v_id       bigint;
+  v_meus     bigint;
 begin
   if v_eu is null then
     return null;
   end if;
   delete from public.erros_do_site where ultimo_em < now() - interval '90 days';
+  delete from public.erros_descartados where hora < now() - interval '90 days';
 
   update public.erros_do_site e
      set vezes = e.vezes + 1, ultimo_em = now()
@@ -69,10 +80,15 @@ begin
     return v_id;
   end if;
 
-  if (select count(*) from public.erros_do_site x
-       where x.user_id = v_eu and x.primeiro_em > now() - interval '1 hour') >= 20
-     or (select count(*) from public.erros_do_site x
-          where x.primeiro_em > now() - interval '1 hour') >= 300 then
+  select count(*) into v_meus from public.erros_do_site x
+   where x.user_id = v_eu and x.primeiro_em > now() - interval '1 hour';
+  if v_meus >= 20 then
+    return null;
+  end if;
+  if v_meus > 0 and (select count(*) from public.erros_do_site x
+                      where x.primeiro_em > now() - interval '1 hour') >= 300 then
+    insert into public.erros_descartados as d (hora) values (date_trunc('hour', now()))
+    on conflict (hora) do update set vezes = d.vezes + 1;
     return null;
   end if;
 
@@ -90,8 +106,9 @@ commit;
 select 'erros: fechados para o site' as item,
        case when not exists (
               select 1 from unnest(array['anon', 'authenticated']) r,
-                            unnest(array['select', 'insert', 'update', 'delete']) o
-               where has_table_privilege(r, 'public.erros_do_site', o))
+                            unnest(array['select', 'insert', 'update', 'delete']) o,
+                            unnest(array['erros_do_site', 'erros_descartados']) t
+               where has_table_privilege(r, 'public.' || t, o))
             then 'OK' else 'FALTA' end as resultado
 union all
 select 'quem entrou consegue avisar de um erro',

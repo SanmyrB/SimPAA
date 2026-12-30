@@ -58,13 +58,15 @@ function Quadro({ titulo, texto, campos, botao, perigo, podeEnviar, aoEnviar, in
           }),
         )}
         <Aviso aviso={aviso} />
-        <Button
-          type="submit"
-          className={perigo ? "perigo" : ""}
-          disabled={enviando || (podeEnviar && !podeEnviar(valores))}
-        >
-          {enviando ? "Um momento..." : botao}
-        </Button>
+        {botao && (
+          <Button
+            type="submit"
+            className={perigo ? "perigo" : ""}
+            disabled={enviando || (podeEnviar && !podeEnviar(valores))}
+          >
+            {enviando ? "Um momento..." : botao}
+          </Button>
+        )}
       </form>
     </section>
   );
@@ -80,6 +82,8 @@ const MinhaConta = () => {
   const pediuProfessor = professor || vinculo.pedido === "pedido";
   // O banco trava a instituição nestes casos (supabase/03-acessos.sql)
   const iesTravada = naTurma || pediuProfessor;
+  // De professor aprovado, trava também o nome e o curso, que o link da turma mostra
+  const conferido = professor ? " (conferido pelo administrador)" : "";
 
   const senhaAtual = {
     nome: "senha",
@@ -104,9 +108,13 @@ const MinhaConta = () => {
         <Quadro
           key={vinculo.entrou_em ?? "sem turma"}
           titulo="Meu perfil"
-          texto="O nome e o curso aparecem no círculo do canto direito. Se você está numa turma, o professor vê o nome e o semestre."
+          texto={
+            professor
+              ? "O link da sua turma mostra estes dados, conferidos na aprovação. Para mudar algum, fale com o administrador."
+              : "O nome e o curso aparecem no círculo do canto direito. Se você está numa turma, o professor vê o nome e o semestre."
+          }
           campos={[
-            { nome: "nome", label: "Nome", maxLength: 80 },
+            { nome: "nome", label: `Nome${conferido}`, maxLength: 80, readOnly: professor },
             {
               nome: "ies",
               label: iesTravada
@@ -116,13 +124,13 @@ const MinhaConta = () => {
               readOnly: iesTravada,
               required: !admin && !iesTravada,
             },
-            { nome: "curso", label: "Curso", maxLength: 80, required: !admin },
+            { nome: "curso", label: `Curso${conferido}`, maxLength: 80, readOnly: professor, required: !admin },
             ...(pediuProfessor || admin
               ? []
               : [{ nome: "semestre", label: "Semestre (opcional)", type: "number", min: 1, max: 12, required: false }]),
           ]}
           inicial={perfil}
-          botao="Salvar perfil"
+          botao={professor ? null : "Salvar perfil"}
           podeEnviar={(v) => v.nome.trim()}
           aoEnviar={async (v) => {
             await salvarPerfil(id, v);

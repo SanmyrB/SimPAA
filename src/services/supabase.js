@@ -13,6 +13,18 @@ export const supabase = configurado
   ? createClient(url, chave, { auth: { flowType: "pkce" } })
   : null;
 
+// Um segundo cliente, que esquece a sessão ao terminar: serve para conferir o
+// código do cadastro sem abrir a conta na tela antes da hora.
+export const clientePassageiro = () =>
+  createClient(url, chave, {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+      detectSessionInUrl: false,
+      storageKey: "simpaa-confirmacao",
+    },
+  });
+
 // O link de "Esqueceu a senha?" vira sessão antes de a tela começar a ouvir os
 // eventos: este ouvinte é registrado na hora, para o aviso não se perder.
 export let veioDoLinkDeSenha = false;
